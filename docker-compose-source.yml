@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: ./a-backend
+      dockerfile: Dockerfile
+    container_name: new-backend
+    restart: unless-stopped
+    ports:
+      - "8001:80"
+    volumes:
+      - ./a-backend:/var/www/html
+    command: sh -lc "composer install --no-interaction && chown -R www-data:www-data storage bootstrap/cache && apache2-foreground"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - new-project-network
+
+  frontend:
+    build:
+      context: ./a-frontend
+      dockerfile: Dockerfile
+    container_name: new-frontend
+    restart: unless-stopped
+    ports:
+      - "5174:5174"
+    volumes:
+      - ./a-frontend:/app
+      - /app/node_modules
+    networks:
+      - new-project-network
+
+  db:
+    image: mysql:8.4.3
+    container_name: new-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: vendor_management_new
+      MYSQL_USER: new_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - new-project-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - new-project-network
+
+networks:
+  new-project-network:
+    name: new-project-network
+    driver: bridge
+
+volumes:
+  new-project-db-data:
+    name: new-project-db-data

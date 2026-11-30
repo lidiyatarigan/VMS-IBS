@@ -1,0 +1,532 @@
+/**
+ * Vendor Management System - Shared Common Styles
+ */
+
+/* =========================================================
+   BASE RESET & LAYOUT WRAPPERS
+========================================================= */
+
+.app-page-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px 32px 48px;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+/* Page Header */
+.page-header-standard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.page-header-standard-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-header-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.page-header-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.page-header-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0 0;
+}
+
+/* =========================================================
+   CARDS & CONTAINERS
+========================================================= */
+
+.card-standard {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: box-shadow var(--transition-normal);
+}
+
+.card-standard:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.card-standard-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-standard-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.card-standard-body {
+  padding: 20px;
+}
+
+/* =========================================================
+   TABLES
+========================================================= */
+
+.table-responsive-custom {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: #ffffff;
+}
+
+.table-standard {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.table-standard th {
+  background-color: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+.table-standard td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.table-standard tr:hover td {
+  background-color: #f8fafc;
+}
+
+.table-standard tr:last-child td {
+  border-bottom: none;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn-standard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.btn-standard:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-standard-primary {
+  background-color: var(--color-accent-blue);
+  color: #ffffff;
+}
+
+.btn-standard-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-blue-hover);
+  color: #ffffff;
+}
+
+.btn-standard-navy {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-standard-navy:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  color: #ffffff;
+}
+
+.btn-standard-outline {
+  background-color: #ffffff;
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.btn-standard-outline:hover:not(:disabled) {
+  background-color: var(--bg-surface-alt);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+.btn-standard-success {
+  background-color: var(--color-success);
+  color: #ffffff;
+}
+
+.btn-standard-success:hover:not(:disabled) {
+  background-color: var(--color-success-dark);
+  color: #ffffff;
+}
+
+.btn-standard-danger {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.btn-standard-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-dark);
+  color: #ffffff;
+}
+
+/* =========================================================
+   FORM CONTROLS
+========================================================= */
+
+.form-group-standard {
+  margin-bottom: 18px;
+}
+
+.form-label-standard {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.form-label-standard .required-star {
+  color: var(--color-danger);
+  margin-left: 2px;
+}
+
+.form-control-standard {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  box-sizing: border-box;
+}
+
+.form-control-standard:focus {
+  outline: none;
+  border-color: var(--color-accent-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.form-control-standard:disabled,
+.form-control-standard[readonly] {
+  background-color: var(--bg-surface-alt);
+  cursor: not-allowed;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   UNIVERSAL REQUIRED ASTERISK (RED)
+========================================================= */
+
+.text-danger,
+.bank-required,
+.required-asterisk,
+.required-star {
+  color: #dc3545 !important;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* =========================================================
+   COMMON FORM ACTION BUTTON STYLING (BASE & VARIANTS)
+   Standardized button sizing, typography, and color variants
+   across all form pages (Account, Tax, SAP, Kadiv, Procurement,
+   Edit Vendor, Add Vendor).
+========================================================= */
+
+/* Action bar containers */
+.form-actions,
+.account-detail-actions,
+.procurement-detail-actions,
+.add-vendor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e9edf3;
+}
+
+/* Common Base Button Specification */
+.form-btn,
+.account-detail-actions button,
+.procurement-detail-actions button,
+.add-vendor-actions button,
+.account-detail-cancel,
+.account-detail-draft,
+.account-detail-reject,
+.account-detail-cancel-approve,
+.account-detail-save,
+.procurement-detail-cancel,
+.procurement-detail-draft,
+.procurement-detail-save,
+.procurement-reject-button,
+.procurement-cancel-approve-button,
+.procurement-approve-button,
+.kadiv-reject-button,
+.kadiv-cancel-approve-button,
+.kadiv-approve-button,
+.kadiv-reject-confirm,
+.add-vendor-cancel,
+.add-vendor-draft,
+.add-vendor-save {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  min-width: 0 !important;
+  padding: 0 12px !important;
+  border-radius: 7px !important;
+  border: 1px solid transparent !important;
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  gap: 6px !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* Disabled state */
+.form-btn:disabled,
+.account-detail-actions button:disabled,
+.procurement-detail-actions button:disabled,
+.add-vendor-actions button:disabled,
+.account-detail-cancel:disabled,
+.account-detail-draft:disabled,
+.account-detail-reject:disabled,
+.account-detail-cancel-approve:disabled,
+.account-detail-save:disabled,
+.procurement-detail-cancel:disabled,
+.procurement-detail-draft:disabled,
+.procurement-detail-save:disabled,
+.kadiv-reject-button:disabled,
+.kadiv-cancel-approve-button:disabled,
+.kadiv-approve-button:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+}
+
+/* --- Color Variant 1: Neutral / Kembali / Batal --- */
+.form-btn-neutral,
+.form-btn-cancel,
+.account-detail-cancel,
+.procurement-detail-cancel,
+.add-vendor-cancel {
+  background-color: #ffffff !important;
+  border-color: #d4dce7 !important;
+  color: #526176 !important;
+  box-shadow: none !important;
+}
+
+.form-btn-neutral:hover:not(:disabled),
+.form-btn-cancel:hover:not(:disabled),
+.account-detail-cancel:hover:not(:disabled),
+.procurement-detail-cancel:hover:not(:disabled),
+.add-vendor-cancel:hover:not(:disabled) {
+  background-color: #f6f8fb !important;
+  border-color: #bac5d3 !important;
+  color: #334155 !important;
+}
+
+/* --- Color Variant 2: Draft (Simpan Draft) --- */
+.form-btn-draft,
+.account-detail-draft,
+.procurement-detail-draft,
+.add-vendor-draft {
+  background-color: #f8f6fc !important;
+  border-color: #ded9ed !important;
+  color: #5e5087 !important;
+  box-shadow: none !important;
+}
+
+.form-btn-draft:hover:not(:disabled),
+.account-detail-draft:hover:not(:disabled),
+.procurement-detail-draft:hover:not(:disabled),
+.add-vendor-draft:hover:not(:disabled) {
+  background-color: #efebf8 !important;
+  border-color: #cfc6e6 !important;
+  color: #483a73 !important;
+}
+
+/* --- Color Variant 3: Danger / Reject / Tolak --- */
+.form-btn-danger,
+.form-btn-reject,
+.account-detail-reject,
+.procurement-reject-button,
+.kadiv-reject-button,
+.kadiv-reject-confirm {
+  background-color: #ffffff !important;
+  border-color: #f0d4d7 !important;
+  color: #c43d49 !important;
+  box-shadow: none !important;
+}
+
+.form-btn-danger:hover:not(:disabled),
+.form-btn-reject:hover:not(:disabled),
+.account-detail-reject:hover:not(:disabled),
+.procurement-reject-button:hover:not(:disabled),
+.kadiv-reject-button:hover:not(:disabled),
+.kadiv-reject-confirm:hover:not(:disabled) {
+  background-color: #fff3f4 !important;
+  border-color: #e6a8ae !important;
+  color: #a32632 !important;
+}
+
+/* --- Color Variant 4: Warning (Cancel Approve) --- */
+.form-btn-warning,
+.account-detail-cancel-approve,
+.procurement-cancel-approve-button,
+.kadiv-cancel-approve-button {
+  background-color: #ffc107 !important;
+  border-color: #ffc107 !important;
+  color: #212529 !important;
+  box-shadow: 0 2px 4px rgba(255, 193, 7, 0.2) !important;
+}
+
+.form-btn-warning:hover:not(:disabled),
+.account-detail-cancel-approve:hover:not(:disabled),
+.procurement-cancel-approve-button:hover:not(:disabled),
+.kadiv-cancel-approve-button:hover:not(:disabled) {
+  background-color: #e0a800 !important;
+  border-color: #d39e00 !important;
+  color: #212529 !important;
+}
+
+/* --- Color Variant 5: Primary (Simpan / Approve / Setujui / Kirim) --- */
+.form-btn-primary,
+.account-detail-save,
+.procurement-detail-save,
+.kadiv-approve-button,
+.add-vendor-save {
+  background-color: #1769c2 !important;
+  border-color: #1769c2 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(23, 105, 194, 0.16) !important;
+}
+
+.form-btn-primary:hover:not(:disabled),
+.account-detail-save:hover:not(:disabled),
+.procurement-detail-save:hover:not(:disabled),
+.kadiv-approve-button:hover:not(:disabled),
+.add-vendor-save:hover:not(:disabled) {
+  background-color: #1256a4 !important;
+  border-color: #1256a4 !important;
+  color: #ffffff !important;
+}
+
+/* --- Color Variant 6: Success (Green Approve alternate) --- */
+.form-btn-success,
+.procurement-approve-button {
+  background-color: #198754 !important;
+  border-color: #198754 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(25, 135, 84, 0.16) !important;
+}
+
+.form-btn-success:hover:not(:disabled),
+.procurement-approve-button:hover:not(:disabled) {
+  background-color: #157347 !important;
+  border-color: #157347 !important;
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   PDF BUTTON COMMON
+========================================================= */
+.approval-pdf-button {
+  min-width: 76px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #d9dee7;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.approval-pdf-button:hover {
+  transform: translateY(-1px);
+  border-color: #bfc7d4;
+  background: #f8fafc;
+  color: #1f2937;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.approval-pdf-button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.approval-pdf-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.15);
+  outline-offset: 2px;
+}
+
+

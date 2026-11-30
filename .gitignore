@@ -1,0 +1,44 @@
+﻿# Environment / Secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Laravel Backend
+a-backend/vendor/
+a-backend/bootstrap/cache/*
+a-backend/storage/logs/*
+a-backend/storage/framework/cache/*
+a-backend/storage/framework/sessions/*
+a-backend/storage/framework/views/*
+a-backend/storage/*.key
+a-backend/public/build/
+
+# React Frontend
+a-frontend/node_modules/
+a-frontend/dist/
+a-frontend/dist-ssr/
+
+# Editor
+.vscode/
+.idea/
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database backups
+*.sql
+*.sql.gz
+*.dump
+
+# Temporary / Debug Files
+a-backend/elect*
+a-backend/ponse*
+
+# Backup Files
+*.backup
+*.backup-*
+*.before-*

@@ -1,0 +1,1194 @@
+
+/* =========================================================
+   KADIV DETAIL
+   STANDALONE CSS - TANPA PROCUREMENT DETAIL CSS
+========================================================= */
+
+.kadiv-detail-page {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 26px;
+  background: #f4f6fa;
+  color: #273449;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+.kadiv-detail-page *,
+.kadiv-detail-page *::before,
+.kadiv-detail-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   MAIN CARD
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-card {
+  width: 100%;
+  max-width: 1500px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-header {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.kadiv-detail-page .procurement-detail-header h4 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.kadiv-detail-page .procurement-detail-header p {
+  margin: 6px 0 0;
+  color: #8490a1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   STATUS DAN TAHAP
+========================================================= */
+
+.kadiv-detail-page .procurement-request-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-bottom: 24px;
+  padding: 14px 17px;
+  background: #f8fafc;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+}
+
+.kadiv-detail-page .procurement-request-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.kadiv-detail-page .procurement-request-label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.kadiv-detail-page .procurement-request-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 4px 10px;
+  background: #ffffff;
+  border: 1px solid #dce4ee;
+  border-radius: 5px;
+  color: #334155;
+  font-size: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-form {
+  width: 100%;
+  min-width: 0;
+}
+
+.kadiv-detail-page .procurement-section,
+.kadiv-detail-page .procurement-document-section {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 9px;
+}
+
+.kadiv-detail-page .procurement-section-title {
+  margin: 0 0 5px;
+  color: #26364a;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.kadiv-detail-page .procurement-section-description {
+  margin: 0 0 19px;
+  color: #8490a1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-row {
+  width: 100%;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 17px;
+}
+
+.kadiv-detail-page .procurement-detail-field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.kadiv-detail-page .procurement-detail-label,
+.kadiv-detail-page .procurement-detail-file-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.kadiv-detail-page .procurement-detail-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 9px 11px;
+  background: #f8fafc;
+  border: 1px solid #dfe5ed;
+  border-radius: 6px;
+  color: #334155;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: none;
+  opacity: 1;
+  cursor: default;
+  -webkit-text-fill-color: #334155;
+}
+
+.kadiv-detail-page .procurement-detail-input:focus,
+.kadiv-detail-page .procurement-detail-input[readonly],
+.kadiv-detail-page .procurement-detail-input:disabled {
+  background: #f8fafc;
+  border-color: #dfe5ed;
+  color: #334155;
+  outline: none;
+  box-shadow: none;
+  opacity: 1;
+  -webkit-text-fill-color: #334155;
+}
+
+.kadiv-detail-page .procurement-detail-textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+/* =========================================================
+   FIELD DIFF
+========================================================= */
+
+.kadiv-detail-page .field-has-diff {
+  position: relative;
+}
+
+.kadiv-detail-page .field-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 3px 7px;
+  background: #fff7e6;
+  border: 1px solid #f4d79c;
+  border-radius: 4px;
+  color: #946200;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .field-old-hint {
+  margin-top: 6px;
+  color: #8490a1;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.kadiv-detail-page .field-old-hint span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* =========================================================
+   CATEGORY & SUBCATEGORY
+   Menyatu dengan section Requester
+========================================================= */
+
+.kadiv-detail-page .kadiv-category-section {
+  width: 100%;
+  min-width: 0;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #e9edf3;
+}
+
+.kadiv-detail-page .kadiv-subsection-title {
+  margin: 0 0 13px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .kadiv-category-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+}
+
+.kadiv-detail-page .kadiv-category-table {
+  width: 100%;
+  min-width: 480px;
+  margin: 0;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.kadiv-detail-page .kadiv-category-table thead th {
+  padding: 12px 15px;
+  background: #f5f7fa;
+  border-bottom: 1px solid #e2e8f0;
+  color: #526176;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.kadiv-detail-page .kadiv-category-table tbody td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #edf0f4;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.kadiv-detail-page .kadiv-category-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.kadiv-detail-page .kadiv-category-table tbody tr:hover {
+  background: #fafbfd;
+}
+
+.kadiv-detail-page .kadiv-category-table tbody td:first-child {
+  width: 40%;
+  color: #334155;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .kadiv-subcategory-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 2px 0;
+}
+
+.kadiv-detail-page .kadiv-subcategory-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 6px 13px;
+  background: #f1f5f9;
+  border: 1px solid #dce4ee;
+  border-radius: 6px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.kadiv-detail-page .kadiv-category-empty {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px dashed #d8e0ea;
+  border-radius: 6px;
+  color: #8490a1;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =========================================================
+   BANK SECTION
+========================================================= */
+
+.kadiv-detail-page .kadiv-bank-section {
+  overflow: hidden;
+}
+
+.kadiv-detail-page .kadiv-bank-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kadiv-detail-page .kadiv-bank-section-heading .procurement-section-description {
+  margin-bottom: 0;
+}
+
+.kadiv-detail-page .kadiv-bank-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.kadiv-detail-page .kadiv-bank-account-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e1e7ef;
+  border-radius: 8px;
+}
+
+.kadiv-detail-page .kadiv-bank-card-heading {
+  display: flex;
+  align-items: center;
+  padding: 13px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.kadiv-detail-page .kadiv-bank-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.kadiv-detail-page .kadiv-bank-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 35px;
+  width: 35px;
+  height: 35px;
+  background: #edf3fb;
+  border: 1px solid #dce6f3;
+  border-radius: 7px;
+  color: #426b9e;
+}
+
+.kadiv-detail-page .kadiv-bank-card-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.kadiv-detail-page .kadiv-bank-card-title {
+  margin: 0 0 3px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .kadiv-bank-card-subtitle {
+  margin: 0;
+  color: #94a0b0;
+  font-size: 10px;
+}
+
+.kadiv-detail-page .kadiv-bank-fields-row {
+  width: 100%;
+  margin: 0 !important;
+  padding: 17px 16px;
+  --bs-gutter-x: 16px;
+  --bs-gutter-y: 14px;
+}
+
+.kadiv-detail-page .kadiv-bank-fields-row > [class*="col-"] {
+  min-width: 0;
+}
+
+.kadiv-detail-page .kadiv-bank-fields-row .procurement-detail-field {
+  margin-bottom: 0;
+}
+
+.kadiv-detail-page .kadiv-bank-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================================
+   BANK DOCUMENTS
+========================================================= */
+
+.kadiv-detail-page .kadiv-bank-documents {
+  margin: 0 16px 16px;
+  padding: 14px;
+  background: #fafbfd;
+  border: 1px solid #e8edf3;
+  border-radius: 7px;
+}
+
+.kadiv-detail-page .kadiv-bank-documents-title {
+  margin: 0 0 11px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .kadiv-bank-documents-list,
+.kadiv-detail-page .kadiv-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kadiv-detail-page .kadiv-bank-no-document,
+.kadiv-detail-page .kadiv-bank-empty,
+.kadiv-detail-page .kadiv-document-empty {
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px dashed #d9e1eb;
+  border-radius: 6px;
+  color: #8490a1;
+  font-size: 11px;
+  text-align: center;
+}
+
+.kadiv-detail-page .kadiv-bank-empty {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================================
+   VENDOR DOCUMENTS
+========================================================= */
+
+.kadiv-detail-page .procurement-document-section {
+  margin-bottom: 0;
+}
+
+.kadiv-detail-page .procurement-document-section > .row {
+  width: 100%;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  --bs-gutter-x: 18px;
+  --bs-gutter-y: 17px;
+}
+
+.kadiv-detail-page .procurement-existing-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 9px 7px 12px;
+  background: #ffffff;
+  border: 1px solid #e1e7ef;
+  border-radius: 6px;
+}
+
+.kadiv-detail-page .procurement-existing-file-name {
+  min-width: 0;
+  overflow: hidden;
+  color: #526176;
+  font-size: 10px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kadiv-detail-page .procurement-view-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 5px 10px;
+  background: #f1f5f9;
+  border: 1px solid #dce4ee;
+  border-radius: 5px;
+  color: #426b9e;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.18s ease;
+}
+
+.kadiv-detail-page .procurement-view-file:hover {
+  background: #e7eef8;
+  border-color: #c5d4e7;
+  color: #294f7c;
+}
+
+/* =========================================================
+   OLD BANK DATA / DIFF
+========================================================= */
+
+.kadiv-detail-page .vcc-old-box {
+  padding: 13px 15px;
+  background: #fffbeb;
+  border: 1px solid #f3dfaa;
+  border-radius: 7px;
+  color: #73551a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.kadiv-detail-page .vcc-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #946200;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   CANCELLATION NOTICE
+========================================================= */
+
+.kadiv-detail-page .cancellation-notice-banner {
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  background: #fffbeb;
+  border: 1px solid #f2dfad;
+  border-radius: 8px;
+}
+
+.kadiv-detail-page .cancellation-notice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kadiv-detail-page .cancellation-notice-title {
+  margin: 0;
+  color: #805b14;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .cancellation-notice-badge {
+  padding: 4px 9px;
+  background: #fff3cd;
+  border: 1px solid #f0d68b;
+  border-radius: 4px;
+  color: #8a6418;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .cancellation-notice-body {
+  margin-top: 12px;
+}
+
+.kadiv-detail-page .cancellation-notice-reason {
+  color: #66552e;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   REJECT / CANCEL APPROVE PANEL
+========================================================= */
+
+.kadiv-detail-page .kadiv-reject-panel {
+  width: 100%;
+  margin-top: 20px;
+  padding: 19px;
+  background: #fffafa;
+  border: 1px solid #f0d9dc;
+  border-radius: 8px;
+}
+
+.kadiv-detail-page .kadiv-reject-panel > label {
+  display: block;
+  margin-bottom: 8px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kadiv-detail-page .kadiv-reject-panel textarea {
+  width: 100%;
+  min-height: 95px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #dce3ec;
+  border-radius: 6px;
+  color: #334155;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.kadiv-detail-page .kadiv-reject-panel textarea:focus {
+  border-color: #9bb5d7;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(66, 107, 158, 0.09);
+}
+
+.kadiv-detail-page .kadiv-reject-panel textarea::placeholder {
+  color: #a0aaba;
+}
+
+.kadiv-detail-page .account-section-description {
+  margin: 0 0 12px;
+  color: #8490a1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #e9edf3;
+}
+
+.kadiv-detail-page .procurement-detail-actions button,
+.kadiv-detail-page .kadiv-reject-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 125px;
+  min-height: 40px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.kadiv-detail-page .procurement-detail-cancel {
+  background: #ffffff !important;
+  border-color: #d9e1eb !important;
+  color: #526176 !important;
+}
+
+.kadiv-detail-page .procurement-detail-cancel:hover:not(:disabled) {
+  background: #f1f5f9 !important;
+}
+
+.kadiv-detail-page .kadiv-reject-button {
+  background: #fff5f5 !important;
+  border-color: #f1c9ce !important;
+  color: #bd3d4b !important;
+}
+
+.kadiv-detail-page .kadiv-reject-button:hover:not(:disabled) {
+  background: #ffe9eb !important;
+}
+
+.kadiv-detail-page .kadiv-cancel-approve-button {
+  background: #fff9eb !important;
+  border-color: #ead7a6 !important;
+  color: #8b671f !important;
+}
+
+.kadiv-detail-page .kadiv-cancel-approve-button:hover:not(:disabled) {
+  background: #fff1d2 !important;
+}
+
+.kadiv-detail-page .kadiv-approve-button {
+  background: #2864a8 !important;
+  border-color: #2864a8 !important;
+  color: #ffffff !important;
+}
+
+.kadiv-detail-page .kadiv-approve-button:hover:not(:disabled) {
+  background: #1f528e !important;
+}
+
+.kadiv-detail-page .kadiv-reject-confirm {
+  background: #c94350 !important;
+  border-color: #c94350 !important;
+  color: #ffffff !important;
+}
+
+.kadiv-detail-page .kadiv-reject-confirm:hover:not(:disabled) {
+  background: #ad3340 !important;
+}
+
+.kadiv-detail-page .kadiv-detail-page button:disabled,
+.kadiv-detail-page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kadiv-detail-page .kadiv-reject-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+/* =========================================================
+   LOADING / ALERT
+========================================================= */
+
+.kadiv-detail-page .procurement-detail-loading {
+  padding: 45px 15px;
+  color: #8490a1;
+  font-size: 12px;
+  text-align: center;
+}
+
+.kadiv-detail-page .alert {
+  margin-bottom: 16px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+/* ==========================================
+   RINGKASAN PERUBAHAN REKENING BANK
+========================================== */
+
+.kadiv-bank-change-summary {
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.kadiv-bank-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.kadiv-bank-summary-header h6 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.kadiv-bank-summary-header p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.kadiv-bank-summary-total {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kadiv-bank-summary-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kadiv-bank-summary-counts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.kadiv-bank-summary-counts strong {
+  font-size: 19px;
+  color: #1e293b;
+}
+
+.kadiv-bank-summary-counts span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.kadiv-bank-document-notice {
+  margin-bottom: 12px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 12px;
+}
+
+.kadiv-bank-document-notice span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #fed7aa;
+  font-weight: 700;
+}
+
+.kadiv-bank-summary-details {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+}
+
+.kadiv-bank-summary-details summary {
+  cursor: pointer;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kadiv-bank-summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.kadiv-bank-change-item {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kadiv-bank-change-status {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.kadiv-bank-change-status.changed {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.kadiv-bank-change-status.added {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.kadiv-bank-change-status.removed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.kadiv-bank-change-item > strong {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.kadiv-bank-change-item > span:not(.kadiv-bank-change-status) {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.kadiv-bank-change-comparison {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.kadiv-bank-change-comparison > div:not(.kadiv-bank-change-arrow) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kadiv-bank-change-comparison small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.kadiv-bank-change-comparison strong {
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.kadiv-bank-change-comparison span {
+  font-size: 11px;
+  color: #64748b;
+  word-break: break-word;
+}
+
+.kadiv-bank-change-arrow {
+  font-size: 20px;
+  color: #64748b;
+}
+
+.kadiv-bank-unchanged {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #f1f5f9;
+}
+
+.kadiv-bank-unchanged strong {
+  font-size: 12px;
+  color: #334155;
+}
+
+.kadiv-bank-unchanged span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.kadiv-bank-no-change {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+@media (max-width: 576px) {
+  .kadiv-bank-summary-counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kadiv-bank-change-comparison {
+    grid-template-columns: 1fr;
+  }
+
+  .kadiv-bank-change-arrow {
+    transform: rotate(90deg);
+    text-align: center;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE TABLET
+========================================================= */
+
+@media (max-width: 991px) {
+  .kadiv-detail-page {
+    padding: 18px;
+  }
+
+  .kadiv-detail-page .procurement-detail-card {
+    padding: 22px;
+  }
+
+  .kadiv-detail-page .procurement-section,
+  .kadiv-detail-page .procurement-document-section {
+    padding: 18px;
+  }
+
+  .kadiv-detail-page .kadiv-bank-fields-row {
+    --bs-gutter-x: 13px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE MOBILE
+========================================================= */
+
+@media (max-width: 767px) {
+  .kadiv-detail-page {
+    padding: 12px;
+  }
+
+  .kadiv-detail-page .procurement-detail-card {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .kadiv-detail-page .procurement-detail-header h4 {
+    font-size: 18px;
+  }
+
+  .kadiv-detail-page .procurement-request-info {
+    gap: 12px 16px;
+    padding: 12px;
+  }
+
+  .kadiv-detail-page .procurement-section,
+  .kadiv-detail-page .procurement-document-section {
+    margin-bottom: 14px;
+    padding: 15px;
+  }
+
+  .kadiv-detail-page .procurement-detail-row,
+  .kadiv-detail-page .procurement-document-section > .row {
+    --bs-gutter-x: 12px;
+    --bs-gutter-y: 13px;
+  }
+
+  .kadiv-detail-page .kadiv-category-section {
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+
+  .kadiv-detail-page .kadiv-bank-card-heading {
+    padding: 11px 12px;
+  }
+
+  .kadiv-detail-page .kadiv-bank-fields-row {
+    padding: 13px 12px;
+    --bs-gutter-x: 11px;
+    --bs-gutter-y: 12px;
+  }
+
+  .kadiv-detail-page .kadiv-bank-documents {
+    margin: 0 12px 12px;
+    padding: 12px;
+  }
+
+  .kadiv-detail-page .procurement-detail-actions {
+    justify-content: stretch;
+    gap: 8px;
+  }
+
+  .kadiv-detail-page .procurement-detail-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .kadiv-detail-page {
+    padding: 8px;
+  }
+
+  .kadiv-detail-page .procurement-detail-card {
+    padding: 12px;
+  }
+
+  .kadiv-detail-page .procurement-detail-header h4 {
+    font-size: 17px;
+  }
+
+  .kadiv-detail-page .procurement-request-info {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kadiv-detail-page .procurement-section,
+  .kadiv-detail-page .procurement-document-section {
+    padding: 12px;
+  }
+
+  .kadiv-detail-page .procurement-existing-file {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kadiv-detail-page .procurement-view-file {
+    width: 100%;
+  }
+
+  .kadiv-detail-page .procurement-detail-actions,
+  .kadiv-detail-page .kadiv-reject-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .kadiv-detail-page .procurement-detail-actions button,
+  .kadiv-detail-page .kadiv-reject-actions button {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   REDUCE MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .kadiv-detail-page *,
+  .kadiv-detail-page *::before,
+  .kadiv-detail-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.kadiv-detail-page {
+  padding: 20px 26px 36px;
+  background: #f4f6fa;
+}
+
+.kadiv-detail-page .procurement-detail-card {
+  max-width: 1320px;
+  padding: 26px;
+  border-color: #e3e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(25, 42, 70, .04);
+}
+
+.kadiv-detail-page .procurement-detail-actions button,
+.kadiv-detail-page .kadiv-reject-actions button {
+  min-width: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+}
+
+@media (max-width: 700px) {
+  .kadiv-detail-page { padding: 12px 8px 24px; }
+  .kadiv-detail-page .procurement-detail-card { padding: 16px 12px; }
+}

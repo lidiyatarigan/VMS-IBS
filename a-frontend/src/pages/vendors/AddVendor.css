@@ -1,0 +1,1454 @@
+
+/* =====================================================
+   ADD VENDOR - GLOBAL
+===================================================== */
+
+.add-vendor-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 30px;
+  background: #f4f6fa;
+  color: #29394d;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+.add-vendor-page *,
+.add-vendor-page *::before,
+.add-vendor-page *::after {
+  box-sizing: border-box;
+}
+
+.add-vendor-card {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  box-shadow: 0 4px 22px rgba(28, 48, 75, 0.045);
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.add-vendor-header {
+  margin-bottom: 29px;
+  padding-bottom: 21px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.add-vendor-header h4 {
+  margin: 0 0 7px;
+  color: #183454;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.add-vendor-header h4 {
+  font-size: 21px;
+  letter-spacing: -.35px;
+}
+
+.add-vendor-header p {
+  margin: 0;
+  color: #8793a3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   SECTION
+===================================================== */
+
+.add-vendor-section {
+  margin-bottom: 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.add-vendor-section-title {
+  margin: 0 0 6px;
+  color: #263d58;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.add-vendor-section-description {
+  margin: 0 0 19px;
+  color: #8996a6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.add-vendor-row {
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 16px;
+}
+
+.add-vendor-field {
+  margin-bottom: 0;
+}
+
+.add-vendor-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #45566c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   INPUT
+===================================================== */
+
+.add-vendor-input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #293b50;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-vendor-input::placeholder {
+  color: #a6b0bd;
+  opacity: 1;
+}
+
+.add-vendor-input:hover:not(:disabled):not(:read-only) {
+  border-color: #b8c8da;
+}
+
+.add-vendor-input:focus {
+  border-color: #3979c6;
+  box-shadow: 0 0 0 3px rgba(57, 121, 198, 0.11);
+}
+
+.add-vendor-input:read-only {
+  background: #f2f5f8;
+  color: #718096;
+  cursor: not-allowed;
+}
+
+.add-vendor-input:disabled {
+  background: #f2f5f8;
+  color: #98a3b1;
+  cursor: not-allowed;
+}
+
+.add-vendor-input.is-invalid,
+.bank-input.is-invalid {
+  border-color: #dc3545 !important;
+  background-color: #fff9f9 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12) !important;
+}
+
+.add-vendor-input.is-invalid:focus,
+.bank-input.is-invalid:focus {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.22) !important;
+}
+
+.add-vendor-field-error {
+  display: block;
+  margin-top: 5px;
+  color: #dc3545;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.add-vendor-textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.add-vendor-other {
+  margin-top: 10px;
+}
+
+.add-vendor-address-row {
+  margin-top: 4px;
+}
+
+/* =====================================================
+   DROPDOWN
+   PAYMENT TERM / ORDER CURRENCY / KATEGORI
+===================================================== */
+
+.add-vendor-page select.add-vendor-input,
+.add-vendor-page select.add-vendor-select {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 40px 10px 13px;
+
+  border: 1px solid #dce3ec;
+  border-radius: 7px;
+
+  background-color: #ffffff;
+  color: #293b50;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23718196' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 15px;
+
+  outline: none;
+
+  /* Dropdown aktif: gunakan kursor tangan */
+  cursor: pointer !important;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.add-vendor-page select.add-vendor-input:hover,
+.add-vendor-page select.add-vendor-select:hover {
+  border-color: #b8c8da;
+  cursor: pointer !important;
+}
+
+.add-vendor-page select.add-vendor-input:focus,
+.add-vendor-page select.add-vendor-select:focus {
+  border-color: #3979c6;
+  box-shadow: 0 0 0 3px rgba(57, 121, 198, 0.11);
+  cursor: pointer !important;
+}
+
+.add-vendor-page select option {
+  padding: 10px;
+  background: #ffffff;
+  color: #293b50;
+  font-size: 12px;
+}
+
+.add-vendor-page select option[value=""] {
+  color: #a6b0bd;
+}
+
+/* Hanya dropdown disabled yang memakai simbol larangan */
+.add-vendor-page select.add-vendor-input:disabled,
+.add-vendor-page select.add-vendor-select:disabled {
+  background-color: #f2f5f8;
+  color: #98a3b1;
+  cursor: not-allowed !important;
+  opacity: 0.7;
+}
+
+/* =====================================================
+   KATEGORI DAN SUBKATEGORI TABLE
+===================================================== */
+
+.add-vendor-page .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+}
+
+.add-vendor-page .table {
+  width: 100%;
+  min-width: 550px;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
+.add-vendor-page .table thead th {
+  padding: 12px 14px;
+  border-color: #e5eaf0;
+  background: #f3f6fa;
+  color: #40536b;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.add-vendor-page .table tbody td {
+  padding: 12px 14px;
+  border-color: #e9edf2;
+  color: #526174;
+  background: #ffffff;
+  vertical-align: middle;
+}
+
+.add-vendor-page .table tbody tr:hover td {
+  background: #f9fbfd;
+}
+
+.add-vendor-page .table tbody td.text-muted {
+  color: #929eac !important;
+}
+
+.add-vendor-page .table .btn-danger {
+  padding: 6px 11px;
+  border: 1px solid #f0cccc;
+  border-radius: 5px;
+  background: #fff5f5;
+  color: #c44c4c;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.add-vendor-page .table .btn-danger:hover {
+  border-color: #e8b2b2;
+  background: #ffeded;
+}
+
+/* Tombol tambah kategori */
+.add-vendor-page .btn-primary {
+  border-color: #3479bd;
+  background: #3479bd;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.add-vendor-page .btn-primary:hover {
+  border-color: #2868a8;
+  background: #2868a8;
+}
+
+/* =====================================================
+   BANK SECTION HEADER
+===================================================== */
+
+.bank-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.bank-section-heading .add-vendor-section-description {
+  margin-bottom: 0;
+}
+
+.bank-add-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 9px 15px;
+  border: 1px solid #cbdcf0;
+  border-radius: 7px;
+  background: #f1f6fc;
+  color: #2868a9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bank-add-button:hover {
+  border-color: #a9c5e6;
+  background: #e5effb;
+}
+
+.bank-add-button:active {
+  transform: translateY(1px);
+}
+
+.bank-add-icon {
+  font-size: 19px;
+  line-height: 14px;
+}
+
+/* =====================================================
+   BANK ACCOUNT CARD
+===================================================== */
+
+.bank-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.bank-account-card {
+  padding: 19px;
+  border: 1px solid #e1e7ef;
+  border-radius: 10px;
+  background: #fafbfd;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bank-account-card:hover {
+  border-color: #d4dfeb;
+  box-shadow: 0 3px 12px rgba(30, 50, 80, 0.035);
+}
+
+.bank-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bank-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bank-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #eaf2fc;
+  color: #3979c6;
+}
+
+.bank-card-title {
+  margin: 0 0 4px;
+  color: #2c4058;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bank-card-subtitle {
+  margin: 0;
+  color: #8a96a5;
+  font-size: 11px;
+}
+
+.bank-remove-button {
+  padding: 7px 12px;
+  border: 1px solid #f0cccc;
+  border-radius: 6px;
+  background: #fff7f7;
+  color: #c44c4c;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bank-remove-button:hover:not(:disabled) {
+  border-color: #e8b2b2;
+  background: #ffeded;
+}
+
+.bank-remove-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed !important;
+}
+
+.bank-remove-button {
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.bank-card-divider {
+  height: 1px;
+  margin: 16px 0;
+  background: #e9edf2;
+}
+
+.bank-fields-row {
+  --bs-gutter-x: 16px;
+  --bs-gutter-y: 14px;
+}
+
+.bank-fields-row {
+  --bs-gutter-x: 12px;
+  --bs-gutter-y: 10px;
+}
+
+.bank-required {
+  color: #d9534f;
+}
+
+.bank-input {
+  min-height: 40px;
+}
+
+/* =====================================================
+   BANK DOCUMENT UPLOAD
+===================================================== */
+
+.bank-document-upload {
+  margin-top: 17px;
+  padding: 14px;
+  border: 1px dashed #d3deeb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.bank-document-upload {
+  margin-top: 14px !important;
+  padding: 13px 14px;
+  border: 1px solid #e9edf3;
+  border-radius: 9px;
+  background: #fafbfd;
+}
+
+.bank-document-upload .add-vendor-file {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.bank-document-upload .add-vendor-file-info {
+  display: block;
+  margin-top: 6px;
+  color: #7b8798;
+  font-size: 10.5px;
+}
+
+.bank-document-upload .add-vendor-document-selected {
+  min-height: 42px;
+  margin-bottom: 6px !important;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.bank-document-upload .add-vendor-label {
+  margin-bottom: 9px;
+}
+
+.add-vendor-file {
+  display: block;
+  width: 100%;
+  color: #65758a;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.add-vendor-file::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 12px;
+  border: 1px solid #d6e1ee;
+  border-radius: 6px;
+  background: #f3f7fc;
+  color: #376da8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-vendor-file::file-selector-button:hover {
+  background: #e5effb;
+}
+
+.add-vendor-file-info {
+  display: block;
+  margin-top: 7px;
+  color: #929eab;
+  font-size: 10px;
+}
+
+/* =====================================================
+   DOCUMENT SECTION
+===================================================== */
+
+.add-vendor-document-section {
+  margin-bottom: 27px;
+  padding: 22px;
+  border: 1px solid #e5eaf0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.add-vendor-document-title {
+  margin: 0 0 6px;
+  color: #24364b;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.add-vendor-document-description {
+  margin: 0 0 17px;
+  color: #8995a3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.add-vendor-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-vendor-document-item {
+  padding: 11px 13px;
+  border: 1px solid #e8edf2;
+  border-radius: 8px;
+  background: #fbfcfe;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.add-vendor-document-item:hover {
+  border-color: #cfddec;
+  background: #ffffff;
+}
+
+.add-vendor-document-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.add-vendor-document-name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.add-vendor-document-number {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  background: #edf3fa;
+  color: #54769c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.add-vendor-document-label {
+  margin: 0 0 4px;
+  color: #3d4d60;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.add-vendor-document-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #9aa5b1;
+  font-size: 10px;
+}
+
+.add-vendor-document-status.completed {
+  color: #269665;
+}
+
+.add-vendor-upload-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 88px;
+  height: 33px;
+  padding: 7px 11px;
+  border: 1px solid #cbdcf0;
+  border-radius: 6px;
+  background: #f2f7fd;
+  color: #3473b7;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.add-vendor-upload-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.add-vendor-upload-button:hover {
+  border-color: #a9c5e6;
+  background: #e5effb;
+}
+
+/* =====================================================
+   SELECTED DOCUMENT FILES
+===================================================== */
+
+.add-vendor-document-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #edf0f4;
+}
+
+.add-vendor-document-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  padding: 7px 9px;
+  border: 1px solid #edf0f4;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.add-vendor-document-file-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.add-vendor-document-file-icon {
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.add-vendor-document-file-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.add-vendor-document-file-name {
+  overflow: hidden;
+  max-width: 100%;
+  color: #526174;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-vendor-document-file-detail small {
+  color: #9aa5b1;
+  font-size: 9px;
+}
+
+.add-vendor-document-remove {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 1px solid #f0d4d4;
+  border-radius: 5px;
+  background: #fff8f8;
+  color: #c45a5a;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-vendor-document-remove:hover {
+  background: #ffeded;
+}
+
+/* =====================================================
+   ACTION BUTTONS
+===================================================== */
+
+.add-vendor-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+  padding-top: 21px;
+  border-top: 1px solid #edf0f4;
+}
+
+.add-vendor-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.add-vendor-cancel {
+  border: 1px solid #dce3eb;
+  background: #ffffff;
+  color: #64748b;
+}
+
+.add-vendor-cancel:hover {
+  background: #f5f7fa;
+  border-color: #cbd5e1;
+}
+
+.add-vendor-draft {
+  border: 1px solid #d7dee8 !important;
+  background: #f5f7fa !important;
+  color: #526174 !important;
+}
+
+.add-vendor-draft:hover {
+  background: #e9edf2 !important;
+}
+
+.add-vendor-save {
+  border: 1px solid #2768ad !important;
+  background: #3479bd !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 5px rgba(52, 121, 189, 0.16);
+}
+
+.add-vendor-save:hover {
+  border-color: #205d9c !important;
+  background: #2868a8 !important;
+  box-shadow: 0 3px 9px rgba(52, 121, 189, 0.2);
+}
+
+/* =====================================================
+   MODAL OVERLAY
+===================================================== */
+
+.vendor-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(19, 32, 49, 0.52);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.vendor-alert-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 28px 26px 24px;
+  border: 1px solid #e9edf2;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.17);
+  text-align: center;
+  animation: vendorModalShow 0.2s ease;
+}
+
+@keyframes vendorModalShow {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vendor-alert-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 49px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #edf4fc;
+  color: #3979c6;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.vendor-alert-icon.success {
+  background: #e9f8f0;
+  color: #24945e;
+}
+
+.vendor-alert-icon.error {
+  background: #fff0f0;
+  color: #d44f4f;
+}
+
+.vendor-alert-icon.warning,
+.vendor-alert-icon.draft {
+  background: #fff7e8;
+  color: #d99a31;
+}
+
+.vendor-alert-icon.send {
+  background: #edf4fc;
+  color: #3979c6;
+}
+
+.vendor-alert-modal h4 {
+  margin: 0 0 10px;
+  color: #26384d;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.vendor-alert-message {
+  margin: 0;
+  color: #748194;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.vendor-alert-error-box {
+  margin: 14px 0 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.vendor-alert-message.has-bullets {
+  text-align: left;
+  font-size: 12px;
+  color: #c53030;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* =====================================================
+   MODAL BUTTONS
+===================================================== */
+
+.vendor-alert-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 23px;
+}
+
+.vendor-alert-actions button {
+  min-height: 37px;
+  padding: 9px 17px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vendor-alert-secondary {
+  border: 1px solid #dce3eb;
+  background: #ffffff;
+  color: #64748b;
+}
+
+.vendor-alert-secondary:hover:not(:disabled) {
+  background: #f5f7fa;
+}
+
+.vendor-alert-primary {
+  border: 1px solid #3479bd;
+  background: #3479bd;
+  color: #ffffff;
+}
+
+.vendor-alert-primary:hover:not(:disabled) {
+  background: #2868a8;
+}
+
+.vendor-alert-primary.success {
+  border-color: #24945e;
+  background: #24945e;
+}
+
+.vendor-alert-primary.error {
+  border-color: #d44f4f;
+  background: #d44f4f;
+}
+
+.vendor-alert-primary.warning,
+.vendor-alert-primary.draft {
+  border-color: #d99a31;
+  background: #d99a31;
+}
+
+.vendor-alert-primary:disabled,
+.vendor-alert-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed !important;
+}
+
+/* =====================================================
+   CATEGORY MODAL
+===================================================== */
+
+.vendor-alert-modal .add-vendor-label {
+  text-align: left;
+}
+
+.vendor-alert-modal .border.rounded {
+  border-color: #e2e8f0 !important;
+  border-radius: 8px !important;
+  background: #fafbfd;
+}
+
+.vendor-alert-modal .form-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 24px;
+  padding-left: 0;
+}
+
+.vendor-alert-modal .form-check-input {
+  float: none;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-color: #cbd5e1;
+  cursor: pointer;
+}
+
+.vendor-alert-modal .form-check-input:checked {
+  border-color: #3479bd;
+  background-color: #3479bd;
+}
+
+.vendor-alert-modal .form-check-input:focus {
+  border-color: #3979c6;
+  box-shadow: 0 0 0 3px rgba(57, 121, 198, 0.12);
+}
+
+.vendor-alert-modal .form-check-input:disabled {
+  cursor: not-allowed;
+}
+
+.vendor-alert-modal .form-check-label {
+  color: #45566c;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vendor-alert-modal .text-muted {
+  color: #8995a3 !important;
+  font-size: 11px;
+}
+
+/* =====================================================
+   GLOBAL CURSOR
+===================================================== */
+
+/* Tombol aktif */
+.add-vendor-page button:not(:disabled),
+.add-vendor-page label.add-vendor-upload-button,
+.add-vendor-page input[type="file"]::file-selector-button {
+  cursor: pointer;
+}
+
+/* Input teks */
+.add-vendor-page input:not(:disabled):not([readonly]),
+.add-vendor-page textarea:not(:disabled) {
+  cursor: text;
+}
+
+/* Dropdown aktif */
+.add-vendor-page select:not(:disabled) {
+  cursor: pointer !important;
+}
+
+/* Elemen disabled */
+.add-vendor-page button:disabled,
+.add-vendor-page input:disabled,
+.add-vendor-page textarea:disabled,
+.add-vendor-page select:disabled {
+  cursor: not-allowed !important;
+}
+
+
+/* ================================
+   PERAPIAN AREA UPLOAD DOKUMEN
+================================ */
+
+/* Area upload dokumen bank */
+.bank-document-upload {
+  margin-top: 8px;
+}
+
+.bank-document-upload .add-vendor-file {
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.bank-document-upload .add-vendor-file::file-selector-button {
+  padding: 5px 10px;
+  margin-right: 8px;
+  font-size: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  background: #f8f9fa;
+  cursor: pointer;
+}
+
+/* Judul dan deskripsi dokumen */
+.add-vendor-document-section h5 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.add-vendor-document-section p {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+/* Baris dokumen */
+.add-vendor-document-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.add-vendor-document-name,
+.add-vendor-document-number {
+  font-size: 12px;
+}
+
+.add-vendor-document-label {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+/* Tombol upload */
+.add-vendor-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* File yang sudah dipilih */
+.add-vendor-document-selected {
+  padding: 7px 10px;
+  margin-top: 6px;
+  border: 1px solid #dee2e6;
+  border-radius: 5px;
+  background: #fff;
+}
+
+.add-vendor-document-file-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.add-vendor-document-file-icon {
+  font-size: 15px;
+}
+
+.add-vendor-document-file-name {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Tombol hapus file yang baru dipilih */
+.add-vendor-document-remove {
+  padding: 3px 7px;
+  font-size: 11px;
+  border-radius: 4px;
+}
+
+/* Tombol Lihat dan Hapus dokumen tersimpan */
+.add-vendor-document-selected .btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  border-radius: 4px;
+}
+
+/* Jarak tombol agar tidak berdempetan */
+.add-vendor-document-selected .btn + .btn {
+  margin-left: 4px;
+}
+
+
+/* CANCEL APPROVE ALERT */
+.cancel-approve-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 24px 16px 0;
+  padding: 14px 16px;
+  background: #fffbf2;
+  border: 1px solid #f1dfb8;
+  border-left: 4px solid #dda83e;
+  border-radius: 8px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.cancel-approve-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #f8e9c5;
+  color: #936619;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.cancel-approve-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cancel-approve-content h5 {
+  margin: 2px 0 4px;
+  color: #805b19;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cancel-approve-description {
+  margin: 0 0 11px;
+  color: #75684f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cancel-approve-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cancel-approve-details div,
+.cancel-approve-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cancel-approve-details span,
+.cancel-approve-reason span {
+  color: #95815c;
+  font-size: 11px;
+}
+
+.cancel-approve-details strong {
+  color: #51452f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cancel-approve-reason {
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #eee2ca;
+  border-radius: 6px;
+}
+
+.cancel-approve-reason p {
+  margin: 0;
+  color: #51452f;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.cancel-approve-time {
+  display: block;
+  margin-top: 9px;
+  color: #998966;
+  font-size: 10px;
+}
+
+@media (max-width: 576px) {
+  .cancel-approve-alert {
+    margin: 12px;
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .cancel-approve-details {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+
+/* Tampilan layar kecil */
+@media (max-width: 576px) {
+  .add-vendor-document-row {
+    flex-wrap: wrap;
+  }
+
+  .add-vendor-upload-button {
+    padding: 5px 9px;
+  }
+
+  .add-vendor-document-selected .d-flex {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+
+/* =====================================================
+   RESPONSIVE TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+  .add-vendor-page {
+    padding: 15px;
+  }
+
+  .add-vendor-card {
+    padding: 22px 18px;
+  }
+
+  .bank-account-card {
+    padding: 15px;
+  }
+
+  .add-vendor-document-section {
+    padding: 16px;
+  }
+
+  .add-vendor-document-item {
+    padding: 10px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE MOBILE
+===================================================== */
+
+@media (max-width: 576px) {
+  .add-vendor-page {
+    padding: 8px;
+  }
+
+  .add-vendor-card {
+    padding: 17px 12px;
+    border-radius: 9px;
+  }
+
+  .add-vendor-header h4 {
+    font-size: 19px;
+  }
+
+  .add-vendor-section-title {
+    font-size: 15px;
+  }
+
+  .bank-section-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .bank-add-button {
+    min-height: 34px;
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .bank-card-heading {
+    align-items: flex-start;
+  }
+
+  .bank-card-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .add-vendor-document-section {
+    padding: 13px;
+  }
+
+  .add-vendor-document-row {
+    gap: 7px;
+  }
+
+  .add-vendor-document-name {
+    gap: 7px;
+  }
+
+  .add-vendor-document-label {
+    font-size: 10px;
+  }
+
+  .add-vendor-upload-button {
+    min-width: 70px;
+    height: 30px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .add-vendor-actions {
+    flex-wrap: wrap;
+  }
+
+  .add-vendor-actions button {
+    flex: 1;
+    padding: 9px;
+    font-size: 10px;
+  }
+
+  .vendor-alert-modal {
+    padding: 24px 17px 20px;
+  }
+
+  .vendor-alert-actions {
+    flex-wrap: wrap;
+  }
+}

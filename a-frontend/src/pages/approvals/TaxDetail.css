@@ -1,0 +1,1417 @@
+
+/* =========================================================
+   TAX DETAIL — LAYOUT FIX
+   Mengikuti lebar content area setelah sidebar
+========================================================= */
+
+.account-detail-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 16px 18px;
+  margin: 0;
+  background: #f5f6fa;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.account-detail-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(24, 39, 75, 0.04);
+  box-sizing: border-box;
+}
+
+/* Pastikan isi form tidak mendorong layout melebar */
+.account-detail-card *,
+.account-detail-page * {
+  box-sizing: border-box;
+}
+
+.account-detail-row {
+  margin-right: -7px;
+  margin-left: -7px;
+  row-gap: 12px;
+}
+
+.account-detail-field {
+  min-width: 0;
+}
+
+.account-document-grid,
+.withholding-tax-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.account-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+  .account-detail-page {
+    padding: 12px;
+  }
+
+  .account-detail-card {
+    padding: 17px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .account-detail-page {
+    padding: 8px;
+  }
+
+  .account-detail-card {
+    padding: 14px 12px;
+  }
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.account-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-detail-header h4 {
+  margin: 0;
+  color: #202b3c;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.account-detail-header p {
+  margin: 4px 0 0;
+  color: #788397;
+  font-size: 12px;
+}
+
+/* =========================================================
+   REQUEST INFORMATION
+========================================================= */
+
+.account-request-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 13px 15px;
+  background: #f8f9fc;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+}
+
+.account-request-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.account-request-label {
+  color: #8993a4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.account-request-value {
+  color: #273449;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.account-section {
+  margin-bottom: 22px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-section-title {
+  margin: 0 0 5px;
+  color: #253247;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.account-section-description {
+  margin: 0 0 13px;
+  color: #8993a4;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.account-subsection {
+  margin-bottom: 20px;
+}
+
+.account-subsection-title {
+  margin: 0;
+  color: #253247;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.account-bank-description {
+  margin: 5px 0 12px;
+  color: #8993a4;
+  font-size: 11.5px;
+}
+
+.account-input-section {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* =========================================================
+   DETAIL FIELDS
+========================================================= */
+
+.account-detail-row {
+  row-gap: 13px;
+}
+
+.account-detail-field {
+  min-width: 0;
+}
+
+.account-detail-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: #536176;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.account-detail-input {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  color: #354257;
+  background: #f8f9fb;
+  border: 1px solid #e5e8ee;
+  border-radius: 6px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.account-detail-input[readonly],
+.account-detail-input:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.account-detail-textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+.account-detail-input:focus {
+  border-color: #8ba9d8;
+  box-shadow: 0 0 0 2px rgba(65, 113, 180, 0.08);
+}
+
+/* =========================================================
+   FIELD DIFFERENCES
+========================================================= */
+
+.field-has-diff .account-detail-input {
+  background: #fffaf0;
+  border-color: #efd59b;
+}
+
+.field-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  color: #a66b08;
+  background: #fff2d5;
+  border: 1px solid #f5dfad;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.field-old-hint {
+  margin-top: 5px;
+  padding: 6px 9px;
+  color: #8b681f;
+  background: #fffaf0;
+  border-left: 3px solid #e6bd65;
+  border-radius: 4px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.field-old-hint strong {
+  color: #715315;
+}
+
+/* =========================================================
+   CATEGORY & SUBCATEGORY TABLE
+========================================================= */
+
+.account-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.account-table-description {
+  margin: 4px 0 10px;
+  color: #8993a4;
+  font-size: 11px;
+}
+
+.account-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  color: #426b9e;
+  background: #edf3fb;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.account-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5e8ee;
+  border-radius: 7px;
+}
+
+.account-category-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.account-category-table th {
+  padding: 9px 11px;
+  color: #536176;
+  background: #f5f7fa;
+  border-bottom: 1px solid #e5e8ee;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.account-category-table td {
+  padding: 9px 11px;
+  color: #46546a;
+  border-bottom: 1px solid #edf0f4;
+  vertical-align: top;
+}
+
+.account-category-table tr:last-child td {
+  border-bottom: none;
+}
+
+.account-table-number {
+  width: 42px;
+  color: #8993a4;
+  text-align: center;
+}
+
+.account-category-name {
+  color: #344258;
+  font-weight: 650;
+}
+
+.account-subcategory-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.account-subcategory-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  color: #426b9e;
+  background: #edf3fb;
+  border: 1px solid #dce7f5;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.account-table-empty {
+  padding: 15px;
+  color: #929bad;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* =========================================================
+   CATEGORY MODAL
+========================================================= */
+
+.account-category-modal,
+.category-modal {
+  width: 100%;
+}
+
+.account-category-modal .modal-content,
+.category-modal .modal-content {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(20, 35, 60, 0.15);
+}
+
+.account-category-modal .modal-header,
+.category-modal .modal-header {
+  padding: 13px 17px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-category-modal .modal-title,
+.category-modal .modal-title {
+  color: #253247;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.account-category-modal .modal-body,
+.category-modal .modal-body {
+  padding: 15px 17px;
+}
+
+.account-category-modal .modal-footer,
+.category-modal .modal-footer {
+  padding: 11px 17px;
+  border-top: 1px solid #edf0f4;
+}
+
+.account-category-modal .form-control,
+.category-modal .form-control,
+.account-category-modal .form-select,
+.category-modal .form-select {
+  min-height: 35px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* =========================================================
+   BANK SECTION
+========================================================= */
+
+.account-bank-section {
+  margin-bottom: 22px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-bank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.account-bank-card {
+  padding: 13px 15px;
+  background: #fff;
+  border: 1px solid #e7eaf0;
+  border-radius: 8px;
+}
+
+.account-bank-card-header {
+  padding-bottom: 9px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-bank-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.account-bank-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  color: #426b9e;
+  background: #edf3fb;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+.account-bank-card-title {
+  margin: 0;
+  color: #29374b;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.account-bank-card-subtitle {
+  margin: 3px 0 0;
+  color: #929bad;
+  font-size: 10.5px;
+}
+
+.account-bank-fields {
+  row-gap: 11px;
+}
+
+.account-bank-empty {
+  padding: 17px 12px;
+  color: #929bad;
+  background: #f8f9fb;
+  border: 1px dashed #dce1e9;
+  border-radius: 7px;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* =========================================================
+   BANK DOCUMENTS & SWIFT CODE
+========================================================= */
+
+.account-bank-document {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f4;
+}
+
+.account-bank-document-heading {
+  margin-bottom: 7px;
+  color: #536176;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.account-bank-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-bank-document .account-existing-file {
+  min-height: 34px;
+}
+
+.account-bank-document input[type="file"],
+.account-document-upload input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  color: #536176;
+  background: #f8f9fb;
+  border: 1px solid #e5e8ee;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.account-bank-document input[type="file"]::file-selector-button,
+.account-document-upload input[type="file"]::file-selector-button {
+  margin-right: 8px;
+  padding: 5px 9px;
+  color: #426b9e;
+  background: #edf3fb;
+  border: 0;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.account-bank-document input[type="file"]::file-selector-button:hover,
+.account-document-upload input[type="file"]::file-selector-button:hover {
+  background: #dfeafa;
+}
+
+.account-bank-document .account-detail-field {
+  margin-bottom: 9px;
+}
+
+/* =========================================================
+   OLD BANK DATA
+========================================================= */
+
+.vcc-old-box {
+  padding: 10px 12px;
+  color: #795c25;
+  background: #fffaf0;
+  border: 1px solid #f1dfb9;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vcc-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 7px;
+  color: #936511;
+  background: #fff0ce;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   VENDOR DOCUMENTS — 13 DOCUMENT TYPES
+========================================================= */
+
+.account-document-section {
+  margin-bottom: 22px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.account-document-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.account-document-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.account-document-card {
+  min-width: 0;
+  padding: 11px 12px;
+  background: #fff;
+  border: 1px solid #e5e8ee;
+  border-radius: 7px;
+}
+
+.account-document-card-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+}
+
+.account-document-filename {
+  min-width: 0;
+  color: #46546a;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.account-document-upload {
+  margin-top: 7px;
+}
+
+.account-detail-file-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #536176;
+  font-size: 11.5px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.account-existing-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 9px;
+  background: #f8f9fb;
+  border: 1px solid #e5e8ee;
+  border-radius: 6px;
+}
+
+.account-existing-file-name {
+  min-width: 0;
+  color: #46546a;
+  font-size: 10.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-view-file {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  color: #fff;
+  background: #426b9e;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.account-view-file:hover {
+  color: #fff;
+  background: #315681;
+}
+
+.account-no-file {
+  padding: 10px;
+  color: #939cab;
+  background: #f8f9fb;
+  border: 1px dashed #dce1e9;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   WITHHOLDING TAX
+========================================================= */
+
+.withholding-tax-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.withholding-tax-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e3e7ee;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.withholding-tax-option:hover {
+  background: #f8faff;
+  border-color: #b9cbe4;
+}
+
+.withholding-tax-option.selected {
+  background: #f1f6fd;
+  border-color: #7195c5;
+}
+
+.withholding-tax-option:has(input:disabled) {
+  cursor: default;
+}
+
+.withholding-tax-checkbox {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #426b9e;
+  cursor: pointer;
+}
+
+.withholding-tax-checkbox:disabled {
+  cursor: default;
+}
+
+.withholding-tax-name {
+  flex: 1;
+  min-width: 0;
+  color: #46546a;
+  font-size: 11.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.withholding-tax-option.selected .withholding-tax-name {
+  color: #315b8e;
+  font-weight: 700;
+}
+
+.withholding-tax-checkmark {
+  flex-shrink: 0;
+  padding: 3px 6px;
+  color: #356a9e;
+  background: #e0ecfa;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.withholding-tax-count {
+  display: block;
+  margin-top: 9px;
+  color: #788397;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.account-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f4;
+}
+
+.account-detail-actions button,
+.procurement-reject-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.account-detail-actions button:disabled,
+.procurement-reject-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.account-detail-cancel {
+  color: #596579;
+  background: #fff;
+  border-color: #dfe3ea !important;
+}
+
+.account-detail-cancel:hover:not(:disabled) {
+  color: #344258;
+  background: #f4f6f9;
+}
+
+.account-detail-draft {
+  color: #426b9e;
+  background: #edf3fb;
+  border-color: #dce7f5 !important;
+}
+
+.account-detail-draft:hover:not(:disabled) {
+  background: #dfeafa;
+}
+
+.account-detail-reject {
+  color: #bd4545;
+  background: #fff1f1;
+  border-color: #f4dada !important;
+}
+
+.account-detail-reject:hover:not(:disabled) {
+  color: #fff;
+  background: #c94d4d;
+  border-color: #c94d4d !important;
+}
+
+.account-detail-cancel-approve {
+  color: #956a22;
+  background: #fff8e9;
+  border-color: #f0dfb9 !important;
+}
+
+.account-detail-cancel-approve:hover:not(:disabled) {
+  color: #fff;
+  background: #a77a2b;
+  border-color: #a77a2b !important;
+}
+
+.account-detail-save {
+  color: #fff;
+  background: #426b9e;
+  border-color: #426b9e !important;
+}
+
+.account-detail-save:hover:not(:disabled) {
+  background: #315681;
+  border-color: #315681 !important;
+}
+
+/* =========================================================
+   REJECT & CANCEL APPROVE PANEL
+========================================================= */
+
+.account-reject-form,
+.procurement-reject-panel {
+  margin-top: 17px;
+  padding: 15px;
+  background: #fffafa;
+  border: 1px solid #f1dada;
+  border-radius: 8px;
+}
+
+.procurement-reject-panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 13px;
+}
+
+.procurement-reject-panel-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  color: #bd4545;
+  background: #fde9e9;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.procurement-reject-panel-header h6,
+.account-reject-form h6 {
+  margin: 2px 0 4px;
+  color: #9e3939;
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.procurement-reject-panel-header p {
+  margin: 0;
+  color: #967777;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.procurement-reject-field {
+  margin-bottom: 12px;
+}
+
+.procurement-reject-field textarea {
+  background: #fff;
+  border-color: #eadada;
+}
+
+.procurement-reject-field textarea:focus {
+  border-color: #d58b8b;
+  box-shadow: 0 0 0 2px rgba(189, 69, 69, 0.07);
+}
+
+.procurement-reject-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.procurement-reject-confirm {
+  color: #fff;
+  background: #c94d4d;
+  border-color: #c94d4d !important;
+}
+
+.procurement-reject-confirm:hover:not(:disabled) {
+  background: #ad3c3c;
+}
+
+/* =========================================================
+   CANCELLATION NOTICE
+========================================================= */
+
+.cancellation-notice-banner {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: #fffaf0;
+  border: 1px solid #f1dfb9;
+  border-radius: 7px;
+}
+
+.cancellation-notice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cancellation-notice-title {
+  margin: 0;
+  color: #795c25;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cancellation-notice-badge {
+  padding: 3px 7px;
+  color: #936511;
+  background: #fff0ce;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.cancellation-notice-body {
+  color: #795c25;
+  font-size: 11px;
+}
+
+.cancellation-notice-reason {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.account-detail-loading {
+  padding: 40px 15px;
+  color: #788397;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =========================================================
+   BOOTSTRAP ALERT
+========================================================= */
+
+.account-detail-card .alert {
+  padding: 9px 12px;
+  margin-top: 12px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+/* =========================================================
+   TAX PAGE — CONTENT WIDTH
+========================================================= */
+
+.account-detail-page {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.account-detail-card {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Cegah tabel dan grid mendorong halaman */
+.account-detail-card .account-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.account-detail-card .account-document-grid,
+.account-detail-card .withholding-tax-grid {
+  width: 100%;
+  min-width: 0;
+}
+
+.account-detail-card .row {
+  min-width: 0;
+}
+
+.account-detail-card [class*="col-"] {
+  min-width: 0;
+}
+
+
+/* =========================================
+   BANK ACCOUNT SECTION
+========================================= */
+
+.account-bank-section {
+  margin-top: 28px;
+}
+
+.account-bank-description {
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.account-bank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.account-bank-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.account-bank-card:hover {
+  border-color: #cbd5e0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.account-bank-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #edf0f4;
+  margin-bottom: 18px;
+}
+
+.account-bank-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-bank-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf4ff;
+  color: #2563eb;
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+.account-bank-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 4px;
+}
+
+.account-bank-card-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.account-bank-fields {
+  margin-bottom: 18px;
+}
+
+.account-bank-input {
+  background: #f8fafc !important;
+}
+
+/* =========================================
+   BANK DOCUMENT UPLOAD / DISPLAY
+========================================= */
+
+.account-bank-document {
+  border-top: 1px solid #edf0f4;
+  padding-top: 17px;
+  margin-top: 8px;
+}
+
+.account-bank-document-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 12px;
+}
+
+.account-bank-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.account-bank-document-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  min-width: 0;
+}
+
+.account-bank-document-item span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.account-bank-document-item span::before {
+  content: "PDF";
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.account-bank-document-item a {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.account-bank-document-item a:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.account-bank-document-empty {
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+.account-bank-empty {
+  padding: 24px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 576px) {
+  .account-bank-card {
+    padding: 14px;
+  }
+
+  .account-bank-document-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .account-bank-document-item a {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .account-detail-page {
+    padding: 10px;
+  }
+
+  .account-detail-card {
+    padding: 14px 12px;
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 991px) {
+  .account-detail-page {
+    padding: 15px;
+  }
+
+  .account-detail-card {
+    padding: 19px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 767px) {
+  .account-detail-page {
+    padding: 10px;
+  }
+
+  .account-detail-card {
+    padding: 15px 13px;
+    border-radius: 8px;
+  }
+
+  .account-detail-header {
+    margin-bottom: 14px;
+    padding-bottom: 13px;
+  }
+
+  .account-detail-header h4 {
+    font-size: 17px;
+  }
+
+  .account-request-info {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 11px;
+    margin-bottom: 17px;
+  }
+
+  .account-section,
+  .account-document-section,
+  .account-bank-section {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+  }
+
+  .account-detail-row {
+    row-gap: 11px;
+  }
+
+  .account-bank-card {
+    padding: 11px;
+  }
+
+  .account-document-grid,
+  .withholding-tax-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-detail-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .account-detail-actions button {
+    width: 100%;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+
+  .procurement-reject-panel,
+  .account-reject-form {
+    padding: 12px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+  .account-detail-page {
+    padding: 7px;
+  }
+
+  .account-detail-card {
+    padding: 12px 10px;
+  }
+
+  .account-detail-header h4 {
+    font-size: 16px;
+  }
+
+  .account-detail-input {
+    font-size: 11.5px;
+  }
+
+  .account-request-info {
+    grid-template-columns: 1fr;
+  }
+
+  .account-detail-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .procurement-reject-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .account-existing-file {
+    align-items: flex-start;
+  }
+
+  .account-document-card-content {
+    align-items: flex-start;
+  }
+}

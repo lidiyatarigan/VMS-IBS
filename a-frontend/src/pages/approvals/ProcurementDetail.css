@@ -1,0 +1,1573 @@
+
+/* =========================================================
+   PROCUREMENT DETAIL — MATCH ADD VENDOR
+========================================================= */
+
+.procurement-detail-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #f5f7fb;
+  color: #263445;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.procurement-detail-page,
+.procurement-detail-page * {
+  box-sizing: border-box;
+}
+
+/* MAIN CARD */
+
+.procurement-detail-page .procurement-detail-card {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.035);
+}
+
+/* HEADER */
+
+.procurement-detail-page .procurement-detail-header {
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.procurement-detail-page .procurement-detail-header h4 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.procurement-detail-page .procurement-detail-header p {
+  margin: 5px 0 0;
+  color: #7b8798;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* REQUEST STATUS */
+
+.procurement-detail-page .procurement-request-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.procurement-detail-page .procurement-request-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.procurement-detail-page .procurement-request-label {
+  color: #455367;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.procurement-detail-page .procurement-request-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 11px;
+  border: 1px solid #e0e7f0;
+  border-radius: 6px;
+  background: #f8faff;
+  color: #34445a;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.procurement-detail-page .procurement-status-rejected {
+  border-color: #f3c5c9;
+  background: #fff1f2;
+  color: #b42332;
+}
+
+/* REJECTION NOTICE */
+
+.procurement-detail-page .procurement-rejection-notice {
+  overflow: hidden;
+  margin-bottom: 22px;
+  border: 1px solid #f0c7cb;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+.procurement-detail-page .procurement-rejection-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #f5dfe1;
+  background: #fff5f5;
+}
+
+.procurement-detail-page .procurement-rejection-mark {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fde4e6;
+  color: #b42332;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.procurement-detail-page .procurement-rejection-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.procurement-detail-page .procurement-rejection-title {
+  margin: 0;
+  color: #9f2633;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.procurement-detail-page .procurement-rejection-subtitle {
+  margin: 4px 0 0;
+  color: #8b6469;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.procurement-detail-page .procurement-rejection-badge {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border: 1px solid #f0c7cb;
+  border-radius: 5px;
+  background: #fff;
+  color: #b42332;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.procurement-detail-page .procurement-rejection-body {
+  padding: 16px 18px;
+}
+
+.procurement-detail-page .procurement-rejection-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #455367;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.procurement-detail-page .procurement-rejection-reason {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #f0dfe1;
+  border-radius: 7px;
+  background: #fff;
+  color: #5f3940;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.procurement-detail-page .procurement-rejection-hint {
+  padding: 12px 18px;
+  border-top: 1px solid #f5dfe1;
+  background: #fff5f5;
+  color: #8b6469;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* FORM */
+
+.procurement-detail-page .procurement-detail-form {
+  width: 100%;
+  min-width: 0;
+}
+
+/* SECTION CARDS */
+
+.procurement-detail-page .procurement-section,
+.procurement-detail-page .procurement-document-section {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 22px;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+/* SECTION HEADINGS */
+
+.procurement-detail-page .procurement-section-title {
+  margin: 0 0 5px;
+  color: #26364a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.procurement-detail-page .procurement-section-description {
+  margin: 0 0 20px;
+  color: #8290a3;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* BOOTSTRAP GRID */
+
+.procurement-detail-page .procurement-detail-row {
+  width: 100%;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 18px;
+}
+
+.procurement-detail-page .procurement-detail-field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* LABELS */
+
+.procurement-detail-page .procurement-detail-label,
+.procurement-detail-page .procurement-detail-file-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #455367;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* INPUTS */
+
+.procurement-detail-page .procurement-detail-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid #d9e1eb;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #273548;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: none;
+  opacity: 1;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.procurement-detail-page .procurement-detail-input::placeholder {
+  color: #a0aaba;
+}
+
+.procurement-detail-page .procurement-detail-input:focus {
+  border-color: #3979d6;
+  outline: none;
+  background: #fff;
+  color: #273548;
+  box-shadow: 0 0 0 3px rgba(57, 121, 214, 0.1);
+}
+
+.procurement-detail-page .procurement-detail-select {
+  min-height: 43px;
+  cursor: pointer;
+}
+
+.procurement-detail-page .procurement-detail-textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.procurement-detail-page .procurement-detail-other {
+  margin-top: 9px;
+}
+
+/* READ-ONLY / DISABLED */
+
+.procurement-detail-page .procurement-detail-input:disabled,
+.procurement-detail-page .procurement-detail-input[readonly],
+.procurement-detail-page .procurement-detail-select:disabled {
+  border-color: #e1e6ed;
+  background: #f8fafc;
+  color: #657286;
+  opacity: 1;
+  cursor: default;
+  box-shadow: none;
+}
+
+.procurement-detail-page .procurement-detail-readonly {
+  background: #f8fafc;
+  color: #657286;
+}
+
+/* BANK SECTION */
+
+.procurement-detail-page .procurement-bank-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0 0 14px;
+  border: 1px solid #e0e7f0;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.18s ease;
+}
+
+.procurement-detail-page .procurement-bank-card:hover {
+  border-color: #cbd8e8;
+}
+
+.procurement-detail-page .procurement-bank-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 18px;
+  border-bottom: 1px solid #e8edf4;
+  background: #f8faff;
+}
+
+.procurement-detail-page .procurement-bank-header-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.procurement-detail-page .procurement-bank-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #edf4ff;
+  border: 1px solid #dce8fa;
+  color: #245da8;
+}
+
+.procurement-detail-page .procurement-bank-card-header h6 {
+  margin: 0;
+  color: #29394e;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.procurement-detail-page .procurement-bank-card .procurement-detail-row {
+  width: 100%;
+  margin: 0 !important;
+  padding: 18px 18px 16px;
+  --bs-gutter-x: 18px;
+  --bs-gutter-y: 16px;
+}
+
+.procurement-detail-page .procurement-bank-divider {
+  width: 100%;
+  height: 1px;
+  background: #eef2f7;
+}
+
+.procurement-detail-page .procurement-bank-documents {
+  padding: 16px 18px 18px;
+  background: #fbfcfe;
+}
+
+.procurement-detail-page .procurement-bank-documents-header {
+  margin-bottom: 12px;
+}
+
+.procurement-detail-page .procurement-bank-doc-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.procurement-detail-page .procurement-bank-doc-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #4f637b;
+}
+
+.procurement-detail-page .procurement-bank-doc-title {
+  margin: 0;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.procurement-detail-page .procurement-bank-doc-subtitle {
+  margin: 2px 0 0;
+  color: #8793a4;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.procurement-detail-page .procurement-bank-empty-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+.procurement-detail-page .procurement-bank-empty-icon {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+
+.procurement-detail-page .procurement-bank-upload-box {
+  margin-top: 10px;
+}
+
+.procurement-detail-page .procurement-bank-documents .procurement-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.procurement-detail-page .procurement-bank-documents .procurement-existing-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 1px solid #dce4ee;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.procurement-detail-page .procurement-bank-documents .procurement-existing-file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.procurement-detail-page .procurement-bank-documents .procurement-view-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 4px 11px;
+  border-radius: 6px;
+  background: #edf4ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.procurement-detail-page .procurement-bank-documents .procurement-view-file:hover {
+  background: #dbeafe;
+  color: #1e40af;
+  text-decoration: none;
+}
+
+.procurement-detail-page .procurement-bank-add,
+.procurement-detail-page .procurement-bank-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.procurement-detail-page .procurement-bank-add {
+  border: 1px solid #cbdcf2;
+  background: #f3f7fd;
+  color: #245da8;
+}
+
+.procurement-detail-page .procurement-bank-add:hover:not(:disabled) {
+  border-color: #8fb4e8;
+  background: #e8f1ff;
+}
+
+.procurement-detail-page .procurement-bank-remove {
+  min-height: 31px;
+  padding: 5px 10px;
+  border: 1px solid #f0d4d7;
+  background: #fff;
+  color: #c43d49;
+}
+
+.procurement-detail-page .procurement-bank-remove:hover:not(:disabled) {
+  border-color: #e6a8ae;
+  background: #fff3f4;
+}
+
+.procurement-detail-page .procurement-bank-add:disabled,
+.procurement-detail-page .procurement-bank-remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* DOCUMENTS */
+
+.procurement-detail-page .procurement-document-section .procurement-detail-row {
+  --bs-gutter-x: 20px;
+  --bs-gutter-y: 20px;
+}
+
+.procurement-detail-page .procurement-existing-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 11px;
+  border: 1px solid #d9e1eb;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.procurement-detail-page .procurement-existing-file-name {
+  min-width: 0;
+  overflow: hidden;
+  color: #59677b;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.procurement-detail-page .procurement-view-file {
+  flex-shrink: 0;
+  color: #1769c2;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.procurement-detail-page .procurement-view-file:hover {
+  text-decoration: underline;
+}
+
+.procurement-detail-page .procurement-no-file {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 43px;
+  padding: 9px 12px;
+  border: 1px dashed #d9e1eb;
+  border-radius: 7px;
+  background: #fafbfd;
+  color: #8b97a8;
+  font-size: 11px;
+}
+
+.procurement-detail-page .procurement-detail-file {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  margin-top: 9px;
+  padding: 6px 8px;
+  border: 1px solid #d9e1eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #657286;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.procurement-detail-page .procurement-detail-file:focus {
+  outline: none;
+  border-color: #3979d6;
+  box-shadow: 0 0 0 3px rgba(57, 121, 214, 0.1);
+}
+
+.procurement-detail-page .procurement-detail-file::file-selector-button {
+  min-height: 28px;
+  margin-right: 9px;
+  padding: 4px 10px;
+  border: 1px solid #d9e1eb;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #455367;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.procurement-detail-page .procurement-detail-file-info {
+  display: block;
+  margin-top: 6px;
+  color: #8290a3;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ACTION BUTTONS */
+
+.procurement-detail-page .procurement-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e9edf3;
+}
+
+.procurement-detail-page .procurement-detail-cancel,
+.procurement-detail-page .procurement-detail-draft,
+.procurement-detail-page .procurement-detail-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  gap: 6px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.procurement-detail-page .procurement-detail-cancel {
+  border: 1px solid #d9e1eb;
+  background: #fff;
+  color: #59677b;
+}
+
+.procurement-detail-page .procurement-detail-cancel:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.procurement-detail-page .procurement-detail-draft {
+  border: 1px solid #d9e1eb;
+  background: #f1f4f8;
+  color: #34445a;
+}
+
+.procurement-detail-page .procurement-detail-draft:hover:not(:disabled) {
+  background: #e5eaf1;
+}
+
+.procurement-detail-page .procurement-detail-save {
+  border: 1px solid #1769c2;
+  background: #1769c2;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(23, 105, 194, 0.12);
+}
+
+.procurement-detail-page .procurement-detail-save:hover:not(:disabled) {
+  border-color: #1255a0;
+  background: #1255a0;
+}
+
+.procurement-detail-page .procurement-detail-cancel:disabled,
+.procurement-detail-page .procurement-detail-draft:disabled,
+.procurement-detail-page .procurement-detail-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* LOADING */
+
+.procurement-detail-page .procurement-detail-loading {
+  padding: 35px 15px;
+  color: #8290a3;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ==========================================
+   CUSTOM ALERT MODAL
+========================================== */
+
+.procurement-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.procurement-alert-modal {
+  width: 100%;
+  max-width: 430px;
+  padding: 30px 28px 24px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+  text-align: center;
+  animation: procurementAlertEnter 0.2s ease-out;
+}
+
+.procurement-alert-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.procurement-alert-icon-warning {
+  color: #b7791f;
+  background: #fff4d6;
+}
+
+.procurement-alert-icon-success {
+  color: #16804a;
+  background: #dcfce7;
+}
+
+.procurement-alert-icon-error {
+  color: #c53030;
+  background: #fee2e2;
+}
+
+.procurement-alert-icon-info {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.procurement-alert-title {
+  margin: 0 0 10px;
+  color: #1f2937;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.procurement-alert-message {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.procurement-alert-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.procurement-alert-btn {
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.procurement-alert-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.procurement-alert-btn-primary {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.procurement-alert-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.procurement-alert-btn-secondary {
+  color: #475569;
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.procurement-alert-btn-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.procurement-alert-btn-danger {
+  color: #ffffff;
+  background: #dc2626;
+}
+
+.procurement-alert-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+
+/* =========================================================
+   APPROVAL ACTIONS
+========================================================= */
+
+.procurement-approval-actions {
+  width: 100%;
+  margin-top: 26px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #f8fafc;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+}
+
+.procurement-approval-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.procurement-approval-info-icon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e8f5ee;
+  color: #198754;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.procurement-approval-info strong {
+  display: block;
+  color: #263445;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.procurement-approval-info p {
+  margin: 4px 0 0;
+  color: #7b8794;
+  font-size: 12px;
+}
+
+.procurement-approval-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.procurement-reject-button,
+.procurement-cancel-approve-button,
+.procurement-approve-button {
+  min-width: 110px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.procurement-cancel-approve-button {
+  color: #212529;
+  background: #ffc107;
+  border: 1px solid #ffc107;
+}
+
+.procurement-cancel-approve-button:hover:not(:disabled) {
+  color: #212529;
+  background: #e0a800;
+  border-color: #d39e00;
+  transform: translateY(-1px);
+}
+
+.procurement-reject-button {
+  color: #dc3545;
+  background: #fff;
+  border: 1px solid #f0c5ca;
+}
+
+.procurement-reject-button:hover {
+  color: #fff;
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.procurement-approve-button {
+  color: #fff;
+  background: #198754;
+  box-shadow: 0 3px 8px rgba(255, 193, 7, 0.15);
+}
+
+.procurement-approve-button:hover {
+  background: #157347;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(25, 135, 84, 0.2);
+}
+
+.procurement-reject-button:disabled,
+.procurement-cancel-approve-button:disabled,
+.procurement-approve-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.procurement-button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: procurement-spin 0.7s linear infinite;
+}
+
+/* =========================================================
+   REJECT PANEL
+========================================================= */
+
+.procurement-reject-panel {
+  margin-top: 18px;
+  padding: 23px;
+  background: #fffafa;
+  border: 1px solid #f1d5d8;
+  border-radius: 12px;
+  animation: procurement-panel-in 0.2s ease;
+}
+
+.procurement-reject-panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.procurement-reject-panel-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dc3545;
+  background: #fdebed;
+  border-radius: 9px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.procurement-reject-panel-header h6 {
+  margin: 2px 0 5px;
+  color: #343a40;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.procurement-reject-panel-header p {
+  margin: 0;
+  color: #7b8794;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.procurement-reject-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #343a40;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.procurement-reject-field label span {
+  color: #dc3545;
+}
+
+.procurement-reject-field textarea {
+  width: 100%;
+  min-height: 115px;
+  padding: 13px 14px;
+  resize: vertical;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #343a40;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.procurement-reject-field textarea:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.09);
+}
+
+.procurement-reject-field textarea:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.procurement-reject-field small {
+  display: block;
+  margin-top: 7px;
+  color: #8a929c;
+  font-size: 11px;
+}
+
+.procurement-reject-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 19px;
+}
+
+.procurement-reject-cancel,
+.procurement-reject-confirm {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.procurement-reject-cancel {
+  color: #596575;
+  background: #fff;
+  border: 1px solid #dce1e8;
+}
+
+.procurement-reject-cancel:hover {
+  background: #f1f3f5;
+}
+
+.procurement-reject-confirm {
+  color: #fff;
+  background: #dc3545;
+  border: 1px solid #dc3545;
+}
+
+.procurement-reject-confirm:hover {
+  background: #bb2d3b;
+}
+
+.procurement-reject-confirm:disabled,
+.procurement-reject-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   CUSTOM ALERT MODAL
+========================================================= */
+
+.procurement-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 29, 43, 0.52);
+  backdrop-filter: blur(3px);
+  animation: procurement-fade-in 0.2s ease;
+}
+
+.procurement-alert-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 28px 24px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 15px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.17);
+  text-align: center;
+  animation: procurement-modal-in 0.22s ease;
+}
+
+.procurement-alert-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.procurement-alert-success .procurement-alert-icon {
+  color: #198754;
+  background: #e8f5ee;
+}
+
+.procurement-alert-warning .procurement-alert-icon {
+  color: #d18a00;
+  background: #fff4d8;
+}
+
+.procurement-alert-error .procurement-alert-icon {
+  color: #dc3545;
+  background: #fdebed;
+}
+
+.procurement-alert-info .procurement-alert-icon {
+  color: #0d6efd;
+  background: #e8f1ff;
+}
+
+.procurement-alert-content h5 {
+  margin: 0 0 10px;
+  color: #263445;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.procurement-alert-content p {
+  margin: 0;
+  color: #748091;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.procurement-alert-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.procurement-alert-btn {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.procurement-alert-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.procurement-alert-cancel {
+  color: #5d6877;
+  background: #fff;
+  border: 1px solid #dce1e8;
+}
+
+.procurement-alert-cancel:hover {
+  background: #f3f5f7;
+}
+
+.procurement-alert-confirm {
+  color: #fff;
+  background: #198754;
+  border: 1px solid #198754;
+}
+
+.procurement-alert-confirm:hover {
+  background: #157347;
+}
+
+.procurement-alert-confirm-warning {
+  color: #fff;
+  background: #d18a00;
+  border: 1px solid #d18a00;
+}
+
+.procurement-alert-confirm-warning:hover {
+  background: #ad7200;
+}
+
+.procurement-alert-confirm-danger {
+  color: #fff;
+  background: #dc3545;
+  border: 1px solid #dc3545;
+}
+
+.procurement-alert-confirm-danger:hover {
+  background: #bb2d3b;
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes procurement-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes procurement-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes procurement-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes procurement-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .procurement-approval-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .procurement-approval-buttons {
+    width: 100%;
+  }
+
+  .procurement-approval-buttons button {
+    flex: 1;
+    padding: 0 10px;
+  }
+
+  .procurement-reject-panel {
+    padding: 17px;
+  }
+
+  .procurement-alert-modal {
+    padding: 25px 19px 20px;
+  }
+
+  .procurement-alert-actions {
+    flex-direction: column-reverse;
+  }
+
+  .procurement-alert-btn {
+    width: 100%;
+  }
+}
+
+
+@keyframes procurementAlertEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .procurement-alert-modal {
+    padding: 25px 20px 20px;
+  }
+
+  .procurement-alert-actions {
+    flex-direction: column-reverse;
+  }
+
+  .procurement-alert-btn {
+    width: 100%;
+  }
+}
+
+/* RESPONSIVE: TABLET */
+
+@media (max-width: 991px) {
+  .procurement-detail-page {
+    padding: 20px;
+  }
+
+  .procurement-detail-page .procurement-detail-card {
+    padding: 22px;
+  }
+
+  .procurement-detail-page .procurement-section,
+  .procurement-detail-page .procurement-document-section {
+    padding: 19px;
+  }
+}
+
+/* RESPONSIVE: MOBILE */
+
+@media (max-width: 767px) {
+  .procurement-detail-page {
+    padding: 12px;
+  }
+
+  .procurement-detail-page .procurement-detail-card {
+    padding: 18px 14px;
+    border-radius: 10px;
+  }
+
+  .procurement-detail-page .procurement-detail-header h4 {
+    font-size: 17px;
+  }
+
+  .procurement-detail-page .procurement-request-info {
+    align-items: flex-start;
+    gap: 12px 16px;
+  }
+
+  .procurement-detail-page .procurement-request-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .procurement-detail-page .procurement-section,
+  .procurement-detail-page .procurement-document-section {
+    padding: 16px 13px;
+    margin-bottom: 16px;
+  }
+
+  .procurement-detail-page .procurement-detail-row {
+    --bs-gutter-x: 12px;
+    --bs-gutter-y: 15px;
+  }
+
+  .procurement-detail-page .procurement-section-title {
+    font-size: 14px;
+  }
+
+  .procurement-detail-page .procurement-section-description {
+    margin-bottom: 16px;
+  }
+
+  .procurement-detail-page .procurement-bank-card .procurement-detail-row {
+    padding: 14px 12px;
+    --bs-gutter-x: 12px;
+    --bs-gutter-y: 14px;
+  }
+
+  .procurement-detail-page .procurement-bank-card-header {
+    padding: 12px;
+  }
+
+  .procurement-detail-page .procurement-bank-documents {
+    padding: 13px 12px 15px;
+  }
+
+  .procurement-detail-page .procurement-detail-actions {
+    justify-content: stretch;
+    gap: 8px;
+  }
+
+  .procurement-detail-page .procurement-detail-cancel,
+  .procurement-detail-page .procurement-detail-draft,
+  .procurement-detail-page .procurement-detail-save {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 11px;
+  }
+
+  .procurement-detail-page .procurement-rejection-header {
+    align-items: flex-start;
+    padding: 13px;
+  }
+
+  .procurement-detail-page .procurement-rejection-body {
+    padding: 13px;
+  }
+
+  .procurement-detail-page .procurement-rejection-hint {
+    padding: 11px 13px;
+  }
+}
+
+/* RESPONSIVE: SMALL MOBILE */
+
+@media (max-width: 400px) {
+  .procurement-detail-page {
+    padding: 8px;
+  }
+
+  .procurement-detail-page .procurement-detail-card {
+    padding: 14px 10px;
+  }
+
+  .procurement-detail-page .procurement-section,
+  .procurement-detail-page .procurement-document-section {
+    padding: 13px 10px;
+  }
+
+  .procurement-detail-page .procurement-detail-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .procurement-detail-page .procurement-detail-cancel,
+  .procurement-detail-page .procurement-detail-draft,
+  .procurement-detail-page .procurement-detail-save {
+    width: 100%;
+    flex: auto;
+  }
+
+  .procurement-detail-page .procurement-rejection-header {
+    flex-wrap: wrap;
+  }
+
+  .procurement-detail-page .procurement-rejection-badge {
+    margin-left: 42px;
+  }
+}
+
+/* INLINE FIELD CHANGED HIGHLIGHT IN FORMS */
+.procurement-detail-field.field-has-diff,
+.account-detail-field.field-has-diff {
+  position: relative;
+}
+
+.field-diff-badge {
+  display: inline-block;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+  text-transform: uppercase;
+}
+
+.field-old-hint {
+  display: block;
+  font-size: 11.5px;
+  color: #dc2626;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.field-old-hint span {
+  font-weight: 400;
+  color: #991b1b;
+  text-decoration: line-through;
+  margin-left: 4px;
+}
+
+.procurement-detail-page {
+  padding: 20px 26px 36px;
+  background: #f4f6fa;
+}
+
+.procurement-detail-page .procurement-detail-card {
+  max-width: 1320px;
+  padding: 26px;
+  border-color: #e3e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(25, 42, 70, .04);
+}
+
+.procurement-detail-page .procurement-detail-actions button {
+  min-width: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+}
+
+@media (max-width: 700px) {
+  .procurement-detail-page { padding: 12px 8px 24px; }
+  .procurement-detail-page .procurement-detail-card { padding: 16px 12px; }
+}
+

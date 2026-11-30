@@ -1,0 +1,869 @@
+
+/* =========================================================
+   SAP DETAIL - PAGE
+========================================================= */
+
+.sap-detail-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 22px 24px;
+  background: #f5f6fa;
+  box-sizing: border-box;
+}
+
+.sap-detail-page *,
+.sap-detail-page *::before,
+.sap-detail-page *::after {
+  box-sizing: border-box;
+}
+
+.sap-detail-card {
+  width: 100%;
+  max-width: 1450px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(30, 41, 59, 0.045);
+}
+
+.sap-loading {
+  padding: 50px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.sap-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.sap-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.sap-page-header h4 {
+  margin: 0;
+  color: #172b4d;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.sap-page-header p {
+  margin: 6px 0 0;
+  color: #778399;
+  font-size: 13px;
+}
+
+/* =========================================================
+   REQUEST INFO
+========================================================= */
+
+.sap-request-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.sap-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+}
+
+.sap-info-item span {
+  color: #7b8798;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sap-info-item strong {
+  overflow-wrap: anywhere;
+  color: #24364b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   NOTICE
+========================================================= */
+
+.sap-notice {
+  margin: 16px 0;
+  padding: 15px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.sap-notice p {
+  margin: 7px 0 0;
+}
+
+.sap-notice-warning {
+  color: #8a5700;
+  background: #fff8e8;
+  border: 1px solid #f6dfad;
+}
+
+/* =========================================================
+   ACCORDION
+========================================================= */
+
+.sap-accordion {
+  margin-top: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+}
+
+.sap-accordion > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 15px 19px;
+  cursor: pointer;
+  list-style: none;
+  background: #ffffff;
+  transition: background 0.2s ease;
+}
+
+.sap-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sap-accordion > summary:hover {
+  background: #f9fbfd;
+}
+
+.sap-accordion[open] > summary {
+  background: #f8fafc;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.sap-accordion-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  color: #ffffff;
+  background: #244a73;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sap-accordion-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sap-accordion-heading strong {
+  color: #23364d;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.sap-accordion-heading small {
+  color: #8490a1;
+  font-size: 11px;
+}
+
+.sap-accordion-chevron {
+  color: #718096;
+  font-size: 21px;
+  transition: transform 0.2s ease;
+}
+
+.sap-accordion[open] .sap-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.sap-accordion-content {
+  padding: 23px;
+}
+
+/* =========================================================
+   SUBSECTION
+========================================================= */
+
+.sap-subsection {
+  margin-top: 27px;
+}
+
+.sap-subsection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 13px;
+}
+
+.sap-subheading {
+  margin: 0 0 15px;
+  padding-bottom: 10px;
+  color: #30445c;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.sap-subsection-header .sap-subheading {
+  margin-bottom: 5px;
+}
+
+.sap-subsection-header p {
+  margin: 0;
+  color: #8792a2;
+  font-size: 11px;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.sap-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 20px;
+  min-width: 0;
+}
+
+.sap-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sap-field-full {
+  grid-column: 1 / -1;
+}
+
+.sap-field label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sap-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+  padding: 10px 12px;
+  color: #344256;
+  background: #f8fafc;
+  border: 1px solid #e3e8ef;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.sap-input[readonly] {
+  cursor: default;
+}
+
+.sap-textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.sap-field-hint {
+  margin-top: 6px;
+  color: #8b96a6;
+  font-size: 10px;
+}
+
+.sap-changed-badge {
+  display: inline-flex;
+  padding: 3px 6px;
+  color: #9a6500;
+  background: #fff4d8;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.sap-required {
+  margin-left: 3px;
+  color: #dc3545;
+}
+
+/* =========================================================
+   CATEGORY TABLE
+========================================================= */
+
+.sap-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e7ebf1;
+  border-radius: 8px;
+}
+
+.sap-category-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+}
+
+.sap-category-table th {
+  padding: 12px 14px;
+  color: #526176;
+  background: #f7f9fc;
+  border-bottom: 1px solid #e7ebf1;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.sap-category-table td {
+  padding: 13px 14px;
+  color: #475569;
+  border-bottom: 1px solid #edf0f4;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
+.sap-category-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sap-category-table td:first-child {
+  color: #8490a1;
+  text-align: center;
+}
+
+.sap-category-table td strong {
+  color: #30445c;
+  font-weight: 700;
+}
+
+.sap-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sap-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  color: #315d87;
+  background: #edf5fc;
+  border: 1px solid #dceaf7;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sap-muted {
+  color: #9aa4b2;
+}
+
+/* =========================================================
+   BANK
+========================================================= */
+
+.sap-bank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.sap-bank-card {
+  min-width: 0;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+}
+
+.sap-bank-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sap-bank-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  background: #edf4fb;
+  border-radius: 9px;
+  font-size: 20px;
+}
+
+.sap-bank-card-header h6 {
+  margin: 0;
+  color: #30445c;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.sap-bank-card-header p {
+  margin: 4px 0 0;
+  color: #8792a2;
+  font-size: 10px;
+}
+
+.sap-primary-badge {
+  margin-left: auto;
+  padding: 5px 8px;
+  color: #26734d;
+  background: #eaf7ef;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sap-bank-documents {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f4;
+}
+
+.sap-bank-documents h6 {
+  margin: 0 0 12px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+/* =========================================================
+   DOCUMENTS
+========================================================= */
+
+.sap-document-grid,
+.sap-document-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.sap-document-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e6ebf1;
+  border-radius: 8px;
+}
+
+.sap-document-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  color: #426b93;
+  background: #eff5fb;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.sap-document-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sap-document-info strong {
+  overflow-wrap: anywhere;
+  color: #3a4c62;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.sap-document-info small {
+  overflow-wrap: anywhere;
+  color: #8994a3;
+  font-size: 10px;
+}
+
+.sap-view-document {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  color: #285b8d;
+  background: #eff5fb;
+  border: 1px solid #dce8f4;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.sap-view-document:hover {
+  color: #ffffff;
+  background: #285b8d;
+  border-color: #285b8d;
+}
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.sap-empty {
+  padding: 16px;
+  color: #929dad;
+  background: #f8fafc;
+  border: 1px dashed #dce3ec;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* =========================================================
+   SAP PHASE
+========================================================= */
+
+.sap-phase-banner {
+  margin-bottom: 22px;
+  padding: 19px;
+  border-radius: 9px;
+}
+
+.sap-phase-banner h5 {
+  margin: 12px 0 7px;
+  color: #29415c;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.sap-phase-banner p {
+  margin: 0;
+  color: #68788c;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.sap-phase-banner.phase-1 {
+  background: #f0f6fc;
+  border: 1px solid #d8e7f5;
+}
+
+.sap-phase-banner.phase-2 {
+  background: #eff8f3;
+  border: 1px solid #d5ebde;
+}
+
+.sap-phase-badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  color: #315d87;
+  background: #dfeefa;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.phase-2 .sap-phase-badge {
+  color: #28704c;
+  background: #d9f0e1;
+}
+
+.sap-mt {
+  margin-top: 25px;
+}
+
+.sap-code-input {
+  min-height: 45px;
+  background: #ffffff;
+  border-color: #cbd7e4;
+  font-size: 13px;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.sap-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #edf0f4;
+}
+
+.sap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  transition: 0.2s ease;
+}
+
+.sap-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sap-btn-primary {
+  color: #ffffff;
+  background: #285b8d;
+  border-color: #285b8d;
+}
+
+.sap-btn-primary:hover:not(:disabled) {
+  background: #1d456d;
+}
+
+.sap-btn-secondary {
+  color: #526176;
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.sap-btn-secondary:hover:not(:disabled) {
+  background: #f3f6f9;
+}
+
+.sap-btn-danger {
+  color: #ffffff;
+  background: #c74646;
+  border-color: #c74646;
+}
+
+.sap-btn-danger:hover:not(:disabled) {
+  background: #a93434;
+}
+
+.sap-btn-warning {
+  color: #805500;
+  background: #fff4d9;
+  border-color: #f0dfb3;
+}
+
+.sap-btn-warning:hover:not(:disabled) {
+  background: #fce9b8;
+}
+
+.sap-btn-outline {
+  color: #285b8d;
+  background: #ffffff;
+  border-color: #cbdced;
+}
+
+.sap-btn-outline:hover:not(:disabled) {
+  color: #ffffff;
+  background: #285b8d;
+}
+
+/* =========================================================
+   ACTION FORM
+========================================================= */
+
+.sap-action-form {
+  margin-top: 22px;
+  padding: 19px;
+  background: #fffafa;
+  border: 1px solid #f0dede;
+  border-radius: 9px;
+}
+
+.sap-action-form h6 {
+  margin: 0 0 7px;
+  color: #344256;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.sap-action-form p {
+  margin: 0 0 16px;
+  color: #8290a0;
+  font-size: 11px;
+}
+
+.sap-action-form label {
+  display: block;
+  margin-bottom: 7px;
+  color: #526176;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sap-readonly-notice {
+  margin-top: 20px;
+  padding: 13px 15px;
+  color: #718096;
+  background: #f8fafc;
+  border: 1px solid #e6ebf1;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 991px) {
+  .sap-detail-page {
+    padding: 15px;
+  }
+
+  .sap-detail-card {
+    padding: 20px;
+  }
+
+  .sap-accordion-content {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sap-detail-page {
+    padding: 9px;
+  }
+
+  .sap-detail-card {
+    padding: 13px;
+    border-radius: 9px;
+  }
+
+  .sap-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sap-page-header h4 {
+    font-size: 19px;
+  }
+
+  .sap-request-info {
+    grid-template-columns: 1fr;
+  }
+
+  .sap-field-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .sap-field-full {
+    grid-column: auto;
+  }
+
+  .sap-accordion > summary {
+    min-height: 68px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .sap-accordion-content {
+    padding: 14px 12px;
+  }
+
+  .sap-accordion-number {
+    flex-basis: 33px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .sap-accordion-heading strong {
+    font-size: 12px;
+  }
+
+  .sap-accordion-heading small {
+    font-size: 10px;
+  }
+
+  .sap-document-grid,
+  .sap-document-list {
+    grid-template-columns: 1fr;
+  }
+
+  .sap-bank-card {
+    padding: 13px;
+  }
+
+  .sap-actions {
+    justify-content: stretch;
+  }
+
+  .sap-actions .sap-btn {
+    flex: 1 1 calc(50% - 8px);
+  }
+
+  .sap-primary-badge {
+    font-size: 9px;
+  }
+}
+
+.sap-detail-page {
+  padding: 20px 26px 36px;
+  background: #f4f6fa;
+}
+
+.sap-detail-card {
+  max-width: 1320px;
+  padding: 26px;
+  border-color: #e3e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(25, 42, 70, .04);
+}
+
+.sap-actions .sap-btn {
+  min-width: 0;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 700px) {
+  .sap-detail-page { padding: 12px 8px 24px; }
+  .sap-detail-card { padding: 16px 12px; }
+}

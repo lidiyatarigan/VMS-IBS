@@ -1,0 +1,605 @@
+/* Shared finishing styles for the dashboard, lists, forms, and approval details. */
+
+:root {
+  --ui-ink: #1d3552;
+  --ui-muted: #718096;
+  --ui-line: #e4e9f1;
+  --ui-surface: #fff;
+  --ui-canvas: #f4f6fa;
+  --ui-brand: #1c4e78;
+  --ui-radius: 11px;
+}
+
+body,
+.dashboard,
+.approval-page,
+.existing-vendor-page,
+.add-vendor-page,
+.vendor-detail-page,
+.account-detail-page,
+.procurement-detail-page,
+.sap-detail-page {
+  background: var(--ui-canvas);
+  color: #263445;
+}
+
+.main-content > * {
+  min-width: 0;
+}
+
+.approval-page,
+.existing-vendor-page,
+.add-vendor-page,
+.vendor-detail-page {
+  padding: 24px 28px 40px;
+}
+
+.add-vendor-card,
+.vendor-detail-card,
+.account-detail-card,
+.sap-detail-card,
+.procurement-detail-card,
+.approval-list-card,
+.existing-vendor-table-card {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  box-shadow: 0 4px 16px rgba(25, 42, 70, .04);
+}
+
+.approval-header h2,
+.existing-vendor-header h2,
+.add-vendor-header h4,
+.vendor-detail-header h4,
+.account-detail-header h4,
+.procurement-detail-header h4,
+.sap-page-header h4 {
+  color: var(--ui-ink);
+  letter-spacing: -.25px;
+}
+
+.approval-table thead th,
+.vendor-detail-table thead th {
+  background: #f3f6fa;
+  color: #596a80;
+}
+
+.approval-table tbody tr:hover,
+.vendor-detail-table tbody tr:hover {
+  background: #f8fafd;
+}
+
+.add-vendor-section,
+.vendor-detail-section {
+  border-color: #edf0f5;
+}
+
+.add-vendor-section-title,
+.vendor-detail-section-title {
+  color: #243d5a;
+}
+
+.add-vendor-input,
+.existing-search-wrapper input,
+.approval-search-box,
+.account-detail-page input,
+.account-detail-page select,
+.procurement-detail-page input,
+.procurement-detail-page select,
+.sap-detail-page input,
+.sap-detail-page select {
+  border-color: #d9e1eb;
+  border-radius: 8px;
+}
+
+.add-vendor-input:focus,
+.existing-search-wrapper input:focus,
+.approval-search-box:focus-within {
+  border-color: #4c78aa;
+  box-shadow: 0 0 0 3px rgba(50, 100, 150, .1);
+}
+
+.bank-account-card {
+  border-color: #e4e9f1;
+  border-radius: 10px;
+  box-shadow: 0 2px 9px rgba(25, 42, 70, .035);
+}
+
+.bank-document-upload {
+  border-color: #e7ebf2;
+  border-radius: 9px;
+  background: #fafbfd;
+}
+
+.vendor-detail-document-grid,
+.procurement-document-list,
+.account-document-list,
+.sap-document-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vendor-detail-document,
+.procurement-document-item,
+.account-existing-file,
+.sap-document-item {
+  border-color: #e7ebf2;
+  border-radius: 8px;
+}
+
+.vendor-detail-document-missing {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid #e7ebf2;
+  border-radius: 20px;
+  color: #7b8798;
+  background: #f6f8fb;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.vendor-detail-document-name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vendor-detail-document-name a {
+  color: #526780;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.vendor-detail-document-name a:hover {
+  color: var(--ui-brand);
+}
+
+.account-document-section .account-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-document-section .account-detail-row > .col-md-6 {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+.account-document-grid,
+.sap-document-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px;
+}
+
+.procurement-document-list,
+.kadiv-document-list,
+.kadiv-bank-documents-list,
+.account-bank-document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-actions,
+.account-detail-actions,
+.procurement-detail-actions,
+.add-vendor-actions,
+.sap-actions,
+.kadiv-detail-page .kadiv-reject-actions {
+  gap: 8px;
+}
+
+.form-btn,
+.account-detail-actions button,
+.procurement-detail-actions button,
+.add-vendor-actions button,
+.sap-actions .sap-btn,
+.vendor-detail-button,
+.bank-remove-button,
+.bank-add-button,
+.approval-pdf-button {
+  min-width: 0 !important;
+  min-height: 33px !important;
+  height: 33px !important;
+  max-height: 33px !important;
+  padding: 0 11px !important;
+  border-radius: 7px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+
+/* Give the secondary and reject actions clear visual weight across roles. */
+.account-detail-actions .account-detail-cancel,
+.procurement-detail-page .procurement-detail-cancel,
+.kadiv-detail-page .procurement-detail-cancel,
+.sap-actions .sap-btn-secondary {
+  color: #34445a !important;
+  background: #e9eef5 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 650 !important;
+}
+
+.account-detail-actions .account-detail-cancel:hover:not(:disabled),
+.procurement-detail-page .procurement-detail-cancel:hover:not(:disabled),
+.kadiv-detail-page .procurement-detail-cancel:hover:not(:disabled),
+.sap-actions .sap-btn-secondary:hover:not(:disabled) {
+  color: #243449 !important;
+  background: #dce4ef !important;
+  border-color: #b8c5d6 !important;
+}
+
+.account-detail-actions .account-detail-reject,
+.kadiv-detail-page .kadiv-reject-button,
+.procurement-reject-confirm,
+.sap-actions .sap-btn-danger {
+  color: #fff !important;
+  background: #c8102e !important;
+  border: 1px solid #c8102e !important;
+  font-weight: 650 !important;
+}
+
+.account-detail-actions .account-detail-reject:hover:not(:disabled),
+.kadiv-detail-page .kadiv-reject-button:hover:not(:disabled),
+.procurement-reject-confirm:hover:not(:disabled),
+.sap-actions .sap-btn-danger:hover:not(:disabled) {
+  color: #fff !important;
+  background: #a80d26 !important;
+  border-color: #a80d26 !important;
+}
+
+.bank-remove-button,
+.bank-add-button {
+  min-height: 30px !important;
+  height: 30px !important;
+  max-height: 30px !important;
+}
+
+.nav-item {
+  min-height: 38px;
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 #1c4e78;
+}
+
+.sidebar-footer {
+  border-color: #e9edf3;
+}
+
+.logout-button:hover {
+  color: #a63445;
+  background: #fff4f5;
+}
+
+/* Sidebar and navigation */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-right-color: #e5eaf1;
+  box-shadow: 4px 0 20px rgba(24, 43, 68, .035);
+  z-index: 20;
+}
+
+.sidebar.sidebar-open {
+  width: 310px;
+  min-width: 310px;
+  max-width: 310px;
+}
+
+.sidebar.sidebar-closed {
+  width: 78px;
+  min-width: 78px;
+  max-width: 78px;
+}
+
+.dashboard {
+  overflow-x: clip;
+}
+
+.main-content {
+  flex: 1 1 auto;
+  width: calc(100% - 310px);
+  max-width: calc(100% - 310px);
+  margin-left: 310px;
+}
+
+.dashboard:has(.sidebar-closed) .main-content {
+  width: calc(100% - 78px);
+  max-width: calc(100% - 78px);
+  margin-left: 78px;
+}
+
+.sidebar-content {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d7dee8 transparent;
+}
+
+.brand {
+  height: 82px;
+  padding: 0 14px;
+  gap: 10px;
+  background: linear-gradient(180deg, #fff, #fbfcfe);
+}
+
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px !important;
+  background: #fff !important;
+}
+
+.brand-logo img {
+  width: 31px !important;
+  height: 38px !important;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.brand-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+}
+
+.brand-main { font-size: 17px; }
+.brand-sub { font-size: 14px; }
+
+.brand-caption {
+  color: #8491a3;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .45px;
+  white-space: nowrap;
+}
+
+.menu-label {
+  margin: 4px 11px 10px;
+  color: #8c98a8;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.05px;
+}
+
+.menu-label-group {
+  margin-top: 23px;
+  margin-bottom: 8px;
+}
+
+.nav-item {
+  position: relative;
+  min-height: 46px;
+  margin-bottom: 3px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  color: #606f83;
+  font-size: 14px;
+  font-weight: 560;
+  letter-spacing: .02px;
+  transition: color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.nav-item:hover {
+  background: #f1f5fa;
+  color: #173f65;
+  transform: translateX(1px);
+}
+
+.nav-item.active {
+  background: #fff0f2;
+  color: #b51232;
+  box-shadow: inset 3px 0 #c8102e;
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 19px;
+  height: 19px;
+  flex-basis: 19px;
+  color: #748398;
+  transition: color .16s ease;
+}
+
+.nav-item.active .nav-icon { color: #c8102e; }
+.nav-item:hover .nav-icon { color: #a82039; }
+
+.sidebar-closed .sidebar-content {
+  padding: 18px 9px;
+}
+
+.sidebar-closed .menu-label { display: none; }
+
+.sidebar-closed .nav-item {
+  justify-content: center;
+  width: 48px;
+  height: 44px;
+  margin: 0 auto 6px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.sidebar-closed .nav-item.active {
+  box-shadow: inset 0 0 0 1px #f0c2cb;
+  background: #fff0f2;
+}
+
+.sidebar-closed .nav-icon {
+  width: 21px;
+  height: 21px;
+  flex-basis: 21px;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 11px 10px 12px;
+  background: #fff;
+}
+
+.sidebar-closed .sidebar-footer { padding: 10px 8px; }
+
+.logout-button {
+  min-height: 38px;
+  border-radius: 8px;
+  color: #69778a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.logout-icon {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+
+.sidebar-closed .logout-button { justify-content: center; padding: 8px; }
+
+.menu-toggle {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #e3e8ef;
+  border-radius: 10px;
+  background: #fff;
+  color: #485b72;
+  box-shadow: 0 1px 3px rgba(28, 45, 67, .04);
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.menu-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.menu-toggle:hover {
+  border-color: #c8d6e5;
+  background: #f4f7fa;
+  color: #174b77;
+  box-shadow: 0 2px 6px rgba(28, 45, 67, .08);
+}
+
+.menu-toggle:focus-visible,
+.nav-item:focus-visible,
+.logout-button:focus-visible {
+  outline: 3px solid rgba(35, 98, 145, .2);
+  outline-offset: 2px;
+}
+
+.header-left { min-width: 0; }
+.top-header { position: sticky; top: 0; z-index: 15; }
+
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 767px) {
+  .sidebar,
+  .sidebar.sidebar-closed,
+  .sidebar.sidebar-open {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(286px, calc(100vw - 52px));
+    min-width: 0;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    border-right: 1px solid #e3e8ef;
+    border-radius: 0 16px 16px 0;
+    box-shadow: 12px 0 38px rgba(13, 31, 51, .16);
+    transition: transform .24s cubic-bezier(.2, .75, .25, 1), visibility .24s ease;
+  }
+
+  .sidebar.sidebar-closed {
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-105%);
+  }
+
+  .sidebar.sidebar-open {
+    z-index: 1101;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: block;
+    border: 0;
+    background: rgba(15, 28, 45, .38);
+    backdrop-filter: blur(2px);
+  }
+
+  .dashboard:has(.sidebar-closed) .main-content,
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .top-header {
+    height: 66px;
+    padding: 0 14px;
+  }
+
+  .header-left { gap: 11px; }
+  .header-left h5 { font-size: 14px; }
+  .header-left p { max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .nav-item,
+  .menu-toggle { transition: none !important; }
+}
+
+@media (max-width: 700px) {
+  .approval-page,
+  .existing-vendor-page,
+  .add-vendor-page,
+  .vendor-detail-page,
+  .account-detail-page,
+  .procurement-detail-page,
+  .sap-detail-page {
+    padding: 14px 10px 26px;
+  }
+
+  .add-vendor-card,
+  .account-detail-card,
+  .sap-detail-card,
+  .procurement-detail-card {
+    padding: 16px 12px;
+  }
+
+  .approval-header,
+  .existing-vendor-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .approval-search,
+  .existing-vendor-search {
+    width: 100%;
+  }
+}

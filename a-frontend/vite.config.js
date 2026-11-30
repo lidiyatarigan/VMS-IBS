@@ -8,24 +8,33 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   plugins: [react()],
 
+  // Base URL frontend melalui Nginx Proxy
+  base: '/vms/',
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
   },
 
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
+  // server: {
+  //   host: '0.0.0.0',
+  //   port: 5173,
+  //   strictPort: true,
 
-    watch: {
-      usePolling: true,
-      interval: 100,
-    },
+  //   // Agar bisa diakses melalui reverse proxy
+  //   allowedHosts: true,
 
-    hmr: {
-      host: 'localhost',
-      port: 5173,
-    },
-  },
+  //   watch: {
+  //     usePolling: true,
+  //     interval: 100,
+  //   },
+
+  //   // Konfigurasi Hot Module Replacement
+  //   hmr: {
+  //     protocol: 'ws',
+  //     host: 'domainkamu.com',
+  //     clientPort: 443,
+  //   },
+  // },
 })

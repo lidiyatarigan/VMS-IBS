@@ -43,7 +43,7 @@ import { ManageUser, UserDetail } from "./pages/users";
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/vms">
       <Routes>
         {/* PUBLIC ROUTES */}
         <Route path="/login" element={<Login />} />

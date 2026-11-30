@@ -18,7 +18,7 @@ services:
       dockerfile: Dockerfile
     container_name: vms-frontend
     ports:
-      - "5173:5173"
+      - "5174:5173"
     volumes:
       - ./a-frontend:/app
       - frontend_node_modules:/app/node_modules

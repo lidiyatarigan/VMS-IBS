@@ -31,5 +31,3 @@ networks:
 
 volumes:
   frontend_node_modules:
-    external: true
-    name: feb0f7a07873cc9f8f80d049d7c3e5e8bf1c8065aa467dbcc588b03655388f22

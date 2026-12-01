@@ -219,6 +219,7 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        
         /*
         |--------------------------------------------------------------------------
         | LOGIN LOKAL UNTUK TESTING
@@ -226,6 +227,7 @@ class AuthController extends Controller
         */
 
         if (app()->environment('local')) {
+              
             $localUser = User::with('role')
                 ->where('email', $request->email)
                 ->first();
@@ -248,16 +250,16 @@ class AuthController extends Controller
                 }
             }
         }
-
+ 
         /*
         |--------------------------------------------------------------------------
         | LOGIN HRIS
         |--------------------------------------------------------------------------
         */
-
+        
         try {
             $response = Http::withOptions([
-                'proxy' => config('services.hris.proxy'),
+                
                 'timeout' => 30,
                 'connect_timeout' => 10,
             ])
@@ -272,7 +274,6 @@ class AuthController extends Controller
                     'datauser' => $request->email,
                     'passcode' => $request->password,
                 ]);
-
             $data = $response->json();
 
             if (!$response->successful()) {
@@ -329,6 +330,8 @@ class AuthController extends Controller
             // Tidak membuat atau memperbarui akun secara otomatis.
             return $this->createLoginResponse($localUser);
         } catch (\Throwable $e) {
+            var_dump($e->getMessage()); // Debugging line to check the exception message
+            die();
             Log::error('HRIS Login Exception', [
                 'message' => $e->getMessage(),
             ]);

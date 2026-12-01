@@ -541,12 +541,10 @@ class VendorPdfController extends Controller
                 }
 
                 try {
-                    $verificationUrl = rtrim(
-                        config('app.url'),
-                        '/'
-                    ) . '/verify-vendor/' .
-                        rawurlencode($approval->signature_token);
-
+                    $verificationUrl = url(
+                        '/verify-vendor/' . rawurlencode($approval->signature_token)
+                    );
+  
                     $qrCode = new QrCode(
                         data: $verificationUrl,
                         errorCorrectionLevel: ErrorCorrectionLevel::High,

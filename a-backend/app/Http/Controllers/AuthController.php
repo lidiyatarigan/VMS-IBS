@@ -330,8 +330,6 @@ class AuthController extends Controller
             // Tidak membuat atau memperbarui akun secara otomatis.
             return $this->createLoginResponse($localUser);
         } catch (\Throwable $e) {
-            var_dump($e->getMessage()); // Debugging line to check the exception message
-            die();
             Log::error('HRIS Login Exception', [
                 'message' => $e->getMessage(),
             ]);

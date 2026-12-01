@@ -8,7 +8,7 @@ Route::get('/', function () {
 
 Route::get('/verify-vendor/{token}', function ($token) {
     return redirect(
-        rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/')
+        rtrim(env('FRONTEND_URL'), '/')
         . '/verify-vendor/'
         . rawurlencode($token)
     );

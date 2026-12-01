@@ -15,7 +15,6 @@ class EmailNotificationController extends Controller
 {
     if (!config('services.vms_email.enabled', true)) {
         Log::info('Email VMS dinonaktifkan sementara.');
-
         return response()->json([
             'success' => true,
             'message' => 'Pengiriman email sedang dinonaktifkan sementara.',

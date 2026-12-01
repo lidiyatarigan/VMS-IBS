@@ -35,7 +35,7 @@ class VendorEmailNotificationService
         }
 
         $to = trim((string) $to);
-
+        
         if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
             Log::warning('Email VMS tidak dikirim: penerima tidak valid.', [
                 'email_to' => $to,
@@ -44,7 +44,7 @@ class VendorEmailNotificationService
 
             return;
         }
-
+        
         if (trim($body) === '') {
             Log::warning('Email VMS tidak dikirim karena body kosong.', [
                 'email_to' => $to,
@@ -53,7 +53,7 @@ class VendorEmailNotificationService
 
             return;
         }
-
+        
         try {
             $result = $this->emailService->posting_email([
                 'app_name' => 'VMS',
@@ -62,7 +62,6 @@ class VendorEmailNotificationService
                 'email_subject' => $subject,
                 'email_body' => $body,
             ]);
-
             if (($result['status'] ?? false) !== true) {
                 Log::error('Pengiriman email VMS gagal.', [
                     'email_to' => $to,
@@ -90,6 +89,7 @@ class VendorEmailNotificationService
         ?string $createdBy = null
     ): void {
         $data = $this->getTemplateData($vendorRequest);
+        
 
         $body = $this->renderTemplate(
             'emails.submission-successful',

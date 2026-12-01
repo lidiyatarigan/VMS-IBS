@@ -4,7 +4,7 @@
  */
 
 export const BASE_URL =
-  import.meta.env.VITE_APP_URL || "http://localhost:8000";
+  import.meta.env.VITE_APP_URL || "http://localhost";
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL || `${BASE_URL}/api/vms`;

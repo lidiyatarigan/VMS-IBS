@@ -9,7 +9,7 @@ services:
       - "8000:80"
     volumes:
       - ./a-backend:/var/www/html
-      - /var/www/vendor
+      - /var/www/html/vendor
     networks:
       - app-network
 

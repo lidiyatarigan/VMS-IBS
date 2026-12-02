@@ -542,7 +542,7 @@ class VendorPdfController extends Controller
 
                 try {
                     $verificationUrl = url(
-                        'api/vms/verify-vendor/' . rawurlencode($approval->signature_token)
+                        'vms/verify-vendor/' . rawurlencode($approval->signature_token)
                     );
   
                     $qrCode = new QrCode(

@@ -497,7 +497,8 @@ class VendorController extends Controller
         // Pastikan nomor request benar-benar unik dan belum ada di vendor_requests
         do {
             $candidate = sprintf(
-                'HRIS-VMS-%s-%s%03d',
+                '%s-%s-%s%03d',
+                $formType,
                 $prefix,
                 $dateStr,
                 $reqnum

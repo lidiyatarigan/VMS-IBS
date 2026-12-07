@@ -19,9 +19,6 @@ class NewVendorImportController extends Controller
      * - Vendors
      * - BankAccounts
      *
-     * Semua vendor yang berhasil diimpor langsung diajukan
-     * ke tahap REQUESTER untuk menunggu persetujuan Kadiv Requester.
-     *
      * Vendor Code tetap NULL sampai tahap SAP.
      */
     public function import(Request $request)
@@ -353,80 +350,144 @@ class NewVendorImportController extends Controller
             }
 
             /*
-            |--------------------------------------------------------------------------
-            | CEK NPWP DUPLIKAT DI DATABASE
-            |--------------------------------------------------------------------------
-            */
+            
+/*
+|--------------------------------------------------------------------------
+| CEK NPWP DUPLIKAT
+|--------------------------------------------------------------------------
+*/
 
             $npwpRows = [];
 
+            // Normalisasi NPWP agar perbedaan titik, strip, dan spasi tidak lolos.
+            $normalizeNpwp = function ($npwp) {
+                return strtoupper(
+                    preg_replace('/[^A-Z0-9]/i', '', trim((string) $npwp))
+                );
+            };
+
+            // 1. CEK DUPLIKAT NPWP DI DALAM FILE EXCEL.
             foreach ($vendorsByRef as $ref => $row) {
                 $npwp = trim((string) ($row['npwp'] ?? ''));
-
-                // Normalisasi agar perbedaan spasi dan tanda baca
-                // tidak membuat NPWP yang sama lolos dari pemeriksaan.
-                $normalizedNpwp = strtoupper(
-                    preg_replace('/[^A-Z0-9]/i', '', $npwp)
-                );
+                $normalizedNpwp = $normalizeNpwp($npwp);
 
                 if ($normalizedNpwp === '') {
                     continue;
                 }
 
-                // Cek duplikat NPWP di dalam file Excel itu sendiri.
                 if (isset($npwpRows[$normalizedNpwp])) {
                     $errors[] = [
                         'sheet' => 'Vendors',
                         'field' => 'npwp',
                         'vendor_ref' => $ref,
-                        'message' => "NPWP '{$npwp}' duplikat dengan vendor_ref '{$npwpRows[$normalizedNpwp]}'.",
+                        'message' =>
+                        "NPWP '{$npwp}' duplikat dengan vendor_ref '{$npwpRows[$normalizedNpwp]}'.",
                     ];
                 } else {
                     $npwpRows[$normalizedNpwp] = $ref;
                 }
             }
 
-            // Ambil vendor yang NPWP-nya sudah tercatat di database.
+            // 2. AMBIL NPWP YANG SUDAH ADA DI VENDOR MASTER.
+            $existingNpwp = [];
+
             $existingVendors = DB::table('vendors')
                 ->select('npwp', 'nama_perusahaan')
                 ->whereNotNull('npwp')
                 ->where('npwp', '<>', '')
                 ->get();
 
-            $existingNpwp = [];
-
-            foreach ($existingVendors as $existingVendor) {
-                $normalizedNpwp = strtoupper(
-                    preg_replace(
-                        '/[^A-Z0-9]/i',
-                        '',
-                        trim((string) $existingVendor->npwp)
-                    )
-                );
+            foreach ($existingVendors as $vendor) {
+                $normalizedNpwp = $normalizeNpwp($vendor->npwp);
 
                 if ($normalizedNpwp !== '') {
-                    $existingNpwp[$normalizedNpwp] = $existingVendor->nama_perusahaan;
+                    $existingNpwp[$normalizedNpwp] = [
+                        'nama' => $vendor->nama_perusahaan,
+                        'source' => 'Vendor Master',
+                    ];
                 }
             }
 
-            // Tolak vendor baru yang NPWP-nya sudah terdaftar.
+            // 3. CEK NPWP PADA PENGAJUAN NEW VENDOR YANG MASIH AKTIF.
+            // Termasuk Draft hasil import maupun Draft yang dibuat manual.
+            $existingRequests = DB::table('vendor_request_details as details')
+                ->join(
+                    'vendor_requests as requests',
+                    'requests.id',
+                    '=',
+                    'details.vendor_request_id'
+                )
+                ->where('requests.request_type', 'CREATE')
+                ->whereNotIn('requests.status', [
+                    'REJECTED',
+                    'CANCELLED',
+                    'CANCELED',
+                ])
+                ->select(
+                    'requests.id',
+                    'requests.status',
+                    'requests.form_number',
+                    'details.new_data',
+                    'details.id as detail_id'
+                )
+                ->orderByDesc('details.id')
+                ->get();
+
+            // Ambil snapshot terbaru untuk setiap pengajuan.
+            $latestRequestData = [];
+
+            foreach ($existingRequests as $existingRequest) {
+                if (isset($latestRequestData[$existingRequest->id])) {
+                    continue;
+                }
+
+                $latestRequestData[$existingRequest->id] = $existingRequest;
+            }
+
+            foreach ($latestRequestData as $existingRequest) {
+                $data = is_array($existingRequest->new_data)
+                    ? $existingRequest->new_data
+                    : json_decode($existingRequest->new_data ?? '{}', true);
+
+                if (!is_array($data)) {
+                    continue;
+                }
+
+                $npwp = $data['npwp'] ?? null;
+                $normalizedNpwp = $normalizeNpwp($npwp);
+
+                if ($normalizedNpwp === '') {
+                    continue;
+                }
+
+                if (!isset($existingNpwp[$normalizedNpwp])) {
+                    $existingNpwp[$normalizedNpwp] = [
+                        'nama' => $data['nama_perusahaan'] ?? 'Pengajuan New Vendor',
+                        'source' => 'Pengajuan New Vendor (' .
+                            ($existingRequest->form_number ?: 'Draft ID ' . $existingRequest->id) .
+                            ')',
+                    ];
+                }
+            }
+
+            // 4. TOLAK IMPORT JIKA NPWP SUDAH ADA DI DATABASE
+            // ATAU SUDAH DIGUNAKAN PADA PENGAJUAN NEW VENDOR AKTIF.
             foreach ($vendorsByRef as $ref => $row) {
                 $npwp = trim((string) ($row['npwp'] ?? ''));
-
-                $normalizedNpwp = strtoupper(
-                    preg_replace('/[^A-Z0-9]/i', '', $npwp)
-                );
+                $normalizedNpwp = $normalizeNpwp($npwp);
 
                 if (
                     $normalizedNpwp !== '' &&
                     isset($existingNpwp[$normalizedNpwp])
                 ) {
+                    $existing = $existingNpwp[$normalizedNpwp];
+
                     $errors[] = [
                         'sheet' => 'Vendors',
                         'field' => 'npwp',
                         'vendor_ref' => $ref,
                         'message' =>
-                        "NPWP '{$npwp}' sudah terdaftar atas nama '{$existingNpwp[$normalizedNpwp]}'. Vendor tidak dapat diimpor kembali.",
+                        "NPWP '{$npwp}' sudah digunakan oleh '{$existing['nama']}' pada {$existing['source']}. Vendor tidak dapat diimpor kembali.",
                     ];
                 }
             }
@@ -440,15 +501,16 @@ class NewVendorImportController extends Controller
             }
 
 
+
             /*
-|--------------------------------------------------------------------------
-| 3. SIMPAN SEMUA DATA DALAM SATU TRANSAKSI
-|--------------------------------------------------------------------------
-|
-| Data New Vendor belum masuk ke tabel vendors.
-| Semua data utama disimpan sebagai snapshot pengajuan.
-|
-*/
+            |--------------------------------------------------------------------------
+            | 3. SIMPAN SEMUA DATA DALAM SATU TRANSAKSI
+            |--------------------------------------------------------------------------
+            |
+            | Data New Vendor belum masuk ke tabel vendors.
+            | Semua data utama disimpan sebagai snapshot pengajuan.
+            |
+            */
 
             $imported = [];
 
@@ -575,12 +637,12 @@ class NewVendorImportController extends Controller
                         'vendor_id' => null,
                         'request_type' => 'CREATE',
                         'cat_code' => $catCode,
-                        'form_number' => $this->createRequestNumber('CREATE'),
+                        'form_number' => null,
                         'requested_by_nik' => $user->nik,
                         'requested_by_email' => $user->email,
-                        'status' => 'PENDING_L1',
-                        'current_stage' => 'ASISTEN_KADIV',
-                        'submitted_at' => now(),
+                        'status' => 'DRAFT',
+                        'current_stage' => 'REQUESTER',
+                        'submitted_at' => null,
                     ]);
 
                     /*
@@ -596,56 +658,6 @@ class NewVendorImportController extends Controller
                         'changed_by_nik' => $user->nik,
                         'changed_by_email' => $user->email,
                     ]);
-
-                    /*
-        |--------------------------------------------------------------------------
-        | F. SIMPAN RIWAYAT SUBMISSION REQUESTER
-        |--------------------------------------------------------------------------
-        */
-
-                    $vendorRequest->approvalHistories()->create([
-                        'approval_stage' => 'REQUESTER',
-                        'acted_by' => $user->id,
-                        'acted_by_name' => $user->name,
-                        'acted_by_nik' => $user->nik,
-                        'acted_by_email' => $user->email,
-                        'status' => 'Submitted',
-                        'notes' =>
-                        'Pengajuan New Vendor dikirim melalui import Excel.',
-                        'acted_at' => now(),
-                        'signature_token' => bin2hex(random_bytes(32)),
-                    ]);
-
-                    /*
-        |--------------------------------------------------------------------------
-        | G. BUAT FORM APPROVAL
-        |--------------------------------------------------------------------------
-        */
-
-                    if ($catCode) {
-                        $layers = DB::table('master_approval_layer')
-                            ->where('cat_code', $catCode)
-                            ->where('type', 'Approval')
-                            ->orderBy('priority')
-                            ->get();
-
-                        foreach ($layers as $layer) {
-                            \App\Models\FormApproval::firstOrCreate(
-                                [
-                                    'vendor_request_id' => $vendorRequest->id,
-                                    'priority' => $layer->priority,
-                                ],
-                                [
-                                    'stage' => $layer->stage,
-                                    'nik' => $layer->nik,
-                                    'email' => $layer->email,
-                                    'status' => $layer->priority === 1
-                                        ? 'IN_PROGRESS'
-                                        : 'WAITING',
-                                ]
-                            );
-                        }
-                    }
 
                     /*
         |--------------------------------------------------------------------------
@@ -688,8 +700,7 @@ class NewVendorImportController extends Controller
             });
 
             return response()->json([
-                'message' =>
-                'Import New Vendor berhasil. Seluruh pengajuan telah masuk ke antrean Asisten Kadiv.',
+                'message' => 'Import New Vendor berhasil. Seluruh data berhasil disimpan sebagai draft Requester.',
                 'total_imported' => count($imported),
                 'data' => $imported,
             ], 201);
@@ -898,7 +909,7 @@ class NewVendorImportController extends Controller
 
         do {
             $candidate = sprintf(
-                'HRIS-VMS-%s-%s%03d',
+                'VMS-%s-%s%03d',
                 $prefix,
                 now()->format('Ymd'),
                 $reqnum

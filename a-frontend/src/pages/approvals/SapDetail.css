@@ -746,6 +746,18 @@
   line-height: 1.6;
 }
 
+.sap-tax-comparison {
+  margin-top: 14px;
+}
+
+.sap-tax-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
 /* =========================================================
    RESPONSIVE
 ========================================================= */

@@ -182,18 +182,19 @@ function AccountDetail() {
     : "-";
 
   const canEdit =
-  (permissions.can_edit || isAdmin) &&
-  (isAdmin || userRole === "ACCOUNTING") &&
-  request?.current_stage === "ACCOUNTING" &&
-  [
-    "PENDING_L3",
-    "CANCEL_APPROVE",
-    "Pending",
-    "Under Review",
-    "Revision Required",
-    "Draft",
-    "DRAFT",
-  ].includes(request?.status);
+    !isUpdate &&
+    (permissions.can_edit || isAdmin) &&
+    (isAdmin || userRole === "ACCOUNTING") &&
+    request?.current_stage === "ACCOUNTING" &&
+    [
+      "PENDING_L3",
+      "CANCEL_APPROVE",
+      "Pending",
+      "Under Review",
+      "Revision Required",
+      "Draft",
+      "DRAFT",
+    ].includes(request?.status);
 
   const canApprove =
     (permissions.can_approve || isAdmin) &&
@@ -709,6 +710,77 @@ function AccountDetail() {
     (item) => String(item.id) === String(reconAccountId),
   );
 
+  const getFieldDiff = (...keys) => {
+    for (const key of keys) {
+      const diff = diffMap?.[key];
+
+      if (
+        diff &&
+        typeof diff === "object" &&
+        !Array.isArray(diff) &&
+        Object.prototype.hasOwnProperty.call(diff, "old")
+      ) {
+        return diff;
+      }
+    }
+
+    return null;
+  };
+
+  const accountGroupDiff = getFieldDiff(
+    "account_group_id",
+    "account_group_other",
+    "account_group",
+  );
+
+  const reconAccountDiff = getFieldDiff(
+    "recon_account_id",
+    "recon_account_other",
+    "recon_account",
+  );
+
+  const getOldMasterDisplay = (diff, masterList, otherValue) => {
+    if (!diff) return null;
+
+    const oldValue = diff.old;
+
+    if (oldValue === null || oldValue === undefined || oldValue === "") {
+      return "-";
+    }
+
+    if (typeof oldValue === "object") {
+      return (
+        oldValue.name ||
+        oldValue.code ||
+        oldValue.account_group_other ||
+        oldValue.recon_account_other ||
+        "-"
+      );
+    }
+
+    const oldMaster = masterList.find(
+      (item) => String(item.id) === String(oldValue),
+    );
+
+    if (oldMaster) {
+      return `${oldMaster.code ? `${oldMaster.code} - ` : ""}${oldMaster.name}`;
+    }
+
+    return String(oldValue || otherValue || "-");
+  };
+
+  const oldAccountGroupDisplay = getOldMasterDisplay(
+    accountGroupDiff,
+    accountGroups,
+    vendor.account_group_other,
+  );
+
+  const oldReconAccountDisplay = getOldMasterDisplay(
+    reconAccountDiff,
+    reconAccounts,
+    vendor.recon_account_other,
+  );
+
   const isAccountGroupOther =
     selectedAccountGroup?.name?.toLowerCase() === "other";
 
@@ -931,6 +1003,19 @@ function AccountDetail() {
     }
   };
 
+  const confirmApproveAccounting = () => {
+    showAlert({
+      type: "warning",
+      title: "Setujui Pengajuan Vendor?",
+      message:
+        "Apakah kamu yakin ingin menyetujui pengajuan vendor ini dan meneruskannya ke tahap selanjutnya?",
+      confirmText: "Ya, Approve",
+      cancelText: "Periksa Kembali",
+      showCancel: true,
+      onConfirm: approveAccounting,
+    });
+  };
+
   // =====================================================
   // APPROVE ACCOUNTING
   // =====================================================
@@ -1080,7 +1165,7 @@ function AccountDetail() {
       type: "warning",
       title: "Tolak Pengajuan Vendor?",
       message:
-        "Pengajuan akan dikembalikan kepada Requester beserta alasan penolakan.",
+        "Apakah kamu yakin ingin menolak pengajuan vendor ini? Pengajuan akan dikembalikan kepada Requester beserta alasan penolakan.",
       confirmText: "Ya, Tolak Pengajuan",
       cancelText: "Periksa Kembali",
       showCancel: true,
@@ -1691,6 +1776,9 @@ function AccountDetail() {
               <label className="account-detail-label">
                 Account Group{" "}
                 {canEdit && <span className="text-danger">*</span>}
+                {isUpdate && accountGroupDiff && (
+                  <span className="field-diff-badge">BERUBAH</span>
+                )}
               </label>
 
               {canEdit ? (
@@ -1730,14 +1818,9 @@ function AccountDetail() {
                 />
               )}
 
-              {isUpdate && vendor?.account_group && (
+              {isUpdate && accountGroupDiff && (
                 <div className="field-old-hint">
-                  Konfigurasi di Master:{" "}
-                  <strong>
-                    {vendor.account_group.code
-                      ? `${vendor.account_group.code} - ${vendor.account_group.name}`
-                      : vendor.account_group.name}
-                  </strong>
+                  Sebelumnya: <strong>{oldAccountGroupDisplay}</strong>
                 </div>
               )}
             </div>
@@ -1748,6 +1831,9 @@ function AccountDetail() {
               <label className="account-detail-label">
                 Recon Account{" "}
                 {canEdit && <span className="text-danger">*</span>}
+                {isUpdate && reconAccountDiff && (
+                  <span className="field-diff-badge">BERUBAH</span>
+                )}
               </label>
 
               {canEdit ? (
@@ -1787,14 +1873,9 @@ function AccountDetail() {
                 />
               )}
 
-              {isUpdate && vendor?.recon_account && (
+              {isUpdate && reconAccountDiff && (
                 <div className="field-old-hint">
-                  Konfigurasi di Master:{" "}
-                  <strong>
-                    {vendor.recon_account.code
-                      ? `${vendor.recon_account.code} - ${vendor.recon_account.name}`
-                      : vendor.recon_account.name}
-                  </strong>
+                  Sebelumnya: <strong>{oldReconAccountDisplay}</strong>
                 </div>
               )}
             </div>
@@ -1807,8 +1888,9 @@ function AccountDetail() {
 
           {/* ACTION BUTTONS */}
 
-          {(canEdit || canApprove) && !showRejectForm && !showCancelForm && (
+          {(canEdit || canApprove) && !showRejectForm && (
             <div className="account-detail-actions">
+              {/* KEMBALI */}
               <button
                 type="button"
                 className="account-detail-cancel"
@@ -1818,70 +1900,102 @@ function AccountDetail() {
                 Kembali
               </button>
 
-              {canEdit && (
-                <button
-                  type="button"
-                  className="account-detail-draft"
-                  onClick={saveAccountingDraft}
-                  disabled={saving || processingApproval}
-                >
-                  {saving ? "Memproses..." : "Simpan Draft"}
-                </button>
-              )}
+              {/* UPDATE: HANYA REJECT DAN APPROVE */}
+              {isUpdate ? (
+                <>
+                  <button
+                    type="button"
+                    className="account-detail-reject"
+                    onClick={() => {
+                      setRejectionReason("");
+                      setShowRejectForm(true);
+                      setShowCancelForm(false);
+                    }}
+                    disabled={saving || processingApproval}
+                  >
+                    Reject
+                  </button>
 
-              <button
-                type="button"
-                className="account-detail-reject"
-                onClick={() => {
-                  setRejectionReason("");
-                  setShowRejectForm(true);
-                  setShowCancelForm(false);
-                }}
-                disabled={saving || processingApproval}
-              >
-                Reject
-              </button>
+                  {canApprove && (
+                    <button
+                      type="button"
+                      className="account-detail-save"
+                      onClick={confirmApproveAccounting}
+                      disabled={saving || processingApproval}
+                    >
+                      {processingApproval ? "Memproses..." : "Approve"}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* NEW VENDOR */}
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="account-detail-draft"
+                      onClick={saveAccountingDraft}
+                      disabled={saving || processingApproval}
+                    >
+                      {saving ? "Memproses..." : "Simpan Draft"}
+                    </button>
+                  )}
 
-              <button
-                type="button"
-                className="account-detail-cancel-approve"
-                onClick={() => {
-                  setCancelReason("");
-                  setShowCancelForm(true);
-                  setShowRejectForm(false);
-                }}
-                disabled={saving || processingApproval}
-              >
-                Cancel Approve
-              </button>
+                  <button
+                    type="button"
+                    className="account-detail-reject"
+                    onClick={() => {
+                      setRejectionReason("");
+                      setShowRejectForm(true);
+                      setShowCancelForm(false);
+                    }}
+                    disabled={saving || processingApproval}
+                  >
+                    Reject
+                  </button>
 
-              {canEdit && (
-                <button
-                  type="button"
-                  className="account-detail-save"
-                  onClick={submitAccounting}
-                  disabled={saving || processingApproval}
-                >
-                  {saving ? "Memproses..." : "Simpan & Kirim"}
-                </button>
-              )}
+                  <button
+                    type="button"
+                    className="account-detail-cancel-approve"
+                    onClick={() => {
+                      setCancelReason("");
+                      setShowCancelForm(true);
+                      setShowRejectForm(false);
+                    }}
+                    disabled={saving || processingApproval}
+                  >
+                    Cancel Approve
+                  </button>
 
-              {canApprove && !canEdit && (
-                <button
-                  type="button"
-                  className="account-detail-save"
-                  onClick={approveAccounting}
-                  disabled={saving || processingApproval}
-                >
-                  {processingApproval ? "Memproses..." : "Approve"}
-                </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="account-detail-save"
+                      onClick={submitAccounting}
+                      disabled={saving || processingApproval}
+                    >
+                      {saving ? "Memproses..." : "Simpan & Kirim"}
+                    </button>
+                  )}
+
+                  {canApprove && !canEdit && (
+                    <button
+                      type="button"
+                      className="account-detail-save"
+                      onClick={confirmApproveAccounting}
+                      disabled={saving || processingApproval}
+                    >
+                      {processingApproval ? "Memproses..." : "Approve"}
+                    </button>
+                  )}
+                </>
               )}
             </div>
           )}
 
           {/* CANCEL APPROVE FORM */}
 
-          {showCancelForm && (canApprove || canEdit) && (
+          {!isUpdate && showCancelForm && (canApprove || canEdit) && (
             <div className="account-reject-form account-cancel-form">
               <h6>Alasan Pembatalan Approval (Cancel Approve)</h6>
 

@@ -159,6 +159,7 @@ const ALL_APPROVAL_CARDS = [
     stage: "TAX",
     statuses: [
       "PENDING_L4",
+      "PENDING_L3",
       "PENDING",
       "UNDER REVIEW",
       "IN_PROGRESS",
@@ -176,6 +177,7 @@ const ALL_APPROVAL_CARDS = [
     stage: "SAP",
     statuses: [
       "PENDING_L3",
+      "PENDING_L4",
       "PENDING_L5",
       "FORM_APPROVED",
       "PENDING",
@@ -526,7 +528,7 @@ function Approval() {
           ? result.data
           : [];
 
-      console.log("=== DEBUG HISTORY REJECTED ===");
+console.log("=== DEBUG HISTORY REJECTED ===");
 console.log("FULL RESPONSE:", result);
 console.log("JUMLAH DATA:", data.length);
 console.log("DATA REJECTED PERTAMA:", data[0]);

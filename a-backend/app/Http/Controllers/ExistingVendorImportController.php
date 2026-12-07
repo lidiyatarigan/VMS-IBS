@@ -1315,25 +1315,34 @@ class ExistingVendorImportController extends Controller
             return null;
         }
 
-        // Cari berdasarkan ID.
-        $tax = DB::table('withholding_taxes')
-            ->where('id', $value)
-            ->first();
+        // 1. Cari berdasarkan ID master.
+        if (ctype_digit($value)) {
+            $tax = DB::table('withholding_taxes')
+                ->where('id', (int) $value)
+                ->first();
 
-        if ($tax) {
-            return $tax;
+            if ($tax) {
+                return $tax;
+            }
         }
 
-        // Cari berdasarkan kode di awal nama.
-        // Contoh: W3 atau L1.
+        // 2. Normalisasi kode: L1 menjadi l1.
+        $normalized = mb_strtolower($value);
+
+        // Ambil kode l1, l2, l3, atau l4 dari input.
+        if (preg_match('/^(l[1-4])\b/i', $normalized, $matches)) {
+            $normalized = mb_strtolower($matches[1]);
+        }
+
+        // 3. Cari berdasarkan kode di awal nama master.
         return DB::table('withholding_taxes')
             ->whereRaw(
                 'LOWER(TRIM(name)) LIKE ?',
-                [mb_strtolower($value) . ' %']
+                [$normalized . ' %']
             )
             ->orWhereRaw(
                 'LOWER(TRIM(name)) = ?',
-                [mb_strtolower($value)]
+                [$normalized]
             )
             ->first();
     }
@@ -1344,87 +1353,87 @@ class ExistingVendorImportController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    
-private function createRequestNumber(string $requestType): string
-{
-    $now = now();
-    $year = (int) $now->format('Y');
 
-    $formType = 'VMS';
-    $requestType = strtoupper(trim($requestType));
+    private function createRequestNumber(string $requestType): string
+    {
+        $now = now();
+        $year = (int) $now->format('Y');
 
-    // Tentukan status sequence dan prefix form number.
-    switch ($requestType) {
-        case 'CREATE':
-            $status = 'NEW';
-            $prefix = 'N';
-            break;
+        $formType = 'VMS';
+        $requestType = strtoupper(trim($requestType));
 
-        case 'UPDATE':
-            $status = 'UPDATE';
-            $prefix = 'U';
-            break;
+        // Tentukan status sequence dan prefix form number.
+        switch ($requestType) {
+            case 'CREATE':
+                $status = 'NEW';
+                $prefix = 'N';
+                break;
 
-        case 'HISTORY':
-            $status = 'HISTORY';
-            $prefix = 'H';
-            break;
+            case 'UPDATE':
+                $status = 'UPDATE';
+                $prefix = 'U';
+                break;
 
-        default:
-            throw new \InvalidArgumentException(
-                "Tipe request number tidak dikenal: {$requestType}"
-            );
-    }
+            case 'HISTORY':
+                $status = 'HISTORY';
+                $prefix = 'H';
+                break;
 
-    // Buat sequence jika belum tersedia.
-    DB::table('request_sequences')->insertOrIgnore([
-        'year' => $year,
-        'form_type' => $formType,
-        'status' => $status,
-        'last_number' => 0,
-        'created_at' => $now,
-        'updated_at' => $now,
-    ]);
-
-    // Ambil sequence dan kunci selama transaksi.
-    $sequence = DB::table('request_sequences')
-        ->where('year', $year)
-        ->where('form_type', $formType)
-        ->where('status', $status)
-        ->lockForUpdate()
-        ->first();
-
-    $nextNumber = (int) ($sequence?->last_number ?? 0) + 1;
-
-    // Pastikan nomor form belum pernah digunakan.
-    do {
-        $candidate = sprintf(
-            'HRIS-%s-%s-%s%03d',
-            $formType,
-            $prefix,
-            $now->format('Ymd'),
-            $nextNumber
-        );
-
-        $exists = DB::table('vendor_requests')
-            ->where('form_number', $candidate)
-            ->exists();
-
-        if ($exists) {
-            $nextNumber++;
+            default:
+                throw new \InvalidArgumentException(
+                    "Tipe request number tidak dikenal: {$requestType}"
+                );
         }
-    } while ($exists);
 
-    // Simpan nomor sequence terakhir.
-    if ($sequence) {
-        DB::table('request_sequences')
-            ->where('id', $sequence->id)
-            ->update([
-                'last_number' => $nextNumber,
-                'updated_at' => $now,
-            ]);
+        // Buat sequence jika belum tersedia.
+        DB::table('request_sequences')->insertOrIgnore([
+            'year' => $year,
+            'form_type' => $formType,
+            'status' => $status,
+            'last_number' => 0,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        // Ambil sequence dan kunci selama transaksi.
+        $sequence = DB::table('request_sequences')
+            ->where('year', $year)
+            ->where('form_type', $formType)
+            ->where('status', $status)
+            ->lockForUpdate()
+            ->first();
+
+        $nextNumber = (int) ($sequence?->last_number ?? 0) + 1;
+
+        // Pastikan nomor form belum pernah digunakan.
+        do {
+            $candidate = sprintf(
+                '%s-%s-%s%03d',
+                $formType,
+                $prefix,
+                $now->format('Ymd'),
+                $nextNumber
+            );
+
+            $exists = DB::table('vendor_requests')
+                ->where('form_number', $candidate)
+                ->exists();
+
+            if ($exists) {
+                $nextNumber++;
+            }
+        } while ($exists);
+
+        // Simpan nomor sequence terakhir.
+        if ($sequence) {
+            DB::table('request_sequences')
+                ->where('id', $sequence->id)
+                ->update([
+                    'last_number' => $nextNumber,
+                    'updated_at' => $now,
+                ]);
+        }
+
+        return $candidate;
     }
-
-    return $candidate;
-}
 }

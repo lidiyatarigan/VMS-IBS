@@ -3633,8 +3633,6 @@ class VendorRequestController extends Controller
             ]);
         } else {
             // Update Vendor tidak membutuhkan Vendor Code.
-            // SAP harus menjadi tahap aktif, sedangkan nomor L dapat berubah
-            // sesuai jumlah tahap approval yang dibutuhkan.
             if (!preg_match('/^PENDING_L\d+$/', $currentStatus)) {
                 return response()->json([
                     'message' => 'Status pengajuan Update Vendor tidak valid untuk diproses SAP.',
@@ -3771,6 +3769,7 @@ class VendorRequestController extends Controller
                     $vendorRequest->id
                 )->update([
                     'vendor_id' => $vendor->id,
+                     'vendor_request_id' => null,
                 ]);
 
                 /*
@@ -3787,6 +3786,7 @@ class VendorRequestController extends Controller
                     $vendorRequest->id
                 )->update([
                     'vendor_id' => $vendor->id,
+                    'vendor_request_id' => null,
                 ]);
 
                 /*
@@ -3994,242 +3994,359 @@ class VendorRequestController extends Controller
 
 
 
-    private function applyUpdateVendorData(VendorRequest $vendorRequest): void
-    {
-        $vendor = $vendorRequest->vendor;
+   private function applyUpdateVendorData(VendorRequest $vendorRequest): void
+{
+    $vendor = $vendorRequest->vendor;
 
-        if (!$vendor) {
-            throw new \RuntimeException('Data vendor tidak ditemukan.');
-        }
+    if (!$vendor) {
+        throw new \RuntimeException('Data vendor tidak ditemukan.');
+    }
 
-        $detail = $vendorRequest->details()
-            ->latest('id')
-            ->first();
+    $detail = $vendorRequest->details()
+        ->latest('id')
+        ->first();
 
-        if (!$detail) {
-            throw new \RuntimeException(
-                'Data detail pengajuan tidak ditemukan.'
-            );
-        }
+    if (!$detail) {
+        throw new \RuntimeException(
+            'Data detail pengajuan tidak ditemukan.'
+        );
+    }
 
-        $newPayload = $detail->new_data;
-        $diffData = $detail->diff_data;
+    $newPayload = $detail->new_data;
+    $diffData = $detail->diff_data;
 
-        // Pastikan data berbentuk array.
-        if (is_string($newPayload)) {
-            $newPayload = json_decode($newPayload, true);
-        }
+    // Pastikan data berbentuk array.
+    if (is_string($newPayload)) {
+        $newPayload = json_decode($newPayload, true);
+    }
 
-        if (is_string($diffData)) {
-            $diffData = json_decode($diffData, true);
-        }
+    if (is_string($diffData)) {
+        $diffData = json_decode($diffData, true);
+    }
 
-        if (!is_array($newPayload) || !is_array($diffData)) {
-            throw new \RuntimeException(
-                'Format data pengajuan tidak valid.'
-            );
-        }
+    if (!is_array($newPayload) || !is_array($diffData)) {
+        throw new \RuntimeException(
+            'Format data pengajuan tidak valid.'
+        );
+    }
 
-        /*
+    /*
     |--------------------------------------------------------------------------
-    | 1. UPDATE DATA ACCOUNTING
+    | 1. UPDATE DATA UMUM VENDOR
     |--------------------------------------------------------------------------
-    |
-    | Hanya field Accounting yang berubah dan masuk approval
-    | yang diterapkan setelah SAP menyetujui.
     */
 
-        $accountingFields = [
-            'account_group_id',
-            'account_group_other',
-            'recon_account_id',
-            'recon_account_other',
-            'payment_method',
-        ];
+    $vendorFields = [
+        'nama_perusahaan',
+        'search_term',
+        'pic_vendor',
+        'email',
+        'phone',
+        'mobile_phone',
+        'fax',
+        'business_type',
+        'address',
+        'city',
+        'postal_code',
+        'country',
+        'payment_term_id',
+        'payment_term_other',
+        'order_currency',
+        'order_currency_other',
+    ];
 
-        $accountingData = [];
+    $vendorData = [];
 
-        foreach ($accountingFields as $field) {
-            if (
-                array_key_exists($field, $diffData) &&
-                array_key_exists($field, $newPayload)
-            ) {
-                $accountingData[$field] = $newPayload[$field];
-            }
-        }
-
-        if (!empty($accountingData)) {
-            $vendor->update($accountingData);
-        }
-
-        /*
-    |--------------------------------------------------------------------------
-    | 2. UPDATE WITHHOLDING TAX
-    |--------------------------------------------------------------------------
-    |
-    | Hanya diterapkan jika withholding_tax_ids memang
-    | termasuk perubahan yang menunggu approval.
-    */
-
+    foreach ($vendorFields as $field) {
         if (
-            array_key_exists('withholding_tax_ids', $diffData) &&
-            array_key_exists('withholding_tax_ids', $newPayload) &&
-            is_array($newPayload['withholding_tax_ids'])
+            array_key_exists($field, $diffData) &&
+            array_key_exists($field, $newPayload)
         ) {
-            $vendor->withholdingTaxes()->sync(
-                array_values(
-                    array_unique($newPayload['withholding_tax_ids'])
-                )
+            $vendorData[$field] = $newPayload[$field];
+        }
+    }
+
+    if (!empty($vendorData)) {
+        $vendor->update($vendorData);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 2. UPDATE DATA ACCOUNTING
+    |--------------------------------------------------------------------------
+    */
+
+    $accountingFields = [
+        'recon_account_id',
+        'recon_account_other',
+    ];
+
+    $accountingData = [];
+
+    foreach ($accountingFields as $field) {
+        if (
+            array_key_exists($field, $diffData) &&
+            array_key_exists($field, $newPayload)
+        ) {
+            $accountingData[$field] = $newPayload[$field];
+        }
+    }
+
+    if (!empty($accountingData)) {
+        $vendor->update($accountingData);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 3. UPDATE WITHHOLDING TAX
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+        array_key_exists('withholding_tax_ids', $diffData) &&
+        array_key_exists('withholding_tax_ids', $newPayload)
+    ) {
+        if (!is_array($newPayload['withholding_tax_ids'])) {
+            throw new \RuntimeException(
+                'Format Withholding Tax tidak valid.'
             );
         }
 
-        /*
+        $vendor->withholdingTaxes()->sync(
+            array_values(
+                array_unique($newPayload['withholding_tax_ids'])
+            )
+        );
+    }
+
+    /*
     |--------------------------------------------------------------------------
-    | 3. PROSES REKENING BANK DAN DOKUMEN STAGING
+    | 4. UPDATE SUBKATEGORI VENDOR
     |--------------------------------------------------------------------------
-    |
-    | Hanya dijalankan jika perubahan rekening memang
-    | termasuk dalam approval request.
     */
 
-        if (array_key_exists('bank_accounts', $diffData)) {
+    if (
+        array_key_exists('vendor_subcategories', $diffData) &&
+        array_key_exists('vendor_subcategories', $newPayload)
+    ) {
+        $subcategories = $newPayload['vendor_subcategories'];
 
-            $stagedBankAccounts = \App\Models\VendorBankAccount::where(
-                'vendor_request_id',
-                $vendorRequest->id
-            )
-                ->orderBy('id')
-                ->get();
+        if (!is_array($subcategories)) {
+            throw new \RuntimeException(
+                'Format subkategori vendor tidak valid.'
+            );
+        }
 
-            if ($stagedBankAccounts->isEmpty()) {
+        $subcategoryRows = [];
+
+        foreach ($subcategories as $item) {
+            if (
+                !is_array($item) ||
+                empty($item['category_id']) ||
+                empty($item['subcategory'])
+            ) {
                 throw new \RuntimeException(
-                    'Data rekening staging tidak ditemukan untuk perubahan rekening.'
+                    'Data subkategori vendor tidak lengkap.'
                 );
             }
 
-            $masterBankIds = [];
+            $subcategoryRows[] = [
+                'category_id' => $item['category_id'],
+                'subcategory' => $item['subcategory'],
+                'category_other' => $item['category_other'] ?? null,
+            ];
+        }
 
-            foreach ($stagedBankAccounts as $stagedBank) {
+        // Hapus subkategori lama.
+        $vendor->vendorSubcategories()->delete();
 
-                $bankData = [
-                    'bank_name' => $stagedBank->bank_name,
-                    'account_number' => $stagedBank->account_number,
-                    'account_name' => $stagedBank->account_name,
-                    'swift_code' => $stagedBank->swift_code,
-                ];
+        // Simpan subkategori terbaru.
+        if (!empty($subcategoryRows)) {
+            $vendor->vendorSubcategories()->createMany(
+                $subcategoryRows
+            );
 
-                $masterBank = null;
+            // Sinkronkan kategori utama dengan kategori pertama.
+            $firstCategory = $subcategoryRows[0];
 
-                // Rekening lama yang diperbarui.
-                if ($stagedBank->source_bank_account_id) {
+            $vendor->update([
+                'kategori_id' => $firstCategory['category_id'],
+                'kategori_other' => $firstCategory['category_other'],
+            ]);
+        } else {
+            $vendor->update([
+                'kategori_id' => null,
+                'kategori_other' => null,
+            ]);
+        }
+    }
 
-                    $masterBank = $vendor->bankAccounts()
-                        ->where(
-                            'id',
-                            $stagedBank->source_bank_account_id
-                        )
-                        ->first();
+    /*
+    |--------------------------------------------------------------------------
+    | 5. PROSES REKENING BANK DAN DOKUMEN REKENING
+    |--------------------------------------------------------------------------
+    |
+    | Frontend mengirim seluruh daftar rekening terbaru.
+    | Rekening lama dikenali melalui source_bank_account_id.
+    | Rekening baru dibuat sebagai rekening master baru.
+    */
 
-                    if (!$masterBank) {
-                        throw new \RuntimeException(
-                            'Rekening master asal tidak ditemukan pada vendor.'
-                        );
-                    }
+    if (array_key_exists('bank_accounts', $diffData)) {
 
-                    $masterBank->update($bankData);
-                } else {
+        $stagedBankAccounts = \App\Models\VendorBankAccount::where(
+            'vendor_request_id',
+            $vendorRequest->id
+        )
+            ->orderBy('id')
+            ->get();
 
-                    // Rekening baru.
-                    $masterBank = $vendor->bankAccounts()->create(
-                        $bankData
+        $masterBankIds = [];
+
+        foreach ($stagedBankAccounts as $stagedBank) {
+
+            $bankData = [
+                'bank_name' => $stagedBank->bank_name,
+                'account_number' => $stagedBank->account_number,
+                'account_name' => $stagedBank->account_name,
+                'swift_code' => $stagedBank->swift_code,
+            ];
+
+            // Rekening lama yang diperbarui.
+            if ($stagedBank->source_bank_account_id) {
+
+                $masterBank = $vendor->bankAccounts()
+                    ->where(
+                        'id',
+                        $stagedBank->source_bank_account_id
+                    )
+                    ->first();
+
+                if (!$masterBank) {
+                    throw new \RuntimeException(
+                        'Rekening master asal tidak ditemukan pada vendor.'
                     );
                 }
 
-                $masterBankIds[] = $masterBank->id;
+                $masterBank->update($bankData);
 
-                /*
+            } else {
+
+                // Rekening baru.
+                $masterBank = $vendor->bankAccounts()->create(
+                    $bankData
+                );
+            }
+
+            $masterBankIds[] = (int) $masterBank->id;
+
+            /*
             |--------------------------------------------------------------------------
             | PINDAHKAN DOKUMEN REKENING
             |--------------------------------------------------------------------------
             */
 
-                $stagedDocuments = \App\Models\VendorDocument::where(
-                    'vendor_request_id',
-                    $vendorRequest->id
+            $stagedDocuments = \App\Models\VendorDocument::where(
+                'vendor_request_id',
+                $vendorRequest->id
+            )
+                ->where('bank_account_id', $stagedBank->id)
+                ->orderBy('id')
+                ->get();
+
+            foreach ($stagedDocuments as $document) {
+
+                $latestVersion = \App\Models\VendorDocument::where(
+                    'vendor_id',
+                    $vendor->id
                 )
-                    ->where('bank_account_id', $stagedBank->id)
-                    ->orderBy('id')
-                    ->get();
+                    ->where('bank_account_id', $masterBank->id)
+                    ->where('document_type', $document->document_type)
+                    ->max('version');
 
-                foreach ($stagedDocuments as $document) {
-
-                    $latestVersion = \App\Models\VendorDocument::where(
-                        'vendor_id',
-                        $vendor->id
-                    )
-                        ->where('bank_account_id', $masterBank->id)
-                        ->where('document_type', $document->document_type)
-                        ->max('version');
-
-                    $document->update([
-                        'vendor_id' => $vendor->id,
-                        'vendor_request_id' => null,
-                        'bank_account_id' => $masterBank->id,
-                        'version' => ((int) $latestVersion) + 1,
-                    ]);
-                }
+                $document->update([
+                    'vendor_id' => $vendor->id,
+                    'vendor_request_id' => null,
+                    'bank_account_id' => $masterBank->id,
+                    'version' => ((int) $latestVersion) + 1,
+                ]);
             }
+        }
 
-            /*
+        /*
         |--------------------------------------------------------------------------
-        | HAPUS REKENING MASTER YANG DIHILANGKAN REQUESTER
+        | HAPUS REKENING MASTER YANG TIDAK ADA DI DAFTAR TERBARU
         |--------------------------------------------------------------------------
+        |
+        | Dokumen lama tidak ikut dihapus.
+        | Hubungan dokumen dengan rekening yang dihapus dikosongkan.
         */
 
-            $existingBankAccounts = $vendor->bankAccounts()->get();
+        $existingBankAccounts = $vendor->bankAccounts()->get();
 
-            foreach ($existingBankAccounts as $existingBank) {
+        foreach ($existingBankAccounts as $existingBank) {
 
-                if (!in_array(
-                    $existingBank->id,
-                    $masterBankIds,
-                    true
-                )) {
+            if (!in_array(
+                (int) $existingBank->id,
+                $masterBankIds,
+                true
+            )) {
 
-                    // Dokumen lama tetap disimpan.
-                    \App\Models\VendorDocument::where(
-                        'bank_account_id',
-                        $existingBank->id
-                    )->update([
-                        'bank_account_id' => null,
-                    ]);
+                \App\Models\VendorDocument::where(
+                    'bank_account_id',
+                    $existingBank->id
+                )->update([
+                    'bank_account_id' => null,
+                ]);
 
-                    $existingBank->delete();
-                }
+                $existingBank->delete();
             }
+        }
 
-            /*
+        /*
         |--------------------------------------------------------------------------
         | HAPUS DATA REKENING STAGING
         |--------------------------------------------------------------------------
         */
 
-            foreach ($stagedBankAccounts as $stagedBank) {
-                $stagedBank->delete();
-            }
+        foreach ($stagedBankAccounts as $stagedBank) {
+            $stagedBank->delete();
         }
-
-        /*
-    |--------------------------------------------------------------------------
-    | 4. DOKUMEN UMUM
-    |--------------------------------------------------------------------------
-    |
-    | Tidak diproses di sini karena dokumen umum Update Vendor
-    | sudah disimpan langsung ke vendor sebelum approval.
-    |
-    | Dokumen rekening tetap diproses pada bagian 3.
-    */
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 6. PINDAHKAN DOKUMEN UMUM DARI STAGING KE MASTER
+    |--------------------------------------------------------------------------
+    |
+    | Dokumen umum memiliki bank_account_id = null.
+    | Berlaku untuk dokumen standar maupun CUSTOM_TYPE.
+    */
+
+    $stagedGeneralDocuments = \App\Models\VendorDocument::where(
+        'vendor_request_id',
+        $vendorRequest->id
+    )
+        ->whereNull('bank_account_id')
+        ->orderBy('id')
+        ->get();
+
+    foreach ($stagedGeneralDocuments as $document) {
+
+        $latestVersion = \App\Models\VendorDocument::where(
+            'vendor_id',
+            $vendor->id
+        )
+            ->whereNull('bank_account_id')
+            ->where('document_type', $document->document_type)
+            ->max('version');
+
+        $document->update([
+            'vendor_id' => $vendor->id,
+            'vendor_request_id' => null,
+            'version' => ((int) $latestVersion) + 1,
+        ]);
+    }
+}
 
     /**
      * Generate PDF final vendor beserta QR Code approval.

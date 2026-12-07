@@ -245,10 +245,12 @@ class VendorPdfController extends Controller
         }
 
         /*
-        |--------------------------------------------------------------------------
-        | WITHHOLDING TAX
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| WITHHOLDING TAX
+|--------------------------------------------------------------------------
+*/
+
+        $taxChangeStatuses = [];
 
         if (
             array_key_exists('withholding_tax_ids', $effectiveData) &&
@@ -257,11 +259,94 @@ class VendorPdfController extends Controller
             $taxIds = collect($effectiveData['withholding_tax_ids'])
                 ->map(fn($id) => (int) $id)
                 ->filter()
+                ->unique()
                 ->values();
 
             $effectiveTaxes = $taxIds->isNotEmpty()
                 ? WithholdingTax::whereIn('id', $taxIds)->get()
                 : collect();
+        }
+
+        /*
+|--------------------------------------------------------------------------
+| RIWAYAT WITHHOLDING TAX YANG DIHAPUS
+|--------------------------------------------------------------------------
+*/
+
+        if (
+            $isUpdate &&
+            $detail &&
+            (
+                array_key_exists('withholding_tax_ids', $oldData) ||
+                array_key_exists('withholding_tax_ids', $newData)
+            )
+        ) {
+            $oldTaxIds = collect($oldData['withholding_tax_ids'] ?? [])
+                ->map(fn($id) => (int) $id)
+                ->filter()
+                ->unique()
+                ->values();
+
+            $newTaxIds = collect(
+                $effectiveData['withholding_tax_ids'] ?? []
+            )
+                ->map(fn($id) => (int) $id)
+                ->filter()
+                ->unique()
+                ->values();
+
+            // Gabungkan ID tax lama dan terbaru.
+            $allTaxIds = $newTaxIds
+                ->merge($oldTaxIds)
+                ->unique()
+                ->values();
+
+            $taxModels = $allTaxIds->isNotEmpty()
+                ? WithholdingTax::whereIn('id', $allTaxIds)
+                ->get()
+                ->keyBy('id')
+                : collect();
+
+            // Tax terbaru ditampilkan terlebih dahulu.
+            // Tax lama yang sudah dihapus ditambahkan setelahnya.
+            $displayTaxIds = $newTaxIds
+                ->merge($oldTaxIds->diff($newTaxIds))
+                ->unique()
+                ->values();
+
+            $effectiveTaxes = $displayTaxIds
+                ->map(function ($taxId) use (
+                    $taxModels,
+                    $oldTaxIds,
+                    $newTaxIds,
+                    &$taxChangeStatuses
+                ) {
+                    $tax = $taxModels->get($taxId);
+
+                    if (!$tax) {
+                        return null;
+                    }
+
+                    $status = null;
+
+                    if (
+                        $oldTaxIds->contains($taxId) &&
+                        !$newTaxIds->contains($taxId)
+                    ) {
+                        $status = 'DELETED';
+                    } elseif (
+                        !$oldTaxIds->contains($taxId) &&
+                        $newTaxIds->contains($taxId)
+                    ) {
+                        $status = 'ADDED';
+                    }
+
+                    $tax->setAttribute('_change_status', $status);
+
+                    return $tax;
+                })
+                ->filter()
+                ->values();
         }
 
         /*
@@ -378,35 +463,53 @@ class VendorPdfController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $oldBanks = collect($oldData['bank_accounts'] ?? []);
-            $newBanks = collect($effectiveData['bank_accounts'] ?? []);
+            $oldBanks = collect($oldData['bank_accounts'] ?? [])
+                ->values();
+
+            $newBanks = collect(
+                $effectiveData['bank_accounts'] ?? $effectiveBankAccounts
+            )->values();
+
+            $matchedOldBankIndexes = [];
 
             foreach ($newBanks as $index => $newBank) {
                 $newBank = (array) $newBank;
 
-                $oldBank = $oldBanks->first(function ($item) use ($newBank) {
-                    $item = (array) $item;
+                $matchedOldIndex = null;
+
+                foreach ($oldBanks as $oldIndex => $oldBank) {
+                    $oldBank = (array) $oldBank;
 
                     // Prioritas pertama: ID rekening.
                     if (
                         !empty($newBank['id']) &&
-                        !empty($item['id'])
+                        !empty($oldBank['id'])
                     ) {
-                        return (string) $item['id'] ===
-                            (string) $newBank['id'];
+                        $isMatch = (string) $newBank['id'] ===
+                            (string) $oldBank['id'];
+                    } else {
+                        // Alternatif: nomor rekening.
+                        $isMatch = trim(
+                            (string) ($newBank['account_number'] ?? $newBank['rekening'] ?? '')
+                        ) === trim(
+                            (string) ($oldBank['account_number'] ?? $oldBank['rekening'] ?? '')
+                        );
                     }
 
-                    // Alternatif: nomor rekening.
-                    return trim((string) ($item['account_number'] ?? '')) ===
-                        trim((string) ($newBank['account_number'] ?? ''));
-                });
+                    if ($isMatch && !in_array($oldIndex, $matchedOldBankIndexes, true)) {
+                        $matchedOldIndex = $oldIndex;
+                        break;
+                    }
+                }
 
-                if (!$oldBank) {
+                if ($matchedOldIndex === null) {
                     $bankChangeStatuses[$index] = 'ADDED';
                     continue;
                 }
 
-                $oldBank = (array) $oldBank;
+                $matchedOldBankIndexes[] = $matchedOldIndex;
+
+                $oldBank = (array) $oldBanks[$matchedOldIndex];
 
                 $bankFields = [
                     'bank_name',
@@ -417,10 +520,13 @@ class VendorPdfController extends Controller
                 ];
 
                 foreach ($bankFields as $field) {
-                    if (
-                        $normalize($oldBank[$field] ?? '') !==
-                        $normalize($newBank[$field] ?? '')
-                    ) {
+                    $oldValue = $oldBank[$field]
+                        ?? ($field === 'account_number' ? ($oldBank['rekening'] ?? '') : '');
+
+                    $newValue = $newBank[$field]
+                        ?? ($field === 'account_number' ? ($newBank['rekening'] ?? '') : '');
+
+                    if ($normalize($oldValue) !== $normalize($newValue)) {
                         $bankChangeStatuses[$index] = 'UPDATED';
                         break;
                     }
@@ -428,10 +534,22 @@ class VendorPdfController extends Controller
             }
 
             /*
-             * Dukungan diff_data bank_accounts:
-             * tetap gunakan hasil perbandingan snapshot sebagai dasar
-             * agar setiap rekening dapat diberi status masing-masing.
-             */
+            |--------------------------------------------------------------------------
+            | TAMBAHKAN REKENING YANG DIHAPUS
+            |--------------------------------------------------------------------------
+            */
+
+            foreach ($oldBanks as $oldIndex => $oldBank) {
+                if (in_array($oldIndex, $matchedOldBankIndexes, true)) {
+                    continue;
+                }
+
+                $removedBank = (array) $oldBank;
+
+                $removedBank['_change_status'] = 'DELETED';
+
+                $effectiveBankAccounts->push($removedBank);
+            }
         }
 
         /*
@@ -458,7 +576,8 @@ class VendorPdfController extends Controller
                     'currency' => $bank['currency']
                         ?? ($effectiveVendor->order_currency ?? 'IDR'),
                     'swift_code' => $bank['swift_code'] ?? '',
-                    '_change_status' => $bankChangeStatuses[$index] ?? null,
+                    '_change_status' => $bank['_change_status']
+                        ?? ($bankChangeStatuses[$index] ?? null),
                 ];
             });
 
@@ -544,7 +663,7 @@ class VendorPdfController extends Controller
                     $verificationUrl = url(
                         'vms/verify-vendor/' . rawurlencode($approval->signature_token)
                     );
-  
+
                     $qrCode = new QrCode(
                         data: $verificationUrl,
                         errorCorrectionLevel: ErrorCorrectionLevel::High,

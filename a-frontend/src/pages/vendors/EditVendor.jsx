@@ -2497,7 +2497,8 @@ function EditVendor() {
                 {alertModal.type === "success" && <span>✓</span>}
                 {alertModal.type === "error" && <span>!</span>}
                 {alertModal.type === "warning" && <span>!</span>}
-                {alertModal.type === "confirm_npwp" && <span>!</span>}
+                {(alertModal.type === "confirm_npwp" ||
+                  alertModal.type === "confirm_save") && <span>!</span>}
               </div>
 
               <h5 id="vendor-alert-title">{alertModal.title}</h5>
@@ -2508,6 +2509,7 @@ function EditVendor() {
                 <div className="vendor-alert-actions">
                   <button
                     type="button"
+                    className="vendor-alert-cancel"
                     onClick={() =>
                       setAlertModal((previous) => ({
                         ...previous,
@@ -2520,12 +2522,12 @@ function EditVendor() {
 
                   <button
                     type="button"
+                    className="vendor-alert-confirm"
                     onClick={() => {
                       setAlertModal((previous) => ({
                         ...previous,
                         show: false,
                       }));
-
                       navigate("/vendors/add/new");
                     }}
                   >
@@ -2534,12 +2536,18 @@ function EditVendor() {
                 </div>
               ) : alertModal.type === "confirm_save" ? (
                 <div className="vendor-alert-actions">
-                  <button type="button" onClick={closeAlert} disabled={saving}>
+                  <button
+                    type="button"
+                    className="vendor-alert-cancel"
+                    onClick={closeAlert}
+                    disabled={saving}
+                  >
                     Batal
                   </button>
 
                   <button
                     type="button"
+                    className="vendor-alert-confirm"
                     disabled={saving}
                     onClick={() => {
                       setAlertModal((previous) => ({

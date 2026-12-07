@@ -11,7 +11,7 @@ function ExistingVendor() {
 
   const user = getAuthUser();
   const userRole = String(
-    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : "")
+    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : ""),
   )
     .toUpperCase()
     .trim();
@@ -22,7 +22,7 @@ function ExistingVendor() {
     userRole === "PROCUREMENT" ||
     (!isAdmin &&
       !["ASISTEN_KADIV", "KADIV", "ACCOUNTING", "TAX", "SAP"].includes(
-        userRole
+        userRole,
       ));
 
   // Hanya Requester dan Admin yang dapat mengajukan update vendor
@@ -30,7 +30,10 @@ function ExistingVendor() {
   const canEdit = canSubmitUpdate;
 
   // Role selain requester/admin langsung menampilkan tabel Data Vendor tanpa tab
-  const activeTab = canSubmitUpdate && searchParams.get("tab") === "requests" ? "REQUESTS" : "VENDORS";
+  const activeTab =
+    canSubmitUpdate && searchParams.get("tab") === "requests"
+      ? "REQUESTS"
+      : "VENDORS";
 
   const [vendors, setVendors] = useState([]);
   const [search, setSearch] = useState("");
@@ -50,22 +53,27 @@ function ExistingVendor() {
   const [existingRequests, setExistingRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
 
+  const [activeEditRequest, setActiveEditRequest] = useState(null);
+
   const fetchExistingRequests = async () => {
     if (!canSubmitUpdate) return;
 
     try {
       setRequestsLoading(true);
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_URL}/vendor-requests/existing-vendors`, {
-        headers: {
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const response = await fetch(
+        `${API_URL}/vendor-requests/existing-vendors`,
+        {
+          headers: {
+            Accept: "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
         },
-      });
+      );
       const resData = await response.json().catch(() => ({}));
       if (response.ok && Array.isArray(resData?.data)) {
         const nonDraft = resData.data.filter(
-          (req) => String(req.status || "").toUpperCase() !== "DRAFT"
+          (req) => String(req.status || "").toUpperCase() !== "DRAFT",
         );
         setExistingRequests(nonDraft);
       }
@@ -85,12 +93,15 @@ function ExistingVendor() {
   const handleViewPdf = async (requestId) => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_URL}/vendor-requests/${requestId}/pdf`, {
-        headers: {
-          Accept: "application/pdf",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const response = await fetch(
+        `${API_URL}/vendor-requests/${requestId}/pdf`,
+        {
+          headers: {
+            Accept: "application/pdf",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
         },
-      });
+      );
       if (!response.ok) {
         alert("PDF belum tersedia atau masih dalam proses approval.");
         return;
@@ -103,20 +114,18 @@ function ExistingVendor() {
     }
   };
 
-  const getStageLabel = (request) => {
-    const stage = String(request.current_stage || "").toUpperCase();
-    const status = String(request.status || "").toUpperCase();
-    if (stage === "COMPLETED" || status === "COMPLETED") return "Selesai (Master Updated)";
-    if (stage === "REJECTED" || status === "REJECTED") return "Ditolak (Perlu Revisi)";
-    switch (stage) {
-      case "REQUESTER": return "Draft Requester";
-      case "ASISTEN_KADIV": return "Level 1: Verifikasi Asisten Kadiv";
-      case "KADIV": return "Level 2: Approval Kadiv SCM";
-      case "ACCOUNTING": return "Level 3: Accounting Input";
-      case "TAX": return "Level 4: Tax Input";
-      case "SAP": return "Level 5: Review Tim SAP";
-      default: return stage || "-";
-    }
+  const getStageLabel = (stage) => {
+    const stages = {
+      REQUESTER: "Requester",
+      ASISTEN_KADIV: "Asisten Kadiv",
+      KADIV: "Kadiv",
+      ACCOUNTING: "Accounting",
+      TAX: "Tax",
+      SAP: "SAP",
+      COMPLETED: "Selesai",
+    };
+
+    return stages[String(stage || "").toUpperCase()] || stage || "-";
   };
 
   const getStatusBadgeClass = (status) => {
@@ -151,7 +160,7 @@ function ExistingVendor() {
         if (!response.ok) {
           throw new Error(
             data.message ||
-            `Gagal mengambil data Existing Vendor (HTTP ${response.status}).`,
+              `Gagal mengambil data Existing Vendor (HTTP ${response.status}).`,
           );
         }
 
@@ -189,13 +198,27 @@ function ExistingVendor() {
   const filteredVendors = vendors.filter((vendor) => {
     if (!keyword) return true;
     return (
-      String(vendor.vendor_code || "").toLowerCase().includes(keyword) ||
-      String(vendor.nama_perusahaan || "").toLowerCase().includes(keyword) ||
-      String(vendor.kategori?.name || "").toLowerCase().includes(keyword) ||
-      String(vendor.pic_vendor || "").toLowerCase().includes(keyword) ||
-      String(vendor.email || "").toLowerCase().includes(keyword) ||
-      String(vendor.city || "").toLowerCase().includes(keyword) ||
-      String(vendor.phone || vendor.mobile_phone || "").toLowerCase().includes(keyword)
+      String(vendor.vendor_code || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.nama_perusahaan || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.kategori?.name || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.pic_vendor || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.email || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.city || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.phone || vendor.mobile_phone || "")
+        .toLowerCase()
+        .includes(keyword)
     );
   });
 
@@ -204,17 +227,30 @@ function ExistingVendor() {
     if (!keyword) return true;
     const vendor = req.vendor || {};
     return (
-      String(req.form_number || "").toLowerCase().includes(keyword) ||
-      String(vendor.vendor_code || "").toLowerCase().includes(keyword) ||
-      String(vendor.nama_perusahaan || "").toLowerCase().includes(keyword) ||
-      String(vendor.pic_vendor || "").toLowerCase().includes(keyword) ||
-      String(vendor.email || "").toLowerCase().includes(keyword) ||
-      String(req.status || "").toLowerCase().includes(keyword)
+      String(req.form_number || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.vendor_code || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.nama_perusahaan || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.pic_vendor || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(vendor.email || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(req.status || "")
+        .toLowerCase()
+        .includes(keyword)
     );
   });
 
   const handleRequestDetail = (request) => {
-    const isRejected = String(request.status || "").toUpperCase() === "REJECTED";
+    const isRejected =
+      String(request.status || "").toUpperCase() === "REJECTED";
     if (isRejected && (isRequester || isAdmin)) {
       navigate(`/vendors/edit/${request.vendor_id}`);
     } else {
@@ -222,13 +258,37 @@ function ExistingVendor() {
     }
   };
 
+  // Cek apakah vendor masih memiliki pengajuan Update Vendor aktif.
+  const getActiveUpdateRequest = (vendorId) => {
+    return existingRequests.find((request) => {
+      const requestVendorId = request.vendor_id ?? request.vendor?.id;
+      const status = String(request.status || "").toUpperCase();
+      const stage = String(request.current_stage || "").toUpperCase();
+
+      const isSameVendor = String(requestVendorId) === String(vendorId);
+
+      const isFinished =
+        ["COMPLETED", "REJECTED", "CANCELLED", "CANCELED"].includes(status) ||
+        ["COMPLETED", "REJECTED"].includes(stage);
+
+      return isSameVendor && !isFinished && status !== "DRAFT";
+    });
+  };
+
   // Membuka halaman Detail Existing Vendor.
   const openDetail = (vendor) => {
     navigate(`/vendors/detail/${vendor.id}`);
   };
 
-  // Membuka halaman Edit Existing Vendor.
   const openEdit = (vendor) => {
+    const activeRequest = getActiveUpdateRequest(vendor.id);
+
+    if (activeRequest) {
+      console.log("DATA ACTIVE UPDATE REQUEST:", activeRequest);
+      setActiveEditRequest(activeRequest);
+      return;
+    }
+
     navigate(`/vendors/edit/${vendor.id}`);
   };
 
@@ -327,8 +387,8 @@ function ExistingVendor() {
 
       setImportMessage(
         `${data.message || "Import selesai."} ` +
-        `${data.imported ?? 0} vendor baru berhasil diimpor. ` +
-        `${data.skipped ?? 0} vendor dilewati karena sudah terdaftar.`,
+          `${data.imported ?? 0} vendor baru berhasil diimpor. ` +
+          `${data.skipped ?? 0} vendor dilewati karena sudah terdaftar.`,
       );
 
       setSelectedFile(null);
@@ -354,7 +414,6 @@ function ExistingVendor() {
       setImporting(false);
     }
   };
-
 
   return (
     <div className="existing-vendor-page">
@@ -438,9 +497,9 @@ function ExistingVendor() {
                   <h5>Import Excel</h5>
 
                   <p>
-                    Impor data Existing Vendor beserta rekening bank dan withholding
-                    tax melalui template Excel. Data otomatis langsung berstatus
-                    Completed tanpa perlu proses approval.
+                    Impor data Existing Vendor beserta rekening bank dan
+                    withholding tax melalui template Excel. Data otomatis
+                    langsung berstatus Completed tanpa perlu proses approval.
                   </p>
 
                   <div className="excel-actions-inline">
@@ -528,8 +587,8 @@ function ExistingVendor() {
                 </div>
 
                 <p className="duplicate-vendor-info">
-                  Periksa kembali Vendor Code dalam file Excel kamu. Data tidak akan
-                  ditimpa oleh proses import ini.
+                  Periksa kembali Vendor Code dalam file Excel kamu. Data tidak
+                  akan ditimpa oleh proses import ini.
                 </p>
 
                 <button
@@ -593,7 +652,9 @@ function ExistingVendor() {
               <div className="existing-vendor-empty">
                 <div className="empty-icon">📋</div>
                 <h5>
-                  {search ? "Vendor tidak ditemukan" : "Belum ada Existing Vendor"}
+                  {search
+                    ? "Vendor tidak ditemukan"
+                    : "Belum ada Existing Vendor"}
                 </h5>
                 <p>
                   {search
@@ -683,7 +744,8 @@ function ExistingVendor() {
             <div>
               <h4>Daftar Pengajuan Update Vendor</h4>
               <p>
-                Seluruh pengajuan perubahan data Existing Vendor beserta status antrean persetujuan workflow.
+                Seluruh pengajuan perubahan data Existing Vendor beserta status
+                antrean persetujuan workflow.
               </p>
             </div>
 
@@ -700,7 +762,9 @@ function ExistingVendor() {
             <div className="existing-vendor-empty">
               <div className="empty-icon">📝</div>
               <h5>
-                {search ? "Pengajuan tidak ditemukan" : "Belum ada Pengajuan Update Vendor"}
+                {search
+                  ? "Pengajuan tidak ditemukan"
+                  : "Belum ada Pengajuan Update Vendor"}
               </h5>
               <p>
                 {search
@@ -728,8 +792,10 @@ function ExistingVendor() {
                 <tbody>
                   {filteredRequests.map((request, index) => {
                     const vendor = request.vendor || {};
-                    const isRejected = String(request.status || "").toUpperCase() === "REJECTED";
-                    const isDraft = String(request.status || "").toUpperCase() === "DRAFT";
+                    const isRejected =
+                      String(request.status || "").toUpperCase() === "REJECTED";
+                    const isDraft =
+                      String(request.status || "").toUpperCase() === "DRAFT";
 
                     return (
                       <tr key={request.id}>
@@ -744,22 +810,30 @@ function ExistingVendor() {
                         </td>
                         <td>{vendor.vendor_code || "-"}</td>
                         <td>
-                          <span className={`vendor-status ${getStatusBadgeClass(request.status)}`}>
+                          <span
+                            className={`vendor-status ${getStatusBadgeClass(request.status)}`}
+                          >
                             {request.status || "-"}
                           </span>
                         </td>
                         <td>
-                          <span className="vendor-stage-label" style={{ fontWeight: 500, fontSize: "12px" }}>
-                            {getStageLabel(request)}
+                          <span
+                            className="vendor-stage-label"
+                            style={{ fontWeight: 500, fontSize: "12px" }}
+                          >
+                            {getStageLabel(request.current_stage)}
                           </span>
                         </td>
                         <td>
                           {request.submitted_at
-                            ? new Date(request.submitted_at).toLocaleDateString("id-ID", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })
+                            ? new Date(request.submitted_at).toLocaleDateString(
+                                "id-ID",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                },
+                              )
                             : "-"}
                         </td>
                         <td>
@@ -777,7 +851,15 @@ function ExistingVendor() {
                             type="button"
                             className="existing-detail-button"
                             onClick={() => handleRequestDetail(request)}
-                            style={isRejected ? { background: "#fee2e2", color: "#b91c1c", border: "1px solid #fca5a5" } : {}}
+                            style={
+                              isRejected
+                                ? {
+                                    background: "#fee2e2",
+                                    color: "#b91c1c",
+                                    border: "1px solid #fca5a5",
+                                  }
+                                : {}
+                            }
                           >
                             {isRejected ? "Revisi" : "Detail"}
                           </button>
@@ -789,6 +871,54 @@ function ExistingVendor() {
               </table>
             </div>
           )}
+        </div>
+      )}
+      {activeEditRequest && (
+        <div className="existing-modal-overlay">
+          <div
+            className="existing-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-warning-title"
+          >
+            <div className="existing-modal-icon">!</div>
+
+            <h3 id="edit-warning-title">Vendor Sedang Dalam Proses Approval</h3>
+
+            <p className="existing-modal-description">
+              Vendor ini belum dapat diedit karena masih terdapat pengajuan
+              Update Vendor yang sedang diproses.
+            </p>
+
+            <div className="existing-modal-info">
+              <div>
+                <span>No. Request</span>
+                <strong>
+                  {activeEditRequest.form_number || `#${activeEditRequest.id}`}
+                </strong>
+              </div>
+
+              <div>
+                <span>Tahap Approval</span>
+                <strong>
+                  {getStageLabel(activeEditRequest.current_stage)}
+                </strong>
+              </div>
+
+              <div>
+                <span>Status</span>
+                <strong>{activeEditRequest.status || "-"}</strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="existing-modal-button"
+              onClick={() => setActiveEditRequest(null)}
+            >
+              Mengerti
+            </button>
+          </div>
         </div>
       )}
     </div>

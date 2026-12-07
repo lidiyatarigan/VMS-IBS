@@ -2130,9 +2130,9 @@
 
 .vendor-alert-modal > button,
 .vendor-alert-actions button {
-  min-width: 120px;
+  min-width: 130px;
   margin-top: 24px;
-  padding: 11px 24px;
+  padding: 11px 20px;
   border: none;
   border-radius: 9px;
   background: #1769aa;
@@ -2152,7 +2152,10 @@
 .vendor-alert-actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 24px;
 }
 
 .vendor-alert-actions button:first-child {
@@ -2353,6 +2356,88 @@
   outline: 3px solid rgba(57, 121, 214, 0.2);
   outline-offset: 2px;
 }
+
+/* FIX POSISI TOMBOL KONFIRMASI SIMPAN */
+.vendor-alert-modal .vendor-alert-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 24px auto 0 !important;
+}
+
+.vendor-alert-modal .vendor-alert-actions button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 130px !important;
+  min-width: 130px !important;
+  margin: 0 !important;
+  flex: 0 0 130px !important;
+}
+
+
+/* =========================================
+   TOMBOL KONFIRMASI SIMPAN
+========================================= */
+
+.vendor-alert-modal .vendor-alert-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 26px auto 0;
+}
+
+.vendor-alert-modal .vendor-alert-actions button {
+  min-width: 135px;
+  padding: 11px 22px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Tombol Batal */
+.vendor-alert-modal .vendor-alert-actions .vendor-alert-cancel {
+  background: #f1f3f5;
+  color: #495057;
+  border: 1px solid #d9dee3;
+}
+
+.vendor-alert-modal .vendor-alert-actions .vendor-alert-cancel:hover {
+  background: #e2e6ea;
+  border-color: #c8cdd2;
+  color: #343a40;
+}
+
+/* Tombol Ya, Simpan */
+.vendor-alert-modal .vendor-alert-actions .vendor-alert-confirm {
+  background: #1769aa;
+  color: #ffffff;
+  border: 1px solid #1769aa;
+  box-shadow: 0 3px 8px rgba(23, 105, 170, 0.18);
+}
+
+.vendor-alert-modal .vendor-alert-actions .vendor-alert-confirm:hover {
+  background: #12558c;
+  border-color: #12558c;
+  box-shadow: 0 5px 12px rgba(23, 105, 170, 0.25);
+  transform: translateY(-1px);
+}
+
+/* Kondisi disabled */
+.vendor-alert-modal .vendor-alert-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 
 /* =========================================================
    RESPONSIVE — CATEGORY, BANK DOCUMENTS, VENDOR DOCUMENTS

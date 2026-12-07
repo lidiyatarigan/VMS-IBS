@@ -39,12 +39,15 @@ class VendorController extends Controller
     |--------------------------------------------------------------------------
     */
 
+
     private function generalDocumentRules(): array
     {
         $rules = [];
 
+        // Dokumen standar
         foreach (self::GENERAL_DOCUMENTS as $field => $type) {
             $rules[$field] = ['sometimes', 'array'];
+
             $rules[$field . '.*'] = [
                 'file',
                 'mimes:pdf,jpg,jpeg,png',
@@ -52,8 +55,23 @@ class VendorController extends Controller
             ];
         }
 
+        // Dokumen tambahan / custom type
+        $rules['documents'] = ['sometimes', 'array'];
+
+        $rules['documents.*'] = [
+            'sometimes',
+            'array',
+        ];
+
+        $rules['documents.*.*'] = [
+            'file',
+            'mimes:pdf,jpg,jpeg,png',
+            'max:10240',
+        ];
+
         return $rules;
     }
+
 
     /*
     |--------------------------------------------------------------------------
@@ -850,14 +868,23 @@ class VendorController extends Controller
         |
         */
 
+            $internalVendorCode = $action === 'submit'
+                ? $this->createInternalVendorCode()
+                : null;
+
+            \Illuminate\Support\Facades\Log::info(
+                'DEBUG INTERNAL VENDOR CODE',
+                [
+                    'action' => $action,
+                    'generated_code' => $internalVendorCode,
+                ]
+            );
+
             $vendorRequest = VendorRequest::create([
                 'vendor_id' => null,
                 'request_type' => 'CREATE',
 
-                // Internal Vendor Code hanya dibuat saat Submit
-                'internal_vendor_code' => $action === 'submit'
-                    ? $this->createInternalVendorCode()
-                    : null,
+                'internal_vendor_code' => $internalVendorCode,
 
                 // SAP Vendor Code belum tersedia
                 'sap_vendor_code' => null,
@@ -1633,19 +1660,28 @@ class VendorController extends Controller
             }
 
             /*
-        |--------------------------------------------------------------------------
-        | JIKA SUBMIT DRAFT
-        |--------------------------------------------------------------------------
-        */
+|--------------------------------------------------------------------------
+| JIKA SUBMIT DRAFT
+|--------------------------------------------------------------------------
+*/
+
+            // Buat Internal Vendor Code jika belum tersedia.
+            $internalVendorCode = $vendorRequest->internal_vendor_code;
+
+            if (blank($internalVendorCode)) {
+                $internalVendorCode = $this->createInternalVendorCode();
+            }
 
             $vendorRequest->update([
+                'internal_vendor_code' => $internalVendorCode,
+
                 'form_number' => $vendorRequest->form_number
                     ?: $this->createRequestNumber('CREATE'),
+
                 'status' => 'PENDING_L1',
                 'current_stage' => 'ASISTEN_KADIV',
                 'submitted_at' => now(),
             ]);
-
             // Riwayat bahwa Requester mengirim pengajuan.
             $vendorRequest->approvalHistories()->create([
                 'approval_stage' => 'REQUESTER',
@@ -2080,6 +2116,35 @@ class VendorController extends Controller
         }
 
         /*
+        |--------------------------------------------------------------------------
+        | VALIDASI FIELD YANG TIDAK BOLEH DIUBAH
+        |--------------------------------------------------------------------------
+        */
+
+        $immutableFields = [
+            'account_group_id' => 'Account Group tidak dapat diubah melalui Update Vendor. Silakan buat pengajuan New Vendor.',
+            'account_group_other' => 'Account Group tidak dapat diubah melalui Update Vendor. Silakan buat pengajuan New Vendor.',
+            'payment_method' => 'Payment Method merupakan nilai default dan tidak dapat diubah.',
+            'company_code_purch_org' => 'Company Code / Purch Org merupakan nilai default dan tidak dapat diubah.',
+        ];
+
+        foreach ($immutableFields as $field => $message) {
+            if (
+                array_key_exists($field, $validated) &&
+                (string) ($validated[$field] ?? '') !==
+                (string) ($vendor->{$field} ?? '')
+            ) {
+                return response()->json([
+                    'message' => $message,
+                    'field' => $field,
+                    'redirect_to' => str_starts_with($field, 'account_group')
+                        ? '/vendors/add/new'
+                        : null,
+                ], 422);
+            }
+        }
+
+        /*
     |--------------------------------------------------------------------------
     | 3. VALIDASI KEPEMILIKAN REKENING
     |--------------------------------------------------------------------------
@@ -2144,6 +2209,13 @@ class VendorController extends Controller
                         'bank_accounts',
                         'withholding_tax_ids',
                         'vendor_subcategories',
+
+                        // Field yang tidak boleh berubah melalui Update Vendor.
+                        'account_group_id',
+                        'account_group_other',
+                        'payment_method',
+                        'company_code_purch_org',
+                        'npwp',
                     ],
                     $documentFields
                 ))
@@ -2151,28 +2223,9 @@ class VendorController extends Controller
 
             // Field yang hanya boleh berubah melalui approval.
             $approvalVendorFields = [
-                'account_group_id',
-                'account_group_other',
                 'recon_account_id',
                 'recon_account_other',
-                'payment_method',
             ];
-
-            $directVendorData = collect($vendorData)
-                ->except(array_merge(
-                    $approvalVendorFields,
-                    [
-                        'company_code_purch_org',
-                        'vendor_code',
-                        'npwp',
-                    ]
-                ))
-                ->all();
-
-            // Data Accounting yang menunggu approval.
-            $approvalVendorData = collect($vendorData)
-                ->only($approvalVendorFields)
-                ->all();
 
             $fieldMeta = [
                 'nama_perusahaan' => [
@@ -2313,27 +2366,6 @@ class VendorController extends Controller
                 ->values()
                 ->toArray();
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | SIMPAN PERUBAHAN DATA UMUM REQUESTER LANGSUNG
-            |--------------------------------------------------------------------------
-            */
-
-            if (!$isAdmin) {
-                // Simpan data umum yang tidak membutuhkan approval.
-                if (!empty($directVendorData)) {
-                    $vendor->update($directVendorData);
-                }
-
-                // Simpan perubahan kategori dan subkategori langsung.
-                $vendor->vendorSubcategories()->delete();
-
-                $vendor->vendorSubcategories()->createMany(
-                    $validated['vendor_subcategories']
-                );
-            }
-
             /*
         |--------------------------------------------------------------------------
         | 6. SIAPKAN NEW DATA
@@ -2374,24 +2406,15 @@ class VendorController extends Controller
 |--------------------------------------------------------------------------
 */
 
-            $hasDirectDataChanges = collect($directVendorData)->contains(
-                function ($value, $key) use ($oldSnapshot) {
-                    $oldValue = $oldSnapshot[$key] ?? null;
-
-                    return (string) ($oldValue ?? '') !== (string) ($value ?? '');
-                }
+            $newPayload = array_merge(
+                $oldSnapshot,
+                $vendorData,
+                [
+                    'bank_accounts' => $newBankAccounts,
+                    'vendor_subcategories' => $newSubcategories,
+                    'withholding_tax_ids' => $newTaxIds,
+                ]
             );
-
-            // Perubahan subkategori juga termasuk perubahan data umum.
-            if ($oldSnapshot['vendor_subcategories'] !== $newSubcategories) {
-                $hasDirectDataChanges = true;
-            }
-
-            $newPayload = array_merge($vendorData, [
-                'bank_accounts' => $newBankAccounts,
-                'vendor_subcategories' => $newSubcategories,
-                'withholding_tax_ids' => $newTaxIds,
-            ]);
 
             /*
         |--------------------------------------------------------------------------
@@ -2534,6 +2557,51 @@ class VendorController extends Controller
                 ];
             }
 
+            $hasGeneralDocumentUploads = false;
+
+            $hasUploadedFile = function ($value) use (&$hasUploadedFile): bool {
+                if ($value instanceof \Illuminate\Http\UploadedFile) {
+                    return $value->isValid();
+                }
+
+                if (is_array($value)) {
+                    foreach ($value as $item) {
+                        if ($hasUploadedFile($item)) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            };
+
+            // Dokumen standar
+            foreach (array_keys(self::GENERAL_DOCUMENTS) as $field) {
+                if ($hasUploadedFile($request->file($field))) {
+                    $hasGeneralDocumentUploads = true;
+                    break;
+                }
+            }
+
+            // Dokumen tambahan / custom
+            if (!$hasGeneralDocumentUploads) {
+                $hasGeneralDocumentUploads = $hasUploadedFile(
+                    $request->file('documents', [])
+                );
+            }
+
+            if ($hasGeneralDocumentUploads) {
+                $diffData['general_documents'] = [
+                    'field' => 'general_documents',
+                    'label' => 'Dokumen Umum Perusahaan',
+                    'role' => 'REQUESTER',
+                    'old' => [],
+                    'new' => [
+                        'uploaded' => true,
+                    ],
+                ];
+            }
+
             /*
         |--------------------------------------------------------------------------
         | 8. PROSES DIRECT UPDATE ADMIN
@@ -2551,6 +2619,15 @@ class VendorController extends Controller
                 $vendor->vendorSubcategories()->createMany(
                     $validated['vendor_subcategories']
                 );
+
+                $firstSubcategory = collect(
+                    $validated['vendor_subcategories']
+                )->first();
+
+                $vendor->update([
+                    'kategori_id' => $firstSubcategory['category_id'],
+                    'kategori_other' => $firstSubcategory['category_other'] ?? null,
+                ]);
 
                 $vendor->bankAccounts()
                     ->get()
@@ -2600,24 +2677,6 @@ class VendorController extends Controller
             } else {
 
                 /*
-                |--------------------------------------------------------------------------
-                | FILTER PERUBAHAN YANG MEMBUTUHKAN APPROVAL
-                |--------------------------------------------------------------------------
-                */
-
-                $approvalDiffFields = array_merge(
-                    $approvalVendorFields,
-                    [
-                        'bank_accounts',
-                        'withholding_tax_ids',
-                    ]
-                );
-
-                $diffData = collect($diffData)
-                    ->only($approvalDiffFields)
-                    ->all();
-
-                /*
             |--------------------------------------------------------------------------
             | 9. PENGAJUAN UPDATE REQUESTER
             |--------------------------------------------------------------------------
@@ -2656,23 +2715,6 @@ class VendorController extends Controller
                     }
                     $actedByEmail = $user?->email ?? null;
 
-
-
-                    $stageStatusMap = [
-                        'ASISTEN_KADIV' => 'PENDING_L1',
-                        'KADIV' => 'PENDING_L2',
-                        'ACCOUNTING' => 'PENDING_L3',
-                        'TAX' => 'PENDING_L4',
-                        'SAP' => 'PENDING_L5',
-                    ];
-
-                    $requiredStages = [
-                        'ASISTEN_KADIV',
-                        'KADIV',
-                    ];
-
-                    // Perubahan yang membutuhkan pemeriksaan Accounting.
-
                     /*
                 |--------------------------------------------------------------------------
                 | TENTUKAN TAHAP APPROVAL UPDATE VENDOR
@@ -2685,11 +2727,8 @@ class VendorController extends Controller
                     ];
 
                     $accountingFields = [
-                        'account_group_id',
-                        'account_group_other',
                         'recon_account_id',
                         'recon_account_other',
-                        'payment_method',
                     ];
 
                     $taxFields = [
@@ -2911,12 +2950,20 @@ class VendorController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            // NPWP/SPPKP sudah ditolak melalui validasi sebelumnya.
-            // Dokumen umum lainnya langsung disimpan ke vendor.
-            $this->saveGeneralDocuments(
-                $vendor,
-                $request
-            );
+            if ($isAdmin) {
+                // Admin tetap menyimpan dokumen langsung ke master vendor.
+                $this->saveGeneralDocuments(
+                    $vendor,
+                    $request
+                );
+            } elseif ($updateRequest) {
+                // Dokumen Requester disimpan sebagai dokumen staging.
+                $this->saveGeneralDocuments(
+                    null,
+                    $request,
+                    $updateRequest
+                );
+            }
 
             /*
         |--------------------------------------------------------------------------
@@ -2968,17 +3015,6 @@ class VendorController extends Controller
                             $user->email
                         );
                     }
-
-                    // KONDISI 2: UPDATE DATA UMUM TANPA APPROVAL
-                    elseif ($hasDirectDataChanges) {
-                        $vendor->refresh();
-
-                        $emailNotification->notifyDirectUpdateToRequester(
-                            $vendor,
-                            $user,
-                            $user->email
-                        );
-                    }
                 } catch (\Throwable $emailError) {
                     \Illuminate\Support\Facades\Log::error(
                         'Gagal mengirim email setelah Update Vendor.',
@@ -2996,8 +3032,8 @@ class VendorController extends Controller
                     ? 'Data vendor berhasil diperbarui secara langsung oleh Administrator.'
                     : (
                         $updateRequest
-                        ? 'Data umum berhasil diperbarui. Perubahan rekening, Accounting, atau Tax berhasil dikirim ke antrean approval.'
-                        : 'Data umum dan dokumen vendor berhasil diperbarui secara langsung.'
+                        ? 'Pengajuan Update Vendor berhasil dikirim dan menunggu persetujuan.'
+                        : 'Tidak ada perubahan data vendor yang diajukan.'
                     ),
             ]);
         } catch (\Throwable $e) {

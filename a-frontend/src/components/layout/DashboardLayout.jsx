@@ -427,9 +427,8 @@ export function DashboardLayout() {
             <div className="brand-text">
               <div className="brand-wordmark">
                 <span className="brand-main">Vendor</span>
-                <span className="brand-sub">System</span>
+                <span className="brand-sub">Management System</span>
               </div>
-              <span className="brand-caption">IBS Management Portal</span>
             </div>
           )}
         </div>

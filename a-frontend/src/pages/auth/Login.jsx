@@ -285,7 +285,7 @@ export function Login() {
             </form>
 
             {/* Quick Testing Accounts Section */}
-            {/* <div className="login-demo-section">
+            {<div className="login-demo-section">
               <button
                 type="button"
                 className="login-demo-toggle"
@@ -311,7 +311,7 @@ export function Login() {
                   ))}
                 </div>
               )}
-            </div> */}
+            </div> }
           </div>
         </div>
 

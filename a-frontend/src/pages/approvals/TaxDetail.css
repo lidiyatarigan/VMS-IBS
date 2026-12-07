@@ -1261,6 +1261,55 @@
   font-size: 13px;
 }
 
+.update-request-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffe69c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.field-has-diff {
+  position: relative;
+}
+
+.field-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: #fff3cd;
+  color: #856404;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.field-old-hint {
+  margin-top: 7px;
+  padding: 8px 11px;
+  background: #fff8e7;
+  border-left: 3px solid #e0a800;
+  border-radius: 4px;
+  color: #755b18;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.field-old-hint strong {
+  font-weight: 700;
+}
+
+.field-old-hint span {
+  color: #555;
+}
+
 /* =========================================
    RESPONSIVE
 ========================================= */

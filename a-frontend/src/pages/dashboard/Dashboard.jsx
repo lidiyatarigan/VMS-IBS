@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import {
   PieChart,
   Pie,
@@ -106,7 +107,7 @@ function Dashboard() {
   const userName = user?.name || user?.nama || user?.nama_lengkap || "User";
 
   const userRole = String(
-    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : "")
+    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : ""),
   )
     .toUpperCase()
     .trim();
@@ -117,7 +118,7 @@ function Dashboard() {
     userRole === "PROCUREMENT" ||
     (!isAdmin &&
       !["ASISTEN_KADIV", "KADIV", "ACCOUNTING", "TAX", "SAP"].includes(
-        userRole
+        userRole,
       ));
 
   const isApprover =
@@ -283,8 +284,12 @@ function Dashboard() {
 
   // 1. Cek apakah pengajuan sudah disetujui / completed
   const isRequestApproved = (request) => {
-    const stage = String(request.current_stage || "").toUpperCase().trim();
-    const status = String(request.status || "").toUpperCase().trim();
+    const stage = String(request.current_stage || "")
+      .toUpperCase()
+      .trim();
+    const status = String(request.status || "")
+      .toUpperCase()
+      .trim();
 
     return (
       stage === "COMPLETED" ||
@@ -296,8 +301,12 @@ function Dashboard() {
 
   // 2. Cek apakah pengajuan sedang aktif dalam antrean approval
   const isRequestPending = (request) => {
-    const stage = String(request.current_stage || "").toUpperCase().trim();
-    const status = String(request.status || "").toUpperCase().trim();
+    const stage = String(request.current_stage || "")
+      .toUpperCase()
+      .trim();
+    const status = String(request.status || "")
+      .toUpperCase()
+      .trim();
 
     if (isRequestApproved(request)) return false;
     if (stage === "REJECTED" || status === "REJECTED") return false;
@@ -330,17 +339,19 @@ function Dashboard() {
   const isUserRequest = (request) => {
     if (!user) return false;
 
-    const userEmail = String(user.email || "").toLowerCase().trim();
+    const userEmail = String(user.email || "")
+      .toLowerCase()
+      .trim();
     const userNik = String(user.nik || "").replace(/\D/g, "");
     const userId = Number(user.id);
 
     const reqEmail = String(
-      request.requested_by_email || request.requester?.email || ""
+      request.requested_by_email || request.requester?.email || "",
     )
       .toLowerCase()
       .trim();
     const reqNik = String(
-      request.requested_by_nik || request.requester?.nik || ""
+      request.requested_by_nik || request.requester?.nik || "",
     ).replace(/\D/g, "");
     const creatorId = Number(request.vendor?.created_by);
 
@@ -381,7 +392,9 @@ function Dashboard() {
   const stagePendingRequests = approverStage
     ? allPendingRequests.filter(
         (req) =>
-          String(req.current_stage || "").toUpperCase().trim() === approverStage
+          String(req.current_stage || "")
+            .toUpperCase()
+            .trim() === approverStage,
       )
     : [];
 
@@ -547,28 +560,27 @@ function Dashboard() {
       ===================================================== */}
 
       <div className="welcome-section">
-        <div>
+        <div className="welcome-content">
           <p className="welcome-small">
             {isAdmin
               ? "PORTAL ADMINISTRATOR"
               : isApprover
-              ? "PORTAL APPROVAL WORKFLOW"
-              : "PORTAL PENGADAAN & VENDOR"}
+                ? "PORTAL APPROVAL WORKFLOW"
+                : "PORTAL PENGADAAN & VENDOR"}
           </p>
 
           <h2>Selamat datang kembali, {userName}</h2>
 
-          <p>
+          <p className="welcome-description">
             {isAdmin
               ? "Kelola dan pantau seluruh data vendor, pengguna, dan alur persetujuan sistem."
               : isApprover
-              ? "Pantau dan proses antrean verifikasi serta persetujuan vendor pada tahapan Anda."
-              : "Kelola pengajuan vendor baru dan pantau status persetujuan vendor."}
+                ? "Pantau dan proses antrean verifikasi serta persetujuan vendor pada tahapan Anda."
+                : "Kelola pengajuan vendor baru dan pantau status persetujuan vendor."}
           </p>
         </div>
 
         <div className="welcome-actions">
-          {/* Untuk Administrator: Hanya tombol User Management, navigasi lain cukup lewat sidemenu */}
           {isAdmin ? (
             <button
               type="button"
@@ -578,12 +590,14 @@ function Dashboard() {
               <span className="dashboard-btn-icon">
                 <i className="bi bi-people-fill"></i>
               </span>
-              <span>User Management</span>
+              <span className="dashboard-btn-label">
+                <strong>User Management</strong>
+                <small>Kelola pengguna sistem</small>
+              </span>
               <i className="bi bi-arrow-up-right dashboard-btn-arrow"></i>
             </button>
           ) : (
             <>
-              {/* Untuk Requester: Tambah Vendor & Existing Vendor */}
               {isRequester && (
                 <>
                   <button
@@ -592,9 +606,12 @@ function Dashboard() {
                     onClick={() => navigate("/vendors/existing")}
                   >
                     <span className="dashboard-btn-icon">
-                      <i className="bi bi-database"></i>
+                      <i className="bi bi-database-fill"></i>
                     </span>
-                    <span>Existing Vendor</span>
+                    <span className="dashboard-btn-label">
+                      <strong>Existing Vendor</strong>
+                      <small>Lihat data vendor</small>
+                    </span>
                     <i className="bi bi-arrow-up-right dashboard-btn-arrow"></i>
                   </button>
 
@@ -606,13 +623,15 @@ function Dashboard() {
                     <span className="dashboard-btn-icon">
                       <i className="bi bi-plus-lg"></i>
                     </span>
-                    <span>Tambah Vendor</span>
+                    <span className="dashboard-btn-label">
+                      <strong>Tambah Vendor</strong>
+                      <small>Daftarkan vendor baru</small>
+                    </span>
                     <i className="bi bi-arrow-up-right dashboard-btn-arrow"></i>
                   </button>
                 </>
               )}
 
-              {/* Untuk Approver: Tombol Cepat ke Antrean Approval */}
               {isApprover && (
                 <button
                   type="button"
@@ -622,7 +641,10 @@ function Dashboard() {
                   <span className="dashboard-btn-icon">
                     <i className="bi bi-check2-circle"></i>
                   </span>
-                  <span>Proses Approval</span>
+                  <span className="dashboard-btn-label">
+                    <strong>Proses Approval</strong>
+                    <small>Periksa antrean pengajuan</small>
+                  </span>
                   <i className="bi bi-arrow-up-right dashboard-btn-arrow"></i>
                 </button>
               )}
@@ -721,152 +743,149 @@ function Dashboard() {
           CHARTS
       ===================================================== */}
 
-      
-{/* =====================================================
+      {/* =====================================================
     CHARTS
 ===================================================== */}
 
-<div className="row g-3 mb-4">
-
-  {/* DONUT CHART KATEGORI VENDOR */}
-  <div className="col-xl-6 col-lg-6 col-12">
-    <div className="content-card chart-card category-donut-card">
-      <div className="card-header-custom">
-        <div>
-          <h5>Vendor berdasarkan Kategori</h5>
-          <p>Distribusi vendor menurut kategori perusahaan</p>
-        </div>
-      </div>
-
-      <div className="category-donut-content">
-        {vendorCategoryData.length > 0 ? (
-          <>
-            <div className="category-donut-chart">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={vendorCategoryData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius="64%"
-                    outerRadius="88%"
-                    paddingAngle={3}
-                    cornerRadius={5}
-                    stroke="none"
-                    isAnimationActive={true}
-                    animationDuration={700}
-                  >
-                    {vendorCategoryData.map((entry, index) => (
-                      <Cell
-                        key={`category-${entry.name}`}
-                        fill={chartColors[index % chartColors.length]}
-                      />
-                    ))}
-                  </Pie>
-
-                  <Tooltip
-                    formatter={(value, name) => {
-                      const percentage = totalCategoryVendors
-                        ? (
-                            (Number(value) / totalCategoryVendors) * 100
-                          ).toFixed(1)
-                        : "0.0";
-
-                      return [`${value} vendor (${percentage}%)`, name];
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="category-donut-center">
-                <span className="category-donut-center-label">
-                  Total Vendor
-                </span>
-                <strong>{totalCategoryVendors}</strong>
-                <span className="category-donut-center-caption">
-                  Terdaftar
-                </span>
+      <div className="row g-3 mb-4">
+        {/* DONUT CHART KATEGORI VENDOR */}
+        <div className="col-xl-6 col-lg-6 col-12">
+          <div className="content-card chart-card category-donut-card">
+            <div className="card-header-custom">
+              <div>
+                <h5>Vendor berdasarkan Kategori</h5>
+                <p>Distribusi vendor menurut kategori perusahaan</p>
               </div>
             </div>
 
-            <div className="category-donut-legend">
-              {vendorCategoryData.map((item, index) => {
-                const percentage = totalCategoryVendors
-                  ? ((item.value / totalCategoryVendors) * 100).toFixed(1)
-                  : "0.0";
+            <div className="category-donut-content">
+              {vendorCategoryData.length > 0 ? (
+                <>
+                  <div className="category-donut-chart">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={vendorCategoryData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius="64%"
+                          outerRadius="88%"
+                          paddingAngle={3}
+                          cornerRadius={5}
+                          stroke="none"
+                          isAnimationActive={true}
+                          animationDuration={700}
+                        >
+                          {vendorCategoryData.map((entry, index) => (
+                            <Cell
+                              key={`category-${entry.name}`}
+                              fill={chartColors[index % chartColors.length]}
+                            />
+                          ))}
+                        </Pie>
 
-                return (
-                  <div className="category-legend-item" key={item.name}>
-                    <span
-                      className="category-legend-dot"
-                      style={{
-                        backgroundColor:
-                          chartColors[index % chartColors.length],
-                      }}
-                    />
-                    <div className="category-legend-info">
-                      <span
-                        className="category-legend-name"
-                        title={item.name}
-                      >
-                        {item.name}
+                        <Tooltip
+                          formatter={(value, name) => {
+                            const percentage = totalCategoryVendors
+                              ? (
+                                  (Number(value) / totalCategoryVendors) *
+                                  100
+                                ).toFixed(1)
+                              : "0.0";
+
+                            return [`${value} vendor (${percentage}%)`, name];
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="category-donut-center">
+                      <span className="category-donut-center-label">
+                        Total Vendor
                       </span>
-                      <span className="category-legend-percentage">
-                        {percentage}%
+                      <strong>{totalCategoryVendors}</strong>
+                      <span className="category-donut-center-caption">
+                        Terdaftar
                       </span>
                     </div>
-                    <strong className="category-legend-count">
-                      {item.value}
-                    </strong>
                   </div>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <div className="category-donut-empty">
-            <div className="category-donut-empty-icon">◔</div>
-            <strong>Belum ada data kategori</strong>
-            <span>Data kategori vendor akan ditampilkan di sini.</span>
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
 
-  {/* LINE CHART PERTUMBUHAN VENDOR */}
-  <div className="col-xl-6 col-lg-6 col-12">
-    <div className="content-card chart-card">
-      <div className="card-header-custom">
-        <div>
-          <h5>Pertumbuhan Vendor</h5>
-          <p>Jumlah vendor berdasarkan bulan</p>
+                  <div className="category-donut-legend">
+                    {vendorCategoryData.map((item, index) => {
+                      const percentage = totalCategoryVendors
+                        ? ((item.value / totalCategoryVendors) * 100).toFixed(1)
+                        : "0.0";
+
+                      return (
+                        <div className="category-legend-item" key={item.name}>
+                          <span
+                            className="category-legend-dot"
+                            style={{
+                              backgroundColor:
+                                chartColors[index % chartColors.length],
+                            }}
+                          />
+                          <div className="category-legend-info">
+                            <span
+                              className="category-legend-name"
+                              title={item.name}
+                            >
+                              {item.name}
+                            </span>
+                            <span className="category-legend-percentage">
+                              {percentage}%
+                            </span>
+                          </div>
+                          <strong className="category-legend-count">
+                            {item.value}
+                          </strong>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="category-donut-empty">
+                  <div className="category-donut-empty-icon">◔</div>
+                  <strong>Belum ada data kategori</strong>
+                  <span>Data kategori vendor akan ditampilkan di sini.</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* LINE CHART PERTUMBUHAN VENDOR */}
+        <div className="col-xl-6 col-lg-6 col-12">
+          <div className="content-card chart-card">
+            <div className="card-header-custom">
+              <div>
+                <h5>Pertumbuhan Vendor</h5>
+                <p>Jumlah vendor berdasarkan bulan</p>
+              </div>
+            </div>
+
+            <div className="category-chart">
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={vendorGrowthData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip />
+                  <Line
+                    type="monotone"
+                    dataKey="vendor"
+                    stroke="#764ba2"
+                    strokeWidth={2}
+                    dot
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="category-chart">
-        <ResponsiveContainer width="100%" height={280}>
-          <LineChart data={vendorGrowthData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis allowDecimals={false} />
-            <Tooltip />
-            <Line
-              type="monotone"
-              dataKey="vendor"
-              stroke="#764ba2"
-              strokeWidth={2}
-              dot
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  </div>
-
-</div>
-
 
       {/* =====================================================
           VENDOR TERBARU
@@ -928,10 +947,11 @@ function Dashboard() {
 
                       <td>
                         <span
-                          className={`status ${vendor.source_type === "EXISTING"
+                          className={`status ${
+                            vendor.source_type === "EXISTING"
                               ? "existing"
                               : "new"
-                            }`}
+                          }`}
                         >
                           {vendorType}
                         </span>

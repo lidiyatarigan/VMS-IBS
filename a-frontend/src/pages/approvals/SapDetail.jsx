@@ -57,6 +57,25 @@ const parseArray = (value) => {
   return [];
 };
 
+const parseObject = (value) => {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value;
+  }
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+};
+
 const getLatestDocuments = (documents = []) => {
   if (!Array.isArray(documents)) return [];
 
@@ -154,6 +173,9 @@ const getCategoryRows = (data) => {
 
     const rawCategoryName =
       item.category_name ||
+      item.category?.category_desc ||
+      item.vendor_category?.category_desc ||
+      item.vendorCategory?.category_desc ||
       category.category_desc ||
       category.name ||
       category.category_name ||
@@ -202,6 +224,21 @@ const getCategoryRows = (data) => {
   });
 };
 
+const formatCategorySummary = (rows = []) => {
+  if (!rows.length) return "-";
+
+  return rows
+    .map((item) => {
+      const subcategories =
+        item.subcategories?.length > 0
+          ? ` (${item.subcategories.join(", ")})`
+          : "";
+
+      return `${item.categoryName}${subcategories}`;
+    })
+    .join(", ");
+};
+
 /* =========================================================
    RELATION LABEL
 ========================================================= */
@@ -216,10 +253,7 @@ const getRelationLabel = (relation, fallbackId, otherValue, fallbackName) => {
     fallbackName ||
     "";
 
-  const relationCode =
-    relation?.code ||
-    relation?.account_code ||
-    "";
+  const relationCode = relation?.code || relation?.account_code || "";
 
   const isOther =
     String(relationName).trim().toLowerCase() === "other" ||
@@ -257,7 +291,7 @@ const getRelationLabel = (relation, fallbackId, otherValue, fallbackName) => {
 ========================================================= */
 
 const getTaxRows = (data) => {
-  const taxes = parseArray(data?.withholding_taxes);
+  const taxes = parseArray(data?.withholding_taxes || data?.withholdingTaxes);
 
   if (taxes.length > 0) {
     return taxes.map((tax, index) => {
@@ -410,6 +444,11 @@ function SapDetail() {
     );
   }, [request]);
 
+  const oldData = useMemo(
+    () => parseObject(request?.old_data ?? detailRecord?.old_data),
+    [request, detailRecord],
+  );
+
   const newData = useMemo(() => {
     const details = Array.isArray(request?.details) ? request.details : [];
 
@@ -454,23 +493,33 @@ function SapDetail() {
 
   const detailRecords = Array.isArray(request?.details) ? request.details : [];
 
-  const diffMap = detailRecords.reduce(
-    (result, detail) => {
-      const data =
-        detail?.diff_data && typeof detail.diff_data === "object"
-          ? detail.diff_data
-          : {};
-
-      return { ...result, ...data };
-    },
-    {
+  const diffMap = useMemo(() => {
+    const result = {
       ...(request?.diff_data &&
       typeof request.diff_data === "object" &&
       !Array.isArray(request.diff_data)
         ? request.diff_data
         : {}),
-    },
-  );
+    };
+
+    detailRecords.forEach((detail) => {
+      let data = detail?.diff_data || {};
+
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          data = {};
+        }
+      }
+
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        Object.assign(result, data);
+      }
+    });
+
+    return result;
+  }, [request, detailRecords]);
 
   const vendor = request?.vendor || {};
 
@@ -482,67 +531,119 @@ function SapDetail() {
     [vendor, newData],
   );
 
+  // Withholding Tax terbaru dari pengajuan
+  const withholdingTaxes = useMemo(
+    () => getTaxRows(displayVendor),
+    [displayVendor],
+  );
+
+  // Withholding Tax sebelumnya dari snapshot old_data.
+  // Jika old_data tidak tersedia, gunakan data master vendor.
+  const oldWithholdingTaxes = useMemo(() => {
+    const hasOldTaxData =
+      Object.prototype.hasOwnProperty.call(oldData, "withholding_taxes") ||
+      Object.prototype.hasOwnProperty.call(oldData, "withholdingTaxes") ||
+      Object.prototype.hasOwnProperty.call(oldData, "withholding_tax_ids");
+
+    return getTaxRows(hasOldTaxData ? oldData : vendor);
+  }, [oldData, vendor]);
+
+  // Periksa apakah withholding tax mengalami perubahan.
+  const withholdingTaxChanged = useMemo(() => {
+    const explicitDiff =
+      diffMap?.withholding_taxes ??
+      diffMap?.withholding_tax_ids ??
+      diffMap?.withholding_tax;
+
+    if (explicitDiff !== undefined && explicitDiff !== null) {
+      return true;
+    }
+
+    const hasOldTaxData =
+      Object.prototype.hasOwnProperty.call(oldData, "withholding_taxes") ||
+      Object.prototype.hasOwnProperty.call(oldData, "withholdingTaxes") ||
+      Object.prototype.hasOwnProperty.call(oldData, "withholding_tax_ids");
+
+    if (!hasOldTaxData) return false;
+
+    const normalizeTaxes = (taxes) =>
+      taxes
+        .map((tax) =>
+          String(tax.id ?? tax.name)
+            .trim()
+            .toLowerCase(),
+        )
+        .sort();
+
+    return (
+      JSON.stringify(normalizeTaxes(oldWithholdingTaxes)) !==
+      JSON.stringify(normalizeTaxes(withholdingTaxes))
+    );
+  }, [diffMap, oldData, oldWithholdingTaxes, withholdingTaxes]);
+
   /* =========================================================
      BANK ACCOUNTS
 ========================================================= */
 
   const bankAccounts = useMemo(() => {
-  const oldBanks = parseArray(vendor?.bank_accounts).length > 0
-    ? parseArray(vendor?.bank_accounts)
-    : parseArray(vendor?.bankAccounts);
+    const oldBanks =
+      parseArray(vendor?.bank_accounts).length > 0
+        ? parseArray(vendor?.bank_accounts)
+        : parseArray(vendor?.bankAccounts);
 
-  const stagedBanks = parseArray(request?.bank_accounts).length > 0
-    ? parseArray(request?.bank_accounts)
-    : parseArray(newData?.staged_bank_accounts);
+    const stagedBanks =
+      parseArray(request?.bank_accounts).length > 0
+        ? parseArray(request?.bank_accounts)
+        : parseArray(newData?.staged_bank_accounts);
 
-  // Snapshot rekening terbaru dari pengajuan.
-  const latestBanks = parseArray(newData?.bank_accounts);
+    // Snapshot rekening terbaru dari pengajuan.
+    const latestBanks = parseArray(newData?.bank_accounts);
 
-  // Prioritaskan snapshot terbaru.
-  const finalBanks =
-    latestBanks.length > 0
+    const hasLatestBankSnapshot = Array.isArray(newData?.bank_accounts);
+
+    const finalBanks = hasLatestBankSnapshot
       ? latestBanks
       : stagedBanks.length > 0
         ? stagedBanks
         : oldBanks;
 
-  // Pasangkan dokumen staging dengan rekening terbaru.
-  return finalBanks.map((bank) => {
-    const matchingStagedBank = stagedBanks.find((staged) => {
-      const sameSourceId =
-        bank.id != null &&
-        staged.source_bank_account_id != null &&
-        String(bank.id) === String(staged.source_bank_account_id);
+    // Pasangkan dokumen staging dengan rekening terbaru.
+    return finalBanks.map((bank) => {
+      const matchingStagedBank = stagedBanks.find((staged) => {
+        const sameSourceId =
+          bank.id != null &&
+          staged.source_bank_account_id != null &&
+          String(bank.id) === String(staged.source_bank_account_id);
 
-      const sameAccountNumber =
-        String(bank.account_number || "").trim() !== "" &&
-        String(bank.account_number || "").trim() ===
-          String(staged.account_number || "").trim();
+        const sameAccountNumber =
+          String(bank.account_number || "").trim() !== "" &&
+          String(bank.account_number || "").trim() ===
+            String(staged.account_number || "").trim();
 
-      return sameSourceId || sameAccountNumber;
+        return sameSourceId || sameAccountNumber;
+      });
+
+      return {
+        ...bank,
+        documents: [
+          ...parseArray(bank.documents),
+          ...parseArray(matchingStagedBank?.documents),
+        ].filter(
+          (document, index, array) =>
+            array.findIndex((item) => {
+              if (document.id && item.id) {
+                return String(document.id) === String(item.id);
+              }
+
+              return (
+                getDocumentPath(document) &&
+                getDocumentPath(document) === getDocumentPath(item)
+              );
+            }) === index,
+        ),
+      };
     });
-
-    return {
-      ...bank,
-      documents: [
-        ...parseArray(bank.documents),
-        ...parseArray(matchingStagedBank?.documents),
-      ].filter(
-        (document, index, array) =>
-          array.findIndex((item) => {
-            if (document.id && item.id) {
-              return String(document.id) === String(item.id);
-            }
-
-            return (
-              getDocumentPath(document) &&
-              getDocumentPath(document) === getDocumentPath(item)
-            );
-          }) === index,
-      ),
-    };
-  });
-}, [request, newData, vendor]);
+  }, [request, newData, vendor]);
 
   // ==========================================
   // RINGKASAN PERUBAHAN REKENING BANK
@@ -654,7 +755,13 @@ function SapDetail() {
     // Ambil juga dokumen yang menempel langsung pada masing-masing rekening.
     const embeddedBankDocuments = [
       ...(Array.isArray(request?.bank_accounts) ? request.bank_accounts : []),
+      ...(Array.isArray(request?.staged_bank_accounts)
+        ? request.staged_bank_accounts
+        : []),
       ...(Array.isArray(newData?.bank_accounts) ? newData.bank_accounts : []),
+      ...(Array.isArray(newData?.staged_bank_accounts)
+        ? newData.staged_bank_accounts
+        : []),
       ...(Array.isArray(vendor?.bank_accounts) ? vendor.bank_accounts : []),
       ...(Array.isArray(vendor?.bankAccounts) ? vendor.bankAccounts : []),
     ].flatMap((bank) => parseArray(bank?.documents));
@@ -697,10 +804,50 @@ function SapDetail() {
     [displayVendor],
   );
 
-  const withholdingTaxes = useMemo(
-    () => getTaxRows(displayVendor),
-    [displayVendor],
-  );
+  console.log("CATEGORY DATA:", displayVendor?.vendor_subcategories);
+  console.log("CATEGORY RELATION:", displayVendor?.kategori);
+
+  const categoryChange = diffMap?.vendor_subcategories;
+
+  const categoryChanged =
+    categoryChange !== null && categoryChange !== undefined;
+
+  const oldCategoryRows = useMemo(() => {
+    if (!categoryChanged) return [];
+
+    const oldItems = parseArray(categoryChange.old_items ?? categoryChange.old);
+
+    const currentItems = parseArray(
+      displayVendor?.vendor_subcategories || displayVendor?.vendorSubcategories,
+    );
+
+    return getCategoryRows({
+      vendor_subcategories: oldItems.map((item) => {
+        const matchedItem = currentItems.find(
+          (current) => Number(current.category_id) === Number(item.category_id),
+        );
+
+        const categoryRelation = displayVendor?.kategori;
+
+        const matchedCategory =
+          Number(categoryRelation?.id) === Number(item.category_id)
+            ? categoryRelation
+            : null;
+
+        return {
+          ...item,
+          category_name:
+            item.category_name ||
+            matchedItem?.category_name ||
+            matchedItem?.category?.category_desc ||
+            matchedItem?.vendor_category?.category_desc ||
+            matchedItem?.vendorCategory?.category_desc ||
+            matchedCategory?.category_desc ||
+            "",
+        };
+      }),
+    });
+  }, [categoryChanged, categoryChange, displayVendor]);
 
   const paymentTermLabel = getRelationLabel(
     displayVendor?.payment_term,
@@ -708,6 +855,14 @@ function SapDetail() {
     displayVendor?.payment_term_other,
     displayVendor?.payment_term_name,
   );
+
+  const [paymentTerms, setPaymentTerms] = useState([]);
+
+  const oldPaymentTermId = diffMap?.payment_term_id?.old;
+
+  const oldPaymentTermLabel =
+    paymentTerms.find((item) => Number(item.id) === Number(oldPaymentTermId))
+      ?.name || `ID: ${oldPaymentTermId}`;
 
   const accountGroupLabel = getRelationLabel(
     displayVendor?.account_group,
@@ -786,6 +941,30 @@ function SapDetail() {
       onConfirm: () => navigate(targetApprovalUrl),
     });
   };
+
+  useEffect(() => {
+    const fetchPaymentTerms = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/payment-terms`, {
+          headers: getAuthHeaders(false),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Gagal mengambil Payment Terms");
+        }
+
+        const data = result.data ?? result;
+
+        setPaymentTerms(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Gagal mengambil Payment Terms:", error);
+      }
+    };
+
+    fetchPaymentTerms();
+  }, []);
 
   /* =========================================================
      FETCH REQUEST
@@ -1463,7 +1642,16 @@ function SapDetail() {
                 }
               />
 
-              <ReadField label="Due Date Payment" value={paymentTermLabel} />
+              <ReadField
+                label="Due Date Payment"
+                value={paymentTermLabel}
+                changed={
+                  diffMap?.payment_term_id || diffMap?.payment_term_other
+                }
+                oldValue={
+                  diffMap?.payment_term_id ? oldPaymentTermLabel : undefined
+                }
+              />
 
               <ReadField
                 label="Order Currency"
@@ -1473,6 +1661,9 @@ function SapDetail() {
                     .toUpperCase() === "OTHER"
                     ? `Other - ${displayVendor?.order_currency_other || "-"}`
                     : displayVendor?.order_currency || "-"
+                }
+                changed={
+                  diffMap?.order_currency || diffMap?.order_currency_other
                 }
               />
             </div>
@@ -1487,6 +1678,10 @@ function SapDetail() {
                   </h6>
                   <p>Daftar kategori usaha yang dipilih pada saat pengajuan</p>
                 </div>
+
+                {categoryChanged && (
+                  <span className="sap-changed-badge">BERUBAH</span>
+                )}
               </div>
 
               {categoryRows.length > 0 ? (
@@ -1494,37 +1689,31 @@ function SapDetail() {
                   <table className="sap-category-table">
                     <thead>
                       <tr>
-                        <th width="70">No.</th>
                         <th>Kategori</th>
                         <th>Subkategori</th>
                       </tr>
                     </thead>
 
                     <tbody>
-                      {categoryRows.map((item, index) => (
-                        <tr key={item.id}>
-                          <td>{index + 1}</td>
-                          <td>
-                            <strong>{item.categoryName}</strong>
-                          </td>
-                          <td>
-                            <div className="sap-chip-list">
-                              {item.subcategories.length > 0 ? (
-                                item.subcategories.map((sub, subIndex) => (
-                                  <span
-                                    className="sap-chip"
-                                    key={`${item.id}-${subIndex}`}
-                                  >
-                                    {sub}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className="sap-muted">-</span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                      <tr>
+                        <td>
+                          <strong>
+                            {categoryRows
+                              .map((item) => item.categoryName)
+                              .join(", ")}
+                          </strong>
+                        </td>
+
+                        <td>
+                          {categoryRows
+                            .flatMap((item) => item.subcategories)
+                            .filter(
+                              (value, index, array) =>
+                                array.indexOf(value) === index,
+                            )
+                            .join(", ") || "-"}
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -1533,10 +1722,15 @@ function SapDetail() {
                   Belum ada kategori dan subkategori vendor.
                 </div>
               )}
+
+              {categoryChanged && (
+                <small className="sap-field-hint">
+                  Sebelumnya: {formatCategorySummary(oldCategoryRows)}
+                </small>
+              )}
             </div>
 
             {/* INFORMASI TAMBAHAN */}
-
             <div className="sap-subsection">
               <h6 className="sap-subheading">Informasi Tambahan</h6>
 
@@ -1854,19 +2048,64 @@ function SapDetail() {
           </summary>
 
           <div className="sap-accordion-content">
-            <h6 className="sap-subheading">Withholding Tax</h6>
-
-            {withholdingTaxes.length > 0 ? (
-              <div className="sap-chip-list">
-                {withholdingTaxes.map((tax, index) => (
-                  <span className="sap-chip" key={tax.id ?? index}>
-                    {tax.name}
-                  </span>
-                ))}
+            <div className="sap-subsection-header">
+              <div>
+                <h6 className="sap-subheading">Withholding Tax</h6>
+                <p>Informasi withholding tax vendor</p>
               </div>
-            ) : (
-              <div className="sap-empty">Belum ada Withholding Tax.</div>
+
+              {isUpdate && withholdingTaxChanged && (
+                <span className="sap-changed-badge">BERUBAH</span>
+              )}
+            </div>
+
+            {/* DATA SEBELUMNYA */}
+            {isUpdate && withholdingTaxChanged && (
+              <div className="sap-tax-comparison">
+                <strong className="sap-tax-label">Sebelumnya</strong>
+
+                {oldWithholdingTaxes.length > 0 ? (
+                  <div className="sap-chip-list">
+                    {oldWithholdingTaxes.map((tax, index) => (
+                      <span
+                        className="sap-chip"
+                        key={`old-tax-${tax.id}-${index}`}
+                      >
+                        {tax.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="sap-empty">
+                    Tidak ada Withholding Tax sebelumnya.
+                  </div>
+                )}
+              </div>
             )}
+
+            {/* DATA TERBARU */}
+            <div className="sap-tax-comparison">
+              <strong className="sap-tax-label">
+                {isUpdate && withholdingTaxChanged
+                  ? "Diajukan"
+                  : "Withholding Tax Terdaftar"}
+              </strong>
+
+              {withholdingTaxes.length > 0 ? (
+                <div className="sap-chip-list">
+                  {withholdingTaxes.map((tax, index) => (
+                    <span
+                      className="sap-chip"
+                      key={`new-tax-${tax.id}-${index}`}
+                    >
+                      {tax.name}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div className="sap-empty">Belum ada Withholding Tax.</div>
+              )}
+            </div>
           </div>
         </details>
 
@@ -1887,12 +2126,10 @@ function SapDetail() {
               <div className="sap-phase-banner phase-1">
                 <span className="sap-phase-badge">Tahap 1 dari 2</span>
 
-                <h5>Verifikasi dan Approval Form</h5>
+                <h5>Approval Form</h5>
 
                 <p>
-                  Periksa seluruh data perusahaan, kategori, rekening bank, data
-                  Accounting, data Tax, dan dokumen vendor. Setelah formulir
-                  disetujui, pengajuan akan dilanjutkan ke tahap pengisian
+                  Setelah formulir disetujui, pengajuan akan dilanjutkan ke tahap pengisian
                   Vendor Code SAP.
                 </p>
               </div>
@@ -2293,48 +2530,72 @@ function SapDetail() {
    READ ONLY FIELD
 ========================================================= */
 
-function ReadField({ label, value, changed, full = false, textarea = false }) {
-  let displayValue = "-";
-
-  if (value !== null && value !== undefined && value !== "") {
-    if (typeof value === "object") {
-      displayValue =
-        value.name ||
-        value.code ||
-        value.category_desc ||
-        value.label ||
-        value.id ||
-        "-";
-    } else {
-      displayValue = String(value);
-    }
+const formatSapValue = (value) => {
+  if (value === null || value === undefined || value === "") {
+    return "-";
   }
+
+  if (Array.isArray(value)) {
+    return value.length > 0
+      ? value.map((item) => formatSapValue(item)).join(", ")
+      : "-";
+  }
+
+  if (typeof value === "object") {
+    return (
+      value.name ||
+      value.code ||
+      value.category_desc ||
+      value.label ||
+      value.value ||
+      value.id ||
+      "-"
+    );
+  }
+
+  return String(value);
+};
+
+function ReadField({
+  label,
+  value,
+  changed,
+  oldValue,
+  full = false,
+  textarea = false,
+}) {
+  const isChanged =
+    changed !== null && changed !== undefined && changed !== false;
+
+  const previousValue =
+    oldValue !== undefined
+      ? formatSapValue(oldValue)
+      : typeof changed === "object"
+        ? formatSapValue(changed.old)
+        : null;
 
   return (
     <div className={`sap-field ${full ? "sap-field-full" : ""}`}>
       <label>
         {label}
-        {changed && <span className="sap-changed-badge">BERUBAH</span>}
+        {isChanged && <span className="sap-changed-badge">BERUBAH</span>}
       </label>
 
       {textarea ? (
         <textarea
           className="sap-input sap-textarea"
-          value={displayValue}
+          value={formatSapValue(value)}
           readOnly
           rows={3}
         />
       ) : (
-        <input className="sap-input" value={displayValue} readOnly />
+        <input className="sap-input" value={formatSapValue(value)} readOnly />
       )}
 
-      {changed?.old !== undefined && (
-        <small className="sap-field-hint">
-          Sebelumnya: {changed.old || "-"}
-        </small>
+      {isChanged && typeof changed === "object" && (
+        <small className="sap-field-hint">Sebelumnya: {previousValue}</small>
       )}
     </div>
   );
 }
-
 export default SapDetail;

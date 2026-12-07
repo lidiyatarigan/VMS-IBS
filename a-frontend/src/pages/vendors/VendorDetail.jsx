@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./VendorDetail.css";
@@ -16,7 +15,7 @@ function VendorDetail() {
   const user = getAuthUser();
 
   const userRole = String(
-    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : "")
+    user?.role || user?.role_name || (user?.is_admin ? "ADMIN" : ""),
   )
     .toUpperCase()
     .trim();
@@ -28,7 +27,7 @@ function VendorDetail() {
     userRole === "PROCUREMENT" ||
     (!isAdmin &&
       !["ASISTEN_KADIV", "KADIV", "ACCOUNTING", "TAX", "SAP"].includes(
-        userRole
+        userRole,
       ));
 
   const canEdit = isAdmin || isRequester;
@@ -68,9 +67,7 @@ function VendorDetail() {
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          throw new Error(
-            result.message || "Gagal mengambil detail vendor."
-          );
+          throw new Error(result.message || "Gagal mengambil detail vendor.");
         }
 
         setVendor(result.data ?? result);
@@ -93,8 +90,7 @@ function VendorDetail() {
   // Data relasi vendor
   const banks = vendor?.bank_accounts ?? vendor?.bankAccounts ?? [];
 
-  const taxes =
-    vendor?.withholding_taxes ?? vendor?.withholdingTaxes ?? [];
+  const taxes = vendor?.withholding_taxes ?? vendor?.withholdingTaxes ?? [];
 
   const documents = Array.isArray(vendor?.documents)
     ? vendor.documents
@@ -105,9 +101,7 @@ function VendorDetail() {
         : [];
 
   const subcategories =
-    vendor?.vendor_subcategories ??
-    vendor?.vendorSubcategories ??
-    [];
+    vendor?.vendor_subcategories ?? vendor?.vendorSubcategories ?? [];
 
   // URL dokumen
   const documentUrl = (path) => {
@@ -151,7 +145,7 @@ function VendorDetail() {
   const readOnlyField = (
     label,
     value,
-    { fullWidth = false, multiline = false } = {}
+    { fullWidth = false, multiline = false } = {},
   ) => {
     const displayValue = showValue(value);
 
@@ -184,7 +178,7 @@ function VendorDetail() {
         relation?.description ??
         relation?.code ??
         directValue ??
-        ""
+        "",
     )
       .trim()
       .toLowerCase();
@@ -198,14 +192,11 @@ function VendorDetail() {
 
   const category = vendor?.kategori ?? vendor?.category;
 
-  const paymentTerm =
-    vendor?.payment_term ?? vendor?.paymentTerm;
+  const paymentTerm = vendor?.payment_term ?? vendor?.paymentTerm;
 
-  const accountGroup =
-    vendor?.account_group ?? vendor?.accountGroup;
+  const accountGroup = vendor?.account_group ?? vendor?.accountGroup;
 
-  const reconAccount =
-    vendor?.recon_account ?? vendor?.reconAccount;
+  const reconAccount = vendor?.recon_account ?? vendor?.reconAccount;
 
   const currencyIsOther =
     String(vendor?.order_currency ?? "")
@@ -220,11 +211,13 @@ function VendorDetail() {
 
   // Dokumen rekening bank
   const getBankDocuments = (bank) => {
-    const bankDocuments = Array.isArray(bank?.documents) && bank.documents.length > 0
-      ? bank.documents
-      : documents.filter(
-          (document) => String(document.bank_account_id ?? "") === String(bank?.id ?? ""),
-        );
+    const bankDocuments =
+      Array.isArray(bank?.documents) && bank.documents.length > 0
+        ? bank.documents
+        : documents.filter(
+            (document) =>
+              String(document.bank_account_id ?? "") === String(bank?.id ?? ""),
+          );
 
     return bankDocuments.filter(
       (document) =>
@@ -232,16 +225,14 @@ function VendorDetail() {
         document.path ||
         document.file_name ||
         document.file_url ||
-        document.url
+        document.url,
     );
   };
 
   if (loading) {
     return (
       <div className="vendor-detail-page">
-        <div className="vendor-detail-message">
-          Memuat detail vendor...
-        </div>
+        <div className="vendor-detail-message">Memuat detail vendor...</div>
       </div>
     );
   }
@@ -269,53 +260,39 @@ function VendorDetail() {
       <div className="vendor-detail-card">
         <header className="vendor-detail-header">
           <div>
-            <span className="vendor-detail-eyebrow">
-              VENDOR MASTER DATA
-            </span>
+            <span className="vendor-detail-eyebrow">VENDOR MASTER DATA</span>
 
             <h4>Detail Existing Vendor</h4>
 
-            <p>
-              {vendor.nama_perusahaan ||
-                "Informasi vendor terdaftar"}
-            </p>
+            <p>{vendor.nama_perusahaan || "Informasi vendor terdaftar"}</p>
           </div>
         </header>
 
         {/* DATA PERUSAHAAN */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Data Perusahaan
-          </h5>
+          <h5 className="vendor-detail-section-title">Data Perusahaan</h5>
 
           <p className="vendor-detail-section-description">
             Informasi perusahaan dan identitas vendor.
           </p>
 
-          <h6 className="vendor-detail-subsection-title">
-            Informasi Vendor
-          </h6>
+          <h6 className="vendor-detail-subsection-title">Informasi Vendor</h6>
 
           <div className="vendor-detail-grid">
             {readOnlyField(
               "No. Request",
               vendor.latest_request?.form_number ||
-                vendor.latestRequest?.form_number
+                vendor.latestRequest?.form_number,
             )}
 
             {readOnlyField(
               "Tipe Request",
               vendor.latest_request?.request_type ||
                 vendor.latestRequest?.request_type ||
-                (vendor.source_type === "EXISTING"
-                  ? "EXISTING"
-                  : "NEW")
+                (vendor.source_type === "EXISTING" ? "EXISTING" : "NEW"),
             )}
 
-            {readOnlyField(
-              "Nama Perusahaan",
-              vendor.nama_perusahaan
-            )}
+            {readOnlyField("Nama Perusahaan", vendor.nama_perusahaan)}
 
             {readOnlyField("Vendor Code", vendor.vendor_code)}
 
@@ -323,27 +300,21 @@ function VendorDetail() {
 
             {readOnlyField("Business Type", vendor.business_type)}
 
-            {readOnlyField(
-              "Kategori Vendor",
-              getMasterLabel(category)
-            )}
+            {readOnlyField("Kategori Vendor", getMasterLabel(category))}
 
             {readOnlyField(
               "Subkategori",
               subcategoryNames.length > 0
                 ? [...new Set(subcategoryNames)].join(", ")
-                : "-"
+                : "-",
             )}
 
             {isOtherSelected(
               category,
               vendor.kategori,
-              vendor.kategori_other
+              vendor.kategori_other,
             ) &&
-              readOnlyField(
-                "Keterangan Kategori Other",
-                vendor.kategori_other
-              )}
+              readOnlyField("Keterangan Kategori Other", vendor.kategori_other)}
 
             {readOnlyField("Street Address", vendor.address, {
               fullWidth: true,
@@ -355,14 +326,20 @@ function VendorDetail() {
             {readOnlyField("Postal Code", vendor.postal_code)}
 
             {readOnlyField("Country", vendor.country)}
+
+            {readOnlyField("NPWP", vendor.npwp)}
+
+            {readOnlyField(
+              "Company Code / Purchasing Organization",
+              vendor.company_code_purch_org,
+              { fullWidth: true },
+            )}
           </div>
         </section>
 
         {/* CONTACT INFORMATION */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Contact Information
-          </h5>
+          <h5 className="vendor-detail-section-title">Contact Information</h5>
 
           <p className="vendor-detail-section-description">
             Informasi kontak utama perusahaan.
@@ -381,62 +358,13 @@ function VendorDetail() {
           </div>
         </section>
 
-        {/* REQUESTER */}
-        <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Requester
-          </h5>
-
-          <p className="vendor-detail-section-description">
-            Informasi purchasing dan pembayaran vendor.
-          </p>
-
-          <div className="vendor-detail-grid">
-            {readOnlyField("NPWP", vendor.npwp)}
-
-            {readOnlyField(
-              "Due Date Payment",
-              getMasterLabel(paymentTerm)
-            )}
-
-            {isOtherSelected(
-              paymentTerm,
-              vendor.payment_term,
-              vendor.payment_term_other
-            ) &&
-              readOnlyField(
-                "Payment Term Other",
-                vendor.payment_term_other
-              )}
-
-            {readOnlyField(
-              "Order Currency",
-              vendor.order_currency
-            )}
-
-            {currencyIsOther &&
-              readOnlyField(
-                "Keterangan Currency Other",
-                vendor.order_currency_other
-              )}
-
-            {readOnlyField(
-              "Company Code / Purchasing Organization",
-              vendor.company_code_purch_org,
-              { fullWidth: true }
-            )}
-          </div>
-        </section>
-
         {/* DATA BANK */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Data Bank
-          </h5>
+          <h5 className="vendor-detail-section-title">Data Bank</h5>
 
           <p className="vendor-detail-section-description">
-            Informasi rekening bank, pemilik rekening, dan
-            dokumen rekening vendor.
+            Informasi rekening bank, pemilik rekening, dan dokumen rekening
+            vendor.
           </p>
 
           {banks.length > 0 ? (
@@ -460,31 +388,26 @@ function VendorDetail() {
                       <tr key={bank.id}>
                         <td>{showValue(bank.bank_name)}</td>
 
-                        <td>
-                          {showValue(bank.account_number)}
-                        </td>
+                        <td>{showValue(bank.account_number)}</td>
 
-                        <td>
-                          {showValue(bank.account_name)}
-                        </td>
+                        <td>{showValue(bank.account_name)}</td>
 
-                        <td>
-                          {showValue(bank.swift_code)}
-                        </td>
+                        <td>{showValue(bank.swift_code)}</td>
 
                         <td>
                           {bankDocuments.length > 0 ? (
                             <div className="vendor-detail-bank-documents">
                               {bankDocuments.map((document) => {
                                 const path =
-                                  document.file_path ??
-                                  document.path;
+                                  document.file_path ?? document.path;
 
                                 const url = documentUrl(path);
 
                                 return (
                                   <div
-                                    key={document.id ?? path ?? document.file_name}
+                                    key={
+                                      document.id ?? path ?? document.file_name
+                                    }
                                   >
                                     {url ? (
                                       <a
@@ -493,22 +416,18 @@ function VendorDetail() {
                                         target="_blank"
                                         rel="noreferrer"
                                       >
-                                        {document.file_name ||
-                                          "Lihat dokumen"} ↗
+                                        {document.file_name || "Lihat dokumen"}{" "}
+                                        ↗
                                       </a>
                                     ) : (
-                                      <span>
-                                        {document.file_name}
-                                      </span>
+                                      <span>{document.file_name}</span>
                                     )}
                                   </div>
                                 );
                               })}
                             </div>
                           ) : (
-                            <span className="vendor-detail-value empty">
-                              -
-                            </span>
+                            <span className="vendor-detail-value empty">-</span>
                           )}
                         </td>
                       </tr>
@@ -518,65 +437,69 @@ function VendorDetail() {
               </table>
             </div>
           ) : (
-            <div className="vendor-detail-empty">
-              Belum ada rekening bank.
-            </div>
+            <div className="vendor-detail-empty">Belum ada rekening bank.</div>
           )}
+
+          {/* INFORMASI PEMBAYARAN - TETAP DI DALAM DATA BANK */}
+          <div className="vendor-detail-grid vendor-bank-payment-grid">
+            {readOnlyField("Due Date Payment", getMasterLabel(paymentTerm))}
+
+            {isOtherSelected(
+              paymentTerm,
+              vendor.payment_term,
+              vendor.payment_term_other,
+            ) && readOnlyField("Payment Term Other", vendor.payment_term_other)}
+
+            {readOnlyField("Order Currency", vendor.order_currency)}
+
+            {currencyIsOther &&
+              readOnlyField(
+                "Keterangan Currency Other",
+                vendor.order_currency_other,
+              )}
+          </div>
         </section>
 
         {/* DATA ACCOUNTING */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Data Accounting
-          </h5>
+          <h5 className="vendor-detail-section-title">Data Accounting</h5>
 
           <p className="vendor-detail-section-description">
             Informasi accounting vendor.
           </p>
 
           <div className="vendor-detail-grid">
-            {readOnlyField(
-              "Account Group",
-              getMasterLabel(accountGroup)
-            )}
+            {readOnlyField("Account Group", getMasterLabel(accountGroup))}
 
-            {readOnlyField(
-              "Recon Account",
-              getMasterLabel(reconAccount)
-            )}
+            {readOnlyField("Recon Account", getMasterLabel(reconAccount))}
 
-            {readOnlyField(
-              "Payment Method",
-              vendor.payment_method
-            )}
+            {readOnlyField("Payment Method", vendor.payment_method)}
 
             {isOtherSelected(
               accountGroup,
               vendor.account_group,
-              vendor.account_group_other
+              vendor.account_group_other,
             ) &&
               readOnlyField(
                 "Keterangan Account Group Other",
-                vendor.account_group_other
+                vendor.account_group_other,
               )}
 
             {isOtherSelected(
               reconAccount,
               vendor.recon_account,
-              vendor.recon_account_other
+              vendor.recon_account_other,
             ) &&
               readOnlyField(
                 "Keterangan Recon Account Other",
-                vendor.recon_account_other
+                vendor.recon_account_other,
               )}
           </div>
         </section>
 
         {/* DATA TAX */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Data Tax
-          </h5>
+          <h5 className="vendor-detail-section-title">Data Tax</h5>
 
           <p className="vendor-detail-section-description">
             Withholding Tax yang terdaftar untuk vendor.
@@ -585,20 +508,13 @@ function VendorDetail() {
           {taxes.length > 0 ? (
             <div className="vendor-detail-tax-grid">
               {taxes.map((tax) => (
-                <div
-                  className="vendor-detail-tax-item"
-                  key={tax.id}
-                >
+                <div className="vendor-detail-tax-item" key={tax.id}>
                   <span className="vendor-detail-tax-name">
                     {tax.code ? `${tax.code} - ` : ""}
-                    {tax.name ??
-                      tax.description ??
-                      `Tax ${tax.id}`}
+                    {tax.name ?? tax.description ?? `Tax ${tax.id}`}
                   </span>
 
-                  <span className="vendor-detail-tax-status">
-                    Terpilih ✓
-                  </span>
+                  <span className="vendor-detail-tax-status">Terpilih ✓</span>
                 </div>
               ))}
             </div>
@@ -611,9 +527,7 @@ function VendorDetail() {
 
         {/* DATA SAP */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Data SAP
-          </h5>
+          <h5 className="vendor-detail-section-title">Data SAP</h5>
 
           <p className="vendor-detail-section-description">
             Informasi identitas vendor di SAP.
@@ -626,9 +540,7 @@ function VendorDetail() {
 
         {/* DOKUMEN VENDOR */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">
-            Dokumen Vendor
-          </h5>
+          <h5 className="vendor-detail-section-title">Dokumen Vendor</h5>
 
           <p className="vendor-detail-section-description">
             Dokumen umum vendor yang sudah diunggah.
@@ -651,9 +563,7 @@ function VendorDetail() {
             <button
               type="button"
               className="vendor-detail-button vendor-detail-button-edit"
-              onClick={() =>
-                navigate(`/vendors/edit/${vendor.id}`)
-              }
+              onClick={() => navigate(`/vendors/edit/${vendor.id}`)}
             >
               Edit Vendor
             </button>

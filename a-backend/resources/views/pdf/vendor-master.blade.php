@@ -338,11 +338,16 @@
         }
 
         .change-updated {
-            color: #17558a;
-            background: #e2effb;
+            color: #856404;
+            background: #fff3cd;
         }
 
         .change-removed {
+            color: #a52a2a;
+            background: #fbe5e5;
+        }
+
+        .change-deleted {
             color: #a52a2a;
             background: #fbe5e5;
         }
@@ -376,7 +381,7 @@
     $renderChangeTag = function ($field) use ($changeMarkers) {
     $status = strtoupper($changeMarkers[$field] ?? '');
 
-    if (!in_array($status, ['ADDED', 'UPDATED', 'REMOVED'], true)) {
+    if (!in_array($status, ['ADDED', 'UPDATED', 'REMOVED', 'DELETED'], true)) {
     return '';
     }
 
@@ -384,6 +389,7 @@
     'ADDED' => 'change-added',
     'UPDATED' => 'change-updated',
     'REMOVED' => 'change-removed',
+    'DELETED' => 'change-deleted',
     default => '',
     };
 
@@ -480,7 +486,11 @@
     $isFinalPdf = strtoupper($vendorRequest->status ?? '') === 'COMPLETED';
 
     // DATA KATEGORI
-    $kategoriName = $vendor->kategori->name ?? null;
+    $kategori = $vendor->kategori ?? $vendor->category ?? null;
+
+    $kategoriName = $kategori->category_desc
+    ?? $kategori->name
+    ?? null;
 
     if (strtolower(trim($kategoriName ?? '')) === 'other') {
     $kategoriName = $vendor->kategori_other ?: 'Other';
@@ -500,7 +510,8 @@
     ->values();
 
     // DATA CURRENCY
-    $orderCurrency = $vendor->order_currency ?? 'IDR';
+    $orderCurrency = strtoupper(trim($vendor->order_currency ?? 'IDR'));
+    $orderCurrencyOther = $vendor->order_currency_other ?? null;
 
     // DATA BANK
     $bankCount = $bankAccounts->count();
@@ -696,7 +707,11 @@
             <td class="label">Kategori</td>
             <td class="value" colspan="2">
                 {{ $kategoriName ?? '-' }}
-                {!! $renderAnyChangeTag(['kategori_id', 'kategori_other']) !!}
+                {!! $renderAnyChangeTag([
+                'vendor_subcategories',
+                'kategori_id',
+                'kategori_other'
+                ]) !!}
             </td>
 
             <td class="num">14.</td>
@@ -761,6 +776,11 @@
                 @else
                 -
                 @endif
+
+                {!! $renderAnyChangeTag([
+                'recon_account_id',
+                'recon_account_other'
+                ]) !!}
             </td>
         </tr>
 
@@ -789,27 +809,48 @@
                 <span class="small">(diisi oleh bagian pajak)</span>
             </td>
 
-            <td colspan="2">
-                @if($selectedTaxes->isNotEmpty())
-                <div class="tax-container">
-                    @foreach($selectedTaxes as $tax)
-                    <div class="tax-item">
-                        {{ $tax->name ?? $tax->description ?? '-' }}
-                    </div>
-                    @endforeach
-                </div>
-                @elseif(!empty($vendor->withholding_tax))
-                <div class="tax-container">
-                    <div class="tax-item">
-                        {{ $vendor->withholding_tax }}
-                    </div>
-                </div>
-                @else
-                <span class="tax-item">Tax belum dipilih</span>
-                @endif
 
-                {!! $renderChangeTag('withholding_tax_ids') !!}
+            <td colspan="2">
+                <div style="
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        flex-wrap: wrap;
+    ">
+                    <div class="tax-container">
+                        @if($selectedTaxes->isNotEmpty())
+                        @foreach($selectedTaxes as $tax)
+                        @php
+                        $taxStatus = strtoupper($tax->_change_status ?? '');
+
+                        $taxClass = match ($taxStatus) {
+                        'ADDED' => 'change-added',
+                        'DELETED' => 'change-deleted',
+                        default => '',
+                        };
+                        @endphp
+
+                        <div class="tax-item">
+                            {{ $tax->name ?? $tax->description ?? '-' }}
+
+                            @if(in_array($taxStatus, ['ADDED', 'DELETED'], true))
+                            <span class="change-tag {{ $taxClass }}">
+                                {{ $taxStatus }}
+                            </span>
+                            @endif
+                        </div>
+                        @endforeach
+                        @elseif(!empty($vendor->withholding_tax))
+                        <div class="tax-item">
+                            {{ $vendor->withholding_tax }}
+                        </div>
+                        @else
+                        <span class="tax-item">Tax belum dipilih</span>
+                        @endif
+                    </div>
+                </div>
             </td>
+
         </tr>
     </table>
 
@@ -872,6 +913,7 @@
     <div class="section">Purchasing Organization Data</div>
 
     <table class="company-data">
+
         <tr>
             <td style="width:26%;">
                 1. Order Currency
@@ -884,12 +926,20 @@
 
                 @if($orderCurrency === 'USD') ☒ @else ☐ @endif USD
 
-                {!! $renderAnyChangeTag(['order_currency', 'order_currency_other']) !!}
+                {!! $renderAnyChangeTag([
+                'order_currency',
+                'order_currency_other'
+                ]) !!}
             </td>
 
             <td style="width:37%;">
                 Others, Mention:
-                {{ $vendor->order_currency_other ?? ($orderCurrency === 'Other' ? 'Other' : '') }}
+
+                @if($orderCurrency === 'OTHER')
+                {{ $orderCurrencyOther ?: '-' }}
+                @else
+                -
+                @endif
             </td>
         </tr>
 
@@ -932,6 +982,7 @@
             'ADDED' => 'change-added',
             'UPDATED' => 'change-updated',
             'REMOVED' => 'change-removed',
+            'DELETED' => 'change-deleted',
             default => '',
             };
             @endphp
@@ -940,7 +991,7 @@
                 <td>
                     {{ $bank->bank_name ?? '-' }}
 
-                    @if(in_array($bankChangeStatus, ['ADDED', 'UPDATED', 'REMOVED'], true))
+                    @if(in_array($bankChangeStatus, ['ADDED', 'UPDATED', 'REMOVED', 'DELETED'], true))
                     <span class="change-tag {{ $bankChangeClass }}">
                         {{ $bankChangeStatus }}
                     </span>

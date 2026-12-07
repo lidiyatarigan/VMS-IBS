@@ -255,6 +255,8 @@ function TaxDetail() {
 
   const vendor = request?.vendor || {};
 
+  const oldData = parseObject(request?.old_data ?? detailRecord?.old_data);
+
   const newData = parseObject(request?.new_data ?? detailRecord?.new_data);
 
   const diffMap = parseObject(request?.diff_data ?? detailRecord?.diff_data);
@@ -262,6 +264,67 @@ function TaxDetail() {
   const displayVendor = {
     ...vendor,
     ...newData,
+  };
+
+  const getFieldDiff = (fieldKey, currentValue) => {
+    const savedDiff = diffMap[fieldKey];
+
+    if (
+      savedDiff &&
+      typeof savedDiff === "object" &&
+      (Object.prototype.hasOwnProperty.call(savedDiff, "old") ||
+        Object.prototype.hasOwnProperty.call(savedDiff, "new"))
+    ) {
+      return savedDiff;
+    }
+
+    if (!isUpdate) return null;
+
+    if (!Object.prototype.hasOwnProperty.call(oldData, fieldKey)) {
+      return null;
+    }
+
+    const oldValue = oldData[fieldKey];
+
+    const newValue = Object.prototype.hasOwnProperty.call(newData, fieldKey)
+      ? newData[fieldKey]
+      : currentValue;
+
+    const normalize = (value) => {
+      if (value === null || value === undefined) return "";
+
+      if (typeof value === "object") {
+        return JSON.stringify(value);
+      }
+
+      return String(value).trim();
+    };
+
+    if (normalize(oldValue) === normalize(newValue)) {
+      return null;
+    }
+
+    return {
+      old: oldValue,
+      new: newValue,
+    };
+  };
+
+  const formatPreviousValue = (value) => {
+    if (value === null || value === undefined || value === "") {
+      return "-";
+    }
+
+    if (typeof value === "object") {
+      return (
+        value.name ||
+        value.description ||
+        value.category_desc ||
+        JSON.stringify(value)
+      );
+    }
+
+    return String(value);
   };
 
   // =====================================================
@@ -298,6 +361,7 @@ function TaxDetail() {
     : "-";
 
   const editableStatuses = [
+    "PENDING_L3",
     "PENDING_L4",
     "CANCEL_APPROVE",
     "PENDING",
@@ -307,6 +371,7 @@ function TaxDetail() {
   ];
 
   const approvableStatuses = [
+    "PENDING_L3",
     "PENDING_L4",
     "CANCEL_APPROVE",
     "PENDING",
@@ -319,11 +384,9 @@ function TaxDetail() {
     (isAdmin || userRole === "TAX") &&
     currentStage === "TAX";
 
-  const canEdit =
-    !isUpdate && hasTaxAccess && editableStatuses.includes(currentStatus);
+  const canEdit = hasTaxAccess && editableStatuses.includes(currentStatus);
 
-  const canApprove =
-    !isUpdate && hasTaxAccess && approvableStatuses.includes(currentStatus);
+  const canApprove = hasTaxAccess && approvableStatuses.includes(currentStatus);
 
   // =====================================================
   // FETCH REQUEST
@@ -690,18 +753,18 @@ function TaxDetail() {
   // =====================================================
 
   const handleApproval = async (action) => {
-    if (isUpdate || currentStage !== "TAX") {
+    if (currentStage !== "TAX") {
       showAlert({
         type: "error",
         title: "Aksi Tidak Diizinkan",
-        message:
-          "Tahap Tax tidak berlaku untuk Update Vendor atau pengajuan yang bukan berada pada tahap Tax.",
+        message: "Pengajuan tidak berada pada tahap Tax.",
       });
       return;
     }
 
     const isReject = action === "reject";
     const isCancel = action === "cancel-approve";
+    const isApprove = action === "approve";
 
     const reason = isReject ? rejectionReason.trim() : cancelReason.trim();
 
@@ -755,12 +818,16 @@ function TaxDetail() {
         type: "success",
         title: isReject
           ? "Pengajuan Berhasil Ditolak"
-          : "Approval Berhasil Dibatalkan",
+          : isCancel
+            ? "Approval Berhasil Dibatalkan"
+            : "Pengajuan Berhasil Disetujui",
         message:
           result.message ||
           (isReject
             ? "Pengajuan dikembalikan kepada Requester."
-            : "Approval berhasil dibatalkan."),
+            : isCancel
+              ? "Approval berhasil dibatalkan."
+              : "Pengajuan berhasil disetujui dan diteruskan ke tahap berikutnya."),
         confirmText: "OK",
         onConfirm: () => navigate(targetApprovalUrl),
       });
@@ -1148,25 +1215,66 @@ function TaxDetail() {
     vendor.withholding_taxes ?? vendor.withholdingTaxes,
   );
 
-  const taxNames = selectedWithholdingTaxIds
-    .map((taxId) => {
+  // Ambil data Withholding Tax sebelumnya dari snapshot old_data
+  const oldTaxSource =
+    oldData.withholding_tax_ids ??
+    oldData.withholding_taxes ??
+    oldData.withholdingTaxes;
+
+  const hasOldTaxSnapshot =
+    Object.prototype.hasOwnProperty.call(oldData, "withholding_tax_ids") ||
+    Object.prototype.hasOwnProperty.call(oldData, "withholding_taxes") ||
+    Object.prototype.hasOwnProperty.call(oldData, "withholdingTaxes");
+
+  const oldTaxItems = parseArray(oldTaxSource);
+
+  const extractTaxIds = (items) =>
+    parseArray(items)
+      .map((item) => {
+        if (typeof item === "object" && item !== null) {
+          return (
+            item.id ?? item.withholding_tax_id ?? item.pivot?.withholding_tax_id
+          );
+        }
+
+        return item;
+      })
+      .filter((item) => item !== null && item !== undefined && item !== "")
+      .map(String)
+      .sort();
+
+  const oldTaxIds = extractTaxIds(oldTaxItems);
+  const currentTaxIds = extractTaxIds(selectedWithholdingTaxIds);
+
+  const taxChanged =
+    isUpdate &&
+    hasOldTaxSnapshot &&
+    JSON.stringify(oldTaxIds) !== JSON.stringify(currentTaxIds);
+
+  const getTaxNames = (ids, savedItems = []) =>
+    ids.map((taxId) => {
       const master = withholdingTaxes.find(
         (item) => String(item.id) === String(taxId),
       );
 
-      const saved = masterVendorTaxes.find(
+      const saved = parseArray(savedItems).find(
         (item) => String(item.id ?? item.withholding_tax_id) === String(taxId),
       );
 
       return (
         master?.name ||
         master?.description ||
+        master?.tax_name ||
         saved?.name ||
         saved?.description ||
-        null
+        saved?.tax_name ||
+        `Tax ID ${taxId}`
       );
-    })
-    .filter(Boolean);
+    });
+
+  const taxNames = getTaxNames(selectedWithholdingTaxIds, masterVendorTaxes);
+
+  const oldTaxNames = getTaxNames(oldTaxIds, oldTaxItems);
 
   // =====================================================
   // RENDER
@@ -1265,7 +1373,7 @@ function TaxDetail() {
                 "order_currency",
               ],
             ].map(([label, value, fieldKey]) => {
-              const diff = diffMap[fieldKey];
+              const diff = getFieldDiff(fieldKey, value);
 
               return (
                 <div
@@ -1290,9 +1398,10 @@ function TaxDetail() {
                     readOnly
                   />
 
-                  {diff?.old !== undefined && (
+                  {diff && (
                     <div className="field-old-hint">
-                      Sebelumnya: <span>{String(diff.old ?? "-")}</span>
+                      <strong>Nilai sebelumnya:</strong>{" "}
+                      <span>{formatPreviousValue(diff.old)}</span>
                     </div>
                   )}
                 </div>
@@ -1303,12 +1412,14 @@ function TaxDetail() {
 
             <div
               className={`col-12 account-detail-field ${
-                diffMap.address ? "field-has-diff" : ""
+                getFieldDiff("address", displayVendor.address)
+                  ? "field-has-diff"
+                  : ""
               }`}
             >
               <label className="account-detail-label">
                 Street Address
-                {diffMap.address && (
+                {getFieldDiff("address", displayVendor.address) && (
                   <span className="field-diff-badge">BERUBAH</span>
                 )}
               </label>
@@ -1319,9 +1430,14 @@ function TaxDetail() {
                 readOnly
               />
 
-              {diffMap.address?.old !== undefined && (
+              {getFieldDiff("address", displayVendor.address) && (
                 <div className="field-old-hint">
-                  Sebelumnya: <span>{String(diffMap.address.old ?? "-")}</span>
+                  <strong>Nilai sebelumnya:</strong>{" "}
+                  <span>
+                    {formatPreviousValue(
+                      getFieldDiff("address", displayVendor.address).old,
+                    )}
+                  </span>
                 </div>
               )}
             </div>
@@ -1632,7 +1748,21 @@ function TaxDetail() {
               <label className="account-detail-label">
                 Withholding Tax
                 {canEdit && <span className="text-danger"> *</span>}
+                {taxChanged && (
+                  <span className="field-diff-badge">BERUBAH</span>
+                )}
               </label>
+
+              {isUpdate && hasOldTaxSnapshot && (
+                <div className="field-old-hint">
+                  <strong>Nilai sebelumnya:</strong>{" "}
+                  <span>
+                    {oldTaxNames.length > 0
+                      ? oldTaxNames.join(", ")
+                      : "Tidak ada Withholding Tax"}
+                  </span>
+                </div>
+              )}
 
               <p className="account-section-description">
                 Pilih satu atau beberapa jenis Withholding Tax yang sesuai.
@@ -1681,19 +1811,6 @@ function TaxDetail() {
                   Data master Withholding Tax belum tersedia.
                 </div>
               )}
-
-              <small className="withholding-tax-count">
-                {selectedWithholdingTaxIds.length} jenis pajak dipilih
-              </small>
-
-              {selectedWithholdingTaxIds.length > 0 && (
-                <div className="field-old-hint mt-2">
-                  <strong>Tax terpilih:</strong>{" "}
-                  {taxNames.length > 0
-                    ? taxNames.join(", ")
-                    : selectedWithholdingTaxIds.join(", ")}
-                </div>
-              )}
             </div>
           </div>
 
@@ -1710,59 +1827,85 @@ function TaxDetail() {
                 Kembali
               </button>
 
-              {canEdit && (
-                <button
-                  type="button"
-                  className="account-detail-draft"
-                  onClick={saveTaxDraft}
-                  disabled={isProcessing}
-                >
-                  {savingDraft ? "Menyimpan..." : "Simpan Draft"}
-                </button>
-              )}
+              {isUpdate ? (
+                canApprove && (
+                  <>
+                    <button
+                      type="button"
+                      className="account-detail-reject"
+                      onClick={openRejectForm}
+                      disabled={isProcessing}
+                    >
+                      Reject
+                    </button>
 
-              {canApprove && (
+                    <button
+                      type="button"
+                      className="account-detail-save"
+                      onClick={() => handleApproval("approve")}
+                      disabled={isProcessing}
+                    >
+                      {processingApproval ? "Memproses..." : "Approve"}
+                    </button>
+                  </>
+                )
+              ) : (
                 <>
-                  <button
-                    type="button"
-                    className="account-detail-reject"
-                    onClick={openRejectForm}
-                    disabled={isProcessing}
-                  >
-                    Reject
-                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="account-detail-draft"
+                      onClick={saveTaxDraft}
+                      disabled={isProcessing}
+                    >
+                      {savingDraft ? "Menyimpan..." : "Simpan Draft"}
+                    </button>
+                  )}
 
-                  <button
-                    type="button"
-                    className="account-detail-cancel-approve"
-                    onClick={() => {
-                      setCancelReason("");
-                      setShowCancelForm(true);
-                      setShowRejectForm(false);
-                    }}
-                    disabled={isProcessing}
-                  >
-                    Cancel Approve
-                  </button>
+                  {canApprove && (
+                    <>
+                      <button
+                        type="button"
+                        className="account-detail-reject"
+                        onClick={openRejectForm}
+                        disabled={isProcessing}
+                      >
+                        Reject
+                      </button>
+
+                      <button
+                        type="button"
+                        className="account-detail-cancel-approve"
+                        onClick={() => {
+                          setCancelReason("");
+                          setShowCancelForm(true);
+                          setShowRejectForm(false);
+                        }}
+                        disabled={isProcessing}
+                      >
+                        Cancel Approve
+                      </button>
+                    </>
+                  )}
+
+                  {canEdit && (
+                    <button
+                      type="button"
+                      className="account-detail-save"
+                      onClick={submitTax}
+                      disabled={isProcessing}
+                    >
+                      {submitting ? "Mengirim..." : "Simpan & Kirim"}
+                    </button>
+                  )}
                 </>
-              )}
-
-              {canEdit && (
-                <button
-                  type="button"
-                  className="account-detail-save"
-                  onClick={submitTax}
-                  disabled={isProcessing}
-                >
-                  {submitting ? "Mengirim..." : "Simpan & Kirim"}
-                </button>
               )}
             </div>
           )}
 
           {/* CANCEL APPROVE FORM */}
 
-          {!isUpdate && showCancelForm && canApprove && (
+          {showCancelForm && canApprove && (
             <div className="account-reject-form account-cancel-form">
               <h6>Alasan Pembatalan Approval (Cancel Approve)</h6>
 
@@ -1833,7 +1976,6 @@ function TaxDetail() {
           )}
 
           {/* REJECT FORM */}
-
           {showRejectForm && canApprove && (
             <div className="procurement-reject-panel">
               <div className="procurement-reject-panel-header">
@@ -1903,9 +2045,8 @@ function TaxDetail() {
               </div>
 
               <div className="alert alert-info mt-3">
-                {isUpdate
-                  ? "Data Tax pada pengajuan Update Vendor hanya dapat dilihat. Update Vendor tidak melalui tahap approval Tax."
-                  : "Halaman ini hanya menampilkan data Tax. Tidak ada tindakan yang tersedia untuk akun ini pada tahap sekarang."}
+                "Halaman ini hanya menampilkan data Tax. Tidak ada tindakan yang
+                tersedia untuk akun ini pada tahap sekarang."
               </div>
             </>
           )}

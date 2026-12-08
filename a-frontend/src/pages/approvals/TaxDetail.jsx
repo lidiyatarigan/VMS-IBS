@@ -384,8 +384,11 @@ function TaxDetail() {
     (isAdmin || userRole === "TAX") &&
     currentStage === "TAX";
 
-  const canEdit = hasTaxAccess && editableStatuses.includes(currentStatus);
+  // Tax hanya boleh mengedit Withholding Tax untuk New Vendor
+  const canEdit =
+    !isUpdate && hasTaxAccess && editableStatuses.includes(currentStatus);
 
+  // Untuk Update maupun New Vendor, Tax dapat melakukan approval
   const canApprove = hasTaxAccess && approvableStatuses.includes(currentStatus);
 
   // =====================================================
@@ -1758,9 +1761,11 @@ function TaxDetail() {
           <h5 className="account-section-title">Data Tax</h5>
 
           <p className="account-section-description">
-            {canEdit
-              ? "Lengkapi informasi Tax untuk vendor ini."
-              : "Informasi Withholding Tax yang dipilih."}
+            {isUpdate
+              ? "Informasi Withholding Tax hanya ditampilkan untuk diperiksa. Perubahan tidak dapat dilakukan pada proses Update Vendor."
+              : canEdit
+                ? "Lengkapi informasi Tax untuk vendor ini."
+                : "Informasi Withholding Tax yang dipilih."}
           </p>
 
           <div className="row account-detail-row">

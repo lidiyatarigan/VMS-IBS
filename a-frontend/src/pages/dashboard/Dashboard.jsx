@@ -299,6 +299,19 @@ function Dashboard() {
     );
   };
 
+  // Cek apakah pengajuan ditolak
+  const isRequestRejected = (request) => {
+    const stage = String(request.current_stage || "")
+      .toUpperCase()
+      .trim();
+
+    const status = String(request.status || "")
+      .toUpperCase()
+      .trim();
+
+    return stage === "REJECTED" || status === "REJECTED";
+  };
+
   // 2. Cek apakah pengajuan sedang aktif dalam antrean approval
   const isRequestPending = (request) => {
     const stage = String(request.current_stage || "")
@@ -381,13 +394,16 @@ function Dashboard() {
 
   const approverStage = roleStageMap[userRole] || null;
 
-  // 5. Kumpulan data pengajuan
+  // Statistik seluruh pengajuan
   const allPendingRequests = vendorRequests.filter(isRequestPending);
   const allApprovedRequests = vendorRequests.filter(isRequestApproved);
+  const allRejectedRequests = vendorRequests.filter(isRequestRejected);
 
+  // Pengajuan milik Requester
   const myRequests = vendorRequests.filter(isUserRequest);
   const myPendingRequests = myRequests.filter(isRequestPending);
   const myApprovedRequests = myRequests.filter(isRequestApproved);
+  const myRejectedRequests = myRequests.filter(isRequestRejected);
 
   const stagePendingRequests = approverStage
     ? allPendingRequests.filter(
@@ -415,20 +431,25 @@ function Dashboard() {
     }
   });
 
-  const totalVendor = allVendorIds.size;
+  const totalVendor = vendors.length;
   const existingVendor = existingVendors.length;
 
-  // 7. Hitung Pending & Approved berdasarkan role user
   let pendingVendor = allPendingRequests.length;
   let pendingSubtitle = "Seluruh vendor dalam proses";
+
   let approvedVendor = allApprovedRequests.length;
   let approvedSubtitle = "Vendor yang disetujui";
+
+  let rejectedVendor = allRejectedRequests.length;
+  let rejectedSubtitle = "Seluruh pengajuan ditolak";
 
   if (isAdmin) {
     pendingVendor = allPendingRequests.length;
     pendingSubtitle = "Seluruh antrean workflow";
     approvedVendor = allApprovedRequests.length;
     approvedSubtitle = "Seluruh vendor disetujui";
+    rejectedVendor = allRejectedRequests.length;
+    rejectedSubtitle = "Seluruh pengajuan ditolak";
   } else if (approverStage) {
     // Role Approver: Menampilkan antrean yang menunggu di tahapan approver bersangkutan
     pendingVendor = stagePendingRequests.length;
@@ -438,6 +459,8 @@ function Dashboard() {
         : `Tidak ada antrean tahap Anda (${allPendingRequests.length} total antrean)`;
     approvedVendor = allApprovedRequests.length;
     approvedSubtitle = "Total vendor disetujui";
+    rejectedVendor = allRejectedRequests.length;
+    rejectedSubtitle = "Total pengajuan ditolak";
   } else if (isRequester) {
     // Role Requester: Menampilkan pengajuan milik requester yang sedang dalam proses
     const hasMyRequests = myRequests.length > 0;
@@ -453,6 +476,12 @@ function Dashboard() {
     approvedSubtitle = hasMyRequests
       ? `Pengajuan Anda disetujui (${allApprovedRequests.length} total vendor)`
       : `Vendor yang disetujui`;
+    rejectedVendor = myRequests.length
+      ? myRejectedRequests.length
+      : allRejectedRequests.length;
+    rejectedSubtitle = myRequests.length
+      ? "Pengajuan Anda ditolak"
+      : "Pengajuan yang ditolak";
   }
 
   /*
@@ -678,23 +707,23 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* EXISTING VENDOR */}
+        {/* REJECTED VENDOR */}
 
         <div className="col-xl-3 col-md-6">
           <div
             className="stat-box"
-            onClick={() => navigate("/vendors/existing")}
-            title="Klik untuk melihat existing vendor"
+            onClick={() => navigate("/approval?tab=REJECTED")}
+            title="Klik untuk melihat riwayat vendor ditolak"
           >
             <div className="stat-top">
-              <span className="stat-title">Existing Vendor</span>
+              <span className="stat-title">Rejected Vendor</span>
 
-              <div className="stat-symbol active-symbol">E</div>
+              <div className="stat-symbol pending-symbol">R</div>
             </div>
 
-            <div className="stat-value">{existingVendor}</div>
+            <div className="stat-value">{rejectedVendor}</div>
 
-            <div className="stat-bottom">Vendor existing</div>
+            <div className="stat-bottom">{rejectedSubtitle}</div>
           </div>
         </div>
 
@@ -742,10 +771,6 @@ function Dashboard() {
       {/* =====================================================
           CHARTS
       ===================================================== */}
-
-      {/* =====================================================
-    CHARTS
-===================================================== */}
 
       <div className="row g-3 mb-4">
         {/* DONUT CHART KATEGORI VENDOR */}

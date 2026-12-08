@@ -623,24 +623,19 @@ function SapDetail() {
         return sameSourceId || sameAccountNumber;
       });
 
+      const latestStagedDocuments = parseArray(matchingStagedBank?.documents);
+
+      const existingDocuments = parseArray(bank.documents);
+
       return {
         ...bank,
-        documents: [
-          ...parseArray(bank.documents),
-          ...parseArray(matchingStagedBank?.documents),
-        ].filter(
-          (document, index, array) =>
-            array.findIndex((item) => {
-              if (document.id && item.id) {
-                return String(document.id) === String(item.id);
-              }
 
-              return (
-                getDocumentPath(document) &&
-                getDocumentPath(document) === getDocumentPath(item)
-              );
-            }) === index,
-        ),
+        // Jika ada dokumen staging terbaru, gunakan itu saja.
+        // Jika tidak ada, gunakan dokumen rekening yang sudah terdaftar.
+        documents:
+          latestStagedDocuments.length > 0
+            ? latestStagedDocuments
+            : existingDocuments,
       };
     });
   }, [request, newData, vendor]);
@@ -998,13 +993,7 @@ function SapDetail() {
         is_admin: permissionData.is_admin ?? false,
       });
 
-      setVendorCode(
-        requestData?.sap_vendor_code ||
-          requestData?.internal_vendor_code ||
-          requestData?.vendor?.vendor_code ||
-          requestData?.new_data?.vendor_code ||
-          "",
-      );
+      setVendorCode("");
     } catch (error) {
       console.error("Error mengambil data SAP:", error);
       setRequest(null);
@@ -1669,14 +1658,13 @@ function SapDetail() {
             </div>
 
             {/* KATEGORI */}
-
             <div className="sap-subsection">
               <div className="sap-subsection-header">
                 <div>
                   <h6 className="sap-subheading">
                     Kategori dan Subkategori Vendor
                   </h6>
-                  <p>Daftar kategori usaha yang dipilih pada saat pengajuan</p>
+                  <p>Informasi kategori usaha vendor</p>
                 </div>
 
                 {categoryChanged && (
@@ -1685,37 +1673,42 @@ function SapDetail() {
               </div>
 
               {categoryRows.length > 0 ? (
-                <div className="sap-table-wrapper">
-                  <table className="sap-category-table">
-                    <thead>
-                      <tr>
-                        <th>Kategori</th>
-                        <th>Subkategori</th>
-                      </tr>
-                    </thead>
+                <div className="sap-category-card">
+                  <div className="sap-category-column">
+                    <span className="sap-category-label">Kategori</span>
+                    <strong className="sap-category-name">
+                      {categoryRows[0].categoryName}
+                    </strong>
+                  </div>
 
-                    <tbody>
-                      <tr>
-                        <td>
-                          <strong>
-                            {categoryRows
-                              .map((item) => item.categoryName)
-                              .join(", ")}
-                          </strong>
-                        </td>
+                  <div className="sap-category-divider" />
 
-                        <td>
-                          {categoryRows
-                            .flatMap((item) => item.subcategories)
-                            .filter(
-                              (value, index, array) =>
-                                array.indexOf(value) === index,
-                            )
-                            .join(", ") || "-"}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div className="sap-category-column">
+                    <span className="sap-category-label">Subkategori</span>
+
+                    <div className="sap-category-subcategories">
+                      {[
+                        ...new Set(
+                          categoryRows.flatMap((item) => item.subcategories),
+                        ),
+                      ].length > 0 ? (
+                        [
+                          ...new Set(
+                            categoryRows.flatMap((item) => item.subcategories),
+                          ),
+                        ].map((subcategory, index) => (
+                          <span
+                            className="sap-chip"
+                            key={`${subcategory}-${index}`}
+                          >
+                            {subcategory}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="sap-muted">-</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="sap-empty">
@@ -1735,10 +1728,7 @@ function SapDetail() {
               <h6 className="sap-subheading">Informasi Tambahan</h6>
 
               <div className="sap-field-grid">
-                <ReadField
-                  label="Vendor Code"
-                  value={displayedVendorCode || "Belum diberikan oleh SAP"}
-                />
+                <ReadField label="Vendor Code" value="-" />
 
                 <ReadField label="Source" value={sourceLabel} />
               </div>
@@ -1752,7 +1742,12 @@ function SapDetail() {
           <summary>
             <span className="sap-accordion-number">02</span>
             <span className="sap-accordion-heading">
-              <strong>Data Bank</strong>
+              <strong>
+                Data Bank
+                {bankChangeSummary.documentsChanged && (
+                  <span className="sap-changed-badge">BERUBAH</span>
+                )}
+              </strong>
               <small>Informasi rekening dan dokumen bank vendor</small>
             </span>
             <span className="sap-accordion-chevron">⌄</span>
@@ -1900,7 +1895,7 @@ function SapDetail() {
             {bankAccounts.length > 0 ? (
               <div className="sap-bank-list">
                 {bankAccounts.map((bank, index) => {
-                  const bankDocuments = getBankDocuments(bank, allDocuments);
+                  const bankDocuments = getBankDocuments(bank);
 
                   return (
                     <div
@@ -2129,8 +2124,8 @@ function SapDetail() {
                 <h5>Approval Form</h5>
 
                 <p>
-                  Setelah formulir disetujui, pengajuan akan dilanjutkan ke tahap pengisian
-                  Vendor Code SAP.
+                  Setelah formulir disetujui, pengajuan akan dilanjutkan ke
+                  tahap pengisian Vendor Code SAP.
                 </p>
               </div>
             )}
@@ -2224,9 +2219,8 @@ function SapDetail() {
                 <h5>Review Update Vendor</h5>
 
                 <p>
-                  Periksa seluruh data terbaru yang diajukan oleh Requester.
-                  Setelah pemeriksaan, pilih Approve untuk menyetujui perubahan
-                  atau Reject untuk mengembalikannya kepada Requester.
+                  Pilih Approve untuk menyetujui perubahan atau Reject untuk
+                  mengembalikannya kepada Requester.
                 </p>
               </div>
             )}

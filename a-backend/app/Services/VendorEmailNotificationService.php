@@ -29,13 +29,21 @@ class VendorEmailNotificationService
         string $body,
         ?string $createdBy = null
     ): void {
-        
+        // CEK STATUS PENGIRIMAN EMAIL VMS
+        if (!config('services.vms_email.enabled', true)) {
+            Log::info('Pengiriman email VMS dinonaktifkan.', [
+                'subject' => $subject,
+            ]);
+
+            return;
+        }
+
         if (config('services.vms_email.test_mode')) {
             $to = config('services.vms_email.test_recipient');
         }
 
         $to = trim((string) $to);
-        
+
         if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
             Log::warning('Email VMS tidak dikirim: penerima tidak valid.', [
                 'email_to' => $to,
@@ -44,7 +52,7 @@ class VendorEmailNotificationService
 
             return;
         }
-        
+
         if (trim($body) === '') {
             Log::warning('Email VMS tidak dikirim karena body kosong.', [
                 'email_to' => $to,
@@ -53,7 +61,7 @@ class VendorEmailNotificationService
 
             return;
         }
-        
+
         try {
             $result = $this->emailService->posting_email([
                 'app_name' => 'VMS',
@@ -89,7 +97,7 @@ class VendorEmailNotificationService
         ?string $createdBy = null
     ): void {
         $data = $this->getTemplateData($vendorRequest);
-        
+
 
         $body = $this->renderTemplate(
             'emails.submission-successful',
@@ -544,25 +552,25 @@ class VendorEmailNotificationService
 |--------------------------------------------------------------------------
 */
 
-   public function notifyDirectUpdateToRequester(
-    Vendor $vendor,
-    User $requester,
-    ?string $createdBy = null
-): void {
-    $body = $this->renderTemplate(
-        'emails.direct-vendor-update',
-        [
-            'requesterName' => $requester->name ?: 'Requester',
-            'vendorName' => $vendor->nama_perusahaan ?: '-',
-            'vendorCode' => $vendor->vendor_code ?: '-',
-        ]
-    );
+    public function notifyDirectUpdateToRequester(
+        Vendor $vendor,
+        User $requester,
+        ?string $createdBy = null
+    ): void {
+        $body = $this->renderTemplate(
+            'emails.direct-vendor-update',
+            [
+                'requesterName' => $requester->name ?: 'Requester',
+                'vendorName' => $vendor->nama_perusahaan ?: '-',
+                'vendorCode' => $vendor->vendor_code ?: '-',
+            ]
+        );
 
-    $this->send(
-        $requester->email,
-        '[VMS] - Vendor Data Updated',
-        $body,
-        $createdBy
-    );
-}
+        $this->send(
+            $requester->email,
+            '[VMS] - Vendor Data Updated',
+            $body,
+            $createdBy
+        );
+    }
 }

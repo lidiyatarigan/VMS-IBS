@@ -324,75 +324,78 @@
 }
 
 /* =========================================================
-   CATEGORY TABLE
+   CATEGORY
 ========================================================= */
 
-.sap-table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid #e7ebf1;
+
+.sap-category-card {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
+  max-width: 600px;
 }
 
-.sap-category-table {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
+.sap-category-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
 }
 
-.sap-category-table th {
-  padding: 12px 14px;
-  color: #526176;
-  background: #f7f9fc;
-  border-bottom: 1px solid #e7ebf1;
-  text-align: left;
+.sap-category-label {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
+  color: #6b7280;
 }
 
-.sap-category-table td {
-  padding: 13px 14px;
-  color: #475569;
-  border-bottom: 1px solid #edf0f4;
-  vertical-align: middle;
-  font-size: 12px;
+.sap-category-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-.sap-category-table tbody tr:last-child td {
-  border-bottom: none;
+.sap-category-divider {
+  width: 1px;
+  height: 32px;
+  background: #e5e7eb;
 }
 
-.sap-category-table td:first-child {
-  color: #8490a1;
-  text-align: center;
-}
-
-.sap-category-table td strong {
-  color: #30445c;
-  font-weight: 700;
-}
-
-.sap-chip-list {
+.sap-category-subcategories {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
 }
 
 .sap-chip {
   display: inline-flex;
   align-items: center;
-  padding: 6px 10px;
-  color: #315d87;
-  background: #edf5fc;
-  border: 1px solid #dceaf7;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 16px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
 }
 
-.sap-muted {
-  color: #9aa4b2;
+@media (max-width: 576px) {
+  .sap-category-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sap-category-divider {
+    width: 100%;
+    height: 1px;
+  }
 }
+
+
 
 /* =========================================================
    BANK

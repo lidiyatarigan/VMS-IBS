@@ -2504,34 +2504,6 @@ function AddVendor() {
                 </select>
               </div>
 
-              {/* ALUR APPROVAL PREVIEW */}
-              {approvalLayers.length > 0 && (
-                <div className="mb-3 text-start p-3 bg-light rounded border">
-                  <label
-                    className="fw-bold mb-2 text-primary"
-                    style={{ fontSize: "13px" }}
-                  >
-                    Alur Approval untuk Kategori Ini:
-                  </label>
-                  <ol
-                    className="mb-0 ps-3"
-                    style={{ fontSize: "12px", color: "#333" }}
-                  >
-                    {approvalLayers.map((layer) => (
-                      <li key={layer.priority} className="mb-1">
-                        <strong>
-                          Level {layer.priority} ({layer.stage}):
-                        </strong>{" "}
-                        {layer.name} —{" "}
-                        <span className="text-muted">
-                          {layer.position} ({layer.department})
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
               {/* INPUT KATEGORI OTHER */}
 
               {isCategoryOther && (

@@ -1,4 +1,3 @@
-
 import { getStorageUrl } from "../../api/config";
 import "./VendorDocumentsList.css";
 
@@ -29,10 +28,7 @@ const getPath = (document) =>
 
 const normalizeType = (document) => {
   const raw = String(
-    document?.document_type ||
-    document?.documentType ||
-    document?.type ||
-    ""
+    document?.document_type || document?.documentType || document?.type || "",
   )
     .toUpperCase()
     .trim()
@@ -59,31 +55,36 @@ const normalizeType = (document) => {
 export default function VendorDocumentsList({
   documents = [],
   getUrl = getStorageUrl,
+  changedTypes = [],
 }) {
   const documentList = Array.isArray(documents) ? documents : [];
 
-  const generalDocuments = documentList.filter((document) => {
-    const bankId =
-      document?.bank_account_id ??
-      document?.bankAccountId ??
-      null;
+  const changedTypeSet = new Set(
+    changedTypes.map((type) => normalizeType({ document_type: type })),
+  );
 
-    return (
-      bankId === null &&
-      normalizeType(document) !== "REKENING"
-    );
+  const generalDocuments = documentList.filter((document) => {
+    const bankId = document?.bank_account_id ?? document?.bankAccountId ?? null;
+
+    return bankId === null && normalizeType(document) !== "REKENING";
   });
 
   return (
     <div className="vendor-documents-list">
       {VENDOR_DOCUMENT_TYPES.map(([type, label]) => {
         const files = generalDocuments.filter(
-          (document) => normalizeType(document) === type
+          (document) => normalizeType(document) === type,
         );
 
         return (
           <section className="vendor-document-row" key={type}>
-            <strong>{label}</strong>
+            <strong>
+              {label}
+
+              {changedTypeSet.has(type) && (
+                <span className="field-diff-badge">BERUBAH</span>
+              )}
+            </strong>
 
             {files.length > 0 ? (
               <ul>
@@ -102,28 +103,20 @@ export default function VendorDocumentsList({
                   return (
                     <li key={file?.id ?? `${type}-${path}-${index}`}>
                       {url ? (
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
+                        <a href={url} target="_blank" rel="noreferrer">
                           {name} ↗
                         </a>
                       ) : (
                         <span>{name}</span>
                       )}
 
-                      {file?.version && (
-                        <small>Versi {file.version}</small>
-                      )}
+                      {file?.version && <small>Versi {file.version}</small>}
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <span className="vendor-document-empty">
-                Belum diunggah
-              </span>
+              <span className="vendor-document-empty">Belum diunggah</span>
             )}
           </section>
         );

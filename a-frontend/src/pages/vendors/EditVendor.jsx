@@ -155,6 +155,8 @@ function EditVendor() {
   const [selectedBankDocuments, setSelectedBankDocuments] = useState({});
   const [selectedVendorDocuments, setSelectedVendorDocuments] = useState({});
 
+  const [deletedDocumentIds, setDeletedDocumentIds] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -686,6 +688,21 @@ function EditVendor() {
     });
   };
 
+  const toggleDeleteDocument = (documentId) => {
+    if (documentId == null) return;
+
+    setDeletedDocumentIds((previous) => {
+      const exists = previous.some((id) => String(id) === String(documentId));
+
+      return exists
+        ? previous.filter((id) => String(id) !== String(documentId))
+        : [...previous, documentId];
+    });
+  };
+
+  const isDocumentMarkedForDeletion = (documentId) =>
+    deletedDocumentIds.some((id) => String(id) === String(documentId));
+
   /* =========================================================
      FILL FORM
   ========================================================= */
@@ -1015,6 +1032,7 @@ function EditVendor() {
 
         setSelectedBankDocuments({});
         setSelectedVendorDocuments({});
+        setDeletedDocumentIds([]);
       } catch (err) {
         if (!cancelled) {
           setError(err.message || "Gagal mengambil data vendor.");
@@ -1107,6 +1125,11 @@ function EditVendor() {
 
     try {
       const payload = new FormData();
+
+      /* DOKUMEN YANG DITANDAI UNTUK DIHAPUS */
+      deletedDocumentIds.forEach((documentId) => {
+        payload.append("delete_document_ids[]", String(documentId));
+      });
 
       /* DATA VENDOR */
       Object.entries(form).forEach(([key, value]) => {
@@ -1263,6 +1286,7 @@ function EditVendor() {
 
       setSelectedBankDocuments({});
       setSelectedVendorDocuments({});
+      setDeletedDocumentIds([]);
 
       const successMessage =
         result.message || "Data vendor berhasil diperbarui.";
@@ -1860,7 +1884,10 @@ function EditVendor() {
                           file.
                         </small>
 
-                        {bank.existing_documents?.length > 0 && (
+                        {bank.existing_documents?.filter(
+                          (document) =>
+                            !isDocumentMarkedForDeletion(document.id),
+                        ).length > 0 && (
                           <div className="bank-existing-documents mb-3">
                             {bank.existing_documents.map(
                               (document, docIndex) => (
@@ -1889,8 +1916,8 @@ function EditVendor() {
                                     </div>
                                   </div>
 
-                                  {document.file_path && (
-                                    <div className="edit-vendor-document-actions">
+                                  <div className="edit-vendor-document-actions">
+                                    {document.file_path && (
                                       <a
                                         className="edit-vendor-view-document"
                                         href={documentUrl(document.file_path)}
@@ -1899,8 +1926,25 @@ function EditVendor() {
                                       >
                                         Lihat
                                       </a>
-                                    </div>
-                                  )}
+                                    )}
+
+                                    {isRequester && document.id != null && (
+                                      <button
+                                        type="button"
+                                        className="edit-vendor-cancel-selected"
+                                        onClick={() =>
+                                          toggleDeleteDocument(document.id)
+                                        }
+                                        disabled={saving}
+                                      >
+                                        {isDocumentMarkedForDeletion(
+                                          document.id,
+                                        )
+                                          ? "Batal Hapus"
+                                          : "Hapus"}
+                                      </button>
+                                    )}
+                                  </div>
                                 </div>
                               ),
                             )}
@@ -2228,37 +2272,60 @@ function EditVendor() {
                           </label>
                         </div>
 
-                        {existingDocuments.map((document, index) => {
-                          const path =
-                            document.file_path ||
-                            document.path ||
-                            document.file_url;
+                        {existingDocuments
+                          .filter(
+                            (document) =>
+                              !isDocumentMarkedForDeletion(document.id),
+                          )
+                          .map((document, index) => {
+                            const path =
+                              document.file_path ||
+                              document.path ||
+                              document.file_url;
 
-                          return (
-                            <div
-                              className="vendor-document-file-row"
-                              key={document.id ?? `${type.value}-${index}`}
-                            >
-                              <span>
-                                {document.original_name ||
-                                  document.file_name ||
-                                  document.document_name ||
-                                  path ||
-                                  "Dokumen tersimpan"}
-                              </span>
+                            return (
+                              <div
+                                className="vendor-document-file-row"
+                                key={document.id ?? `${type.value}-${index}`}
+                              >
+                                <span>
+                                  {document.original_name ||
+                                    document.file_name ||
+                                    document.document_name ||
+                                    path ||
+                                    "Dokumen tersimpan"}
+                                </span>
 
-                              {path && (
-                                <a
-                                  href={documentUrl(path)}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  Lihat
-                                </a>
-                              )}
-                            </div>
-                          );
-                        })}
+                                <div className="edit-vendor-document-actions">
+                                  {path && (
+                                    <a
+                                      className="edit-vendor-view-document"
+                                      href={documentUrl(path)}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      Lihat
+                                    </a>
+                                  )}
+
+                                  {isRequester && document.id != null && (
+                                    <button
+                                      type="button"
+                                      className="edit-vendor-cancel-selected"
+                                      onClick={() =>
+                                        toggleDeleteDocument(document.id)
+                                      }
+                                      disabled={saving}
+                                    >
+                                      {isDocumentMarkedForDeletion(document.id)
+                                        ? "Batal Hapus"
+                                        : "Hapus"}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
 
                         {selectedFiles.map((file, fileIndex) => (
                           <div

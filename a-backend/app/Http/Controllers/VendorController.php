@@ -2066,11 +2066,58 @@ class VendorController extends Controller
                 'distinct',
                 'exists:withholding_taxes,id',
             ],
+
+            // DOKUMEN YANG AKAN DIHAPUS
+            'delete_document_ids' => ['sometimes', 'array'],
+            'delete_document_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:vendor_documents,id',
+            ],
         ];
 
         $validated = $request->validate(
             array_merge($rules, $this->generalDocumentRules())
         );
+
+        /*
+|--------------------------------------------------------------------------
+| VALIDASI DOKUMEN YANG AKAN DIHAPUS
+|--------------------------------------------------------------------------
+*/
+
+        $deleteDocumentIds = collect(
+            $validated['delete_document_ids'] ?? []
+        )
+            ->map(fn($documentId) => (int) $documentId)
+            ->unique()
+            ->values();
+
+        $documentsToDelete = VendorDocument::where('vendor_id', $vendor->id)
+            ->whereNull('vendor_request_id')
+            ->whereIn('id', $deleteDocumentIds)
+            ->get();
+
+        // Pastikan semua dokumen benar-benar milik vendor yang sedang diedit.
+        if ($documentsToDelete->count() !== $deleteDocumentIds->count()) {
+            return response()->json([
+                'message' => 'Ada dokumen yang tidak ditemukan atau bukan milik vendor ini.',
+            ], 422);
+        }
+
+        // Pisahkan dokumen umum dan dokumen rekening.
+        $generalDocumentIdsToDelete = $documentsToDelete
+            ->whereNull('bank_account_id')
+            ->pluck('id')
+            ->values()
+            ->toArray();
+
+        $bankDocumentIdsToDelete = $documentsToDelete
+            ->whereNotNull('bank_account_id')
+            ->pluck('id')
+            ->values()
+            ->toArray();
 
         /*
 |--------------------------------------------------------------------------
@@ -2413,6 +2460,10 @@ class VendorController extends Controller
                     'bank_accounts' => $newBankAccounts,
                     'vendor_subcategories' => $newSubcategories,
                     'withholding_tax_ids' => $newTaxIds,
+
+                    // ID dokumen yang baru boleh dihapus setelah approval.
+                    'general_document_ids_to_delete' => $generalDocumentIdsToDelete,
+                    'bank_document_ids_to_delete' => $bankDocumentIdsToDelete,
                 ]
             );
 
@@ -2422,10 +2473,17 @@ class VendorController extends Controller
         |--------------------------------------------------------------------------
         */
 
+
             $diffData = [];
 
             foreach ($vendorData as $key => $value) {
                 $oldValue = $oldSnapshot[$key] ?? null;
+
+                // Lewati data array karena sudah dibandingkan
+                // secara khusus di bagian berikutnya.
+                if (is_array($oldValue) || is_array($value)) {
+                    continue;
+                }
 
                 if ((string) ($oldValue ?? '') !== (string) ($value ?? '')) {
                     $diffData[$key] = [
@@ -2438,6 +2496,7 @@ class VendorController extends Controller
                     ];
                 }
             }
+
 
             // PERBANDINGAN REKENING BANK
             $oldBankList = collect($oldSnapshot['bank_accounts'])
@@ -2590,16 +2649,36 @@ class VendorController extends Controller
                 );
             }
 
-            if ($hasGeneralDocumentUploads) {
+            if ($hasGeneralDocumentUploads || !empty($generalDocumentIdsToDelete)) {
                 $diffData['general_documents'] = [
                     'field' => 'general_documents',
                     'label' => 'Dokumen Umum Perusahaan',
                     'role' => 'REQUESTER',
                     'old' => [],
                     'new' => [
-                        'uploaded' => true,
+                        'uploaded' => $hasGeneralDocumentUploads,
+                        'deleted_document_ids' => $generalDocumentIdsToDelete,
                     ],
                 ];
+            }
+
+            // Penghapusan dokumen rekening bank dianggap sebagai perubahan bank.
+            if (!empty($bankDocumentIdsToDelete)) {
+                if (!isset($diffData['bank_accounts'])) {
+                    $diffData['bank_accounts'] = [
+                        'field' => 'bank_accounts',
+                        'label' => 'Dokumen Rekening Bank',
+                        'role' => 'REQUESTER',
+                        'old' => $oldBankList,
+                        'new' => $newBankList,
+                        'old_items' => $oldBankList,
+                        'new_items' => $newBankList,
+                    ];
+                }
+
+                $diffData['bank_accounts']['documents_changed'] = true;
+                $diffData['bank_accounts']['deleted_document_ids'] =
+                    $bankDocumentIdsToDelete;
             }
 
             /*
@@ -2753,7 +2832,17 @@ class VendorController extends Controller
                         $requiredStages[] = 'TAX';
                     }
 
-                    $requiredStages[] = 'SAP';
+                    // SAP hanya diperlukan jika ada perubahan selain dokumen umum.
+                    $hasChangesBeyondGeneralDocuments = count(
+                        array_diff(
+                            array_keys($diffData),
+                            ['general_documents']
+                        )
+                    ) > 0;
+
+                    if ($hasChangesBeyondGeneralDocuments) {
+                        $requiredStages[] = 'SAP';
+                    }
 
                     // DEBUG: periksa perubahan dan tahapan yang terbentuk.
                     \Illuminate\Support\Facades\Log::info('UPDATE VENDOR APPROVAL FLOW', [

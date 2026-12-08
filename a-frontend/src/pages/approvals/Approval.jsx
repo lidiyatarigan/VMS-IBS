@@ -54,6 +54,31 @@ const normalize = (value) =>
     .trim()
     .toUpperCase();
 
+const ROLE_APPROVAL_STAGES = {
+  ASISTEN_KADIV: ["ASISTEN_KADIV"],
+  KADIV: ["KADIV", "KADIV_REQUESTER"],
+  ACCOUNTING: ["ACCOUNTING"],
+  TAX: ["TAX"],
+  SAP: ["SAP"],
+};
+
+const hasReachedRoleStage = (request, role) => {
+  const stages = ROLE_APPROVAL_STAGES[role];
+
+  // Admin dan Requester tidak dibatasi filter tahap
+  if (role === "ADMIN" || role === "REQUESTER") {
+    return true;
+  }
+
+  if (!stages) return false;
+
+  const histories = getRequestHistories(request);
+
+  return histories.some((history) =>
+    stages.includes(normalize(history.approval_stage)),
+  );
+};
+
 const isCompletedRequest = (request) => {
   const status = normalize(request.status);
   const stage = normalize(request.current_stage);
@@ -528,18 +553,21 @@ function Approval() {
           ? result.data
           : [];
 
-console.log("=== DEBUG HISTORY REJECTED ===");
-console.log("FULL RESPONSE:", result);
-console.log("JUMLAH DATA:", data.length);
-console.log("DATA REJECTED PERTAMA:", data[0]);
+      console.log("=== DEBUG HISTORY REJECTED ===");
+      console.log("FULL RESPONSE:", result);
+      console.log("JUMLAH DATA:", data.length);
+      console.log("DATA REJECTED PERTAMA:", data[0]);
 
-if (data.length > 0) {
-  console.log("VENDOR:", data[0].vendor);
-  console.log("DETAILS:", data[0].details);
-  console.log("VENDOR DATA HASIL PARSING:", getRequestVendorData(data[0]));
-}
+      if (data.length > 0) {
+        console.log("VENDOR:", data[0].vendor);
+        console.log("DETAILS:", data[0].details);
+        console.log(
+          "VENDOR DATA HASIL PARSING:",
+          getRequestVendorData(data[0]),
+        );
+      }
 
-setRejectedRequests(data);
+      setRejectedRequests(data);
     } catch (error) {
       console.error("Error mengambil history rejected:", error);
       setRejectedRequests([]);
@@ -547,6 +575,22 @@ setRejectedRequests(data);
       setRejectedLoading(false);
     }
   };
+
+  // =========================================================
+  // FILTER HISTORY SESUAI ROLE
+  // =========================================================
+
+  const visibleHistoryRequests = useMemo(() => {
+    return historyRequests.filter((request) =>
+      hasReachedRoleStage(request, userRole),
+    );
+  }, [historyRequests, userRole]);
+
+  const visibleRejectedRequests = useMemo(() => {
+    return rejectedRequests.filter((request) =>
+      hasReachedRoleStage(request, userRole),
+    );
+  }, [rejectedRequests, userRole]);
 
   // =========================================================
   // INITIAL LOAD
@@ -559,11 +603,11 @@ setRejectedRequests(data);
   }, [requestType]);
 
   useEffect(() => {
-    if (activeTab === "HISTORY" && historyRequests.length === 0) {
+    if (activeTab === "HISTORY" && visibleHistoryRequests.length === 0) {
       fetchHistory();
     }
 
-    if (activeTab === "REJECTED" && rejectedRequests.length === 0) {
+    if (activeTab === "REJECTED" && visibleRejectedRequests.length === 0) {
       fetchRejected();
     }
   }, [activeTab]);
@@ -962,7 +1006,7 @@ setRejectedRequests(data);
           }}
         >
           History Approved
-          <span>{historyRequests.length}</span>
+          <span>{visibleHistoryRequests.length}</span>
         </button>
 
         <button
@@ -980,7 +1024,7 @@ setRejectedRequests(data);
           }}
         >
           History Rejected
-          <span>{rejectedRequests.length}</span>
+          <span>{visibleRejectedRequests.length}</span>
         </button>
       </div>
 
@@ -1158,7 +1202,7 @@ setRejectedRequests(data);
             <div className="approval-list-total">
               <strong>
                 {
-                  historyRequests.filter((request) =>
+                  visibleHistoryRequests.filter((request) =>
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length
                 }
@@ -1190,7 +1234,7 @@ setRejectedRequests(data);
                 </thead>
 
                 <tbody>
-                  {historyRequests
+                  {visibleHistoryRequests
                     .filter((request) =>
                       matchesSearch(request, search.trim().toLowerCase()),
                     )
@@ -1267,7 +1311,7 @@ setRejectedRequests(data);
                       );
                     })}
 
-                  {historyRequests.filter((request) =>
+                  {visibleHistoryRequests.filter((request) =>
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>
@@ -1311,7 +1355,7 @@ setRejectedRequests(data);
             <div className="approval-list-total">
               <strong>
                 {
-                  rejectedRequests.filter((request) =>
+                  visibleRejectedRequests.filter((request) =>
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length
                 }
@@ -1344,7 +1388,7 @@ setRejectedRequests(data);
                 </thead>
 
                 <tbody>
-                  {rejectedRequests
+                  {visibleRejectedRequests
                     .filter((request) =>
                       matchesSearch(request, search.trim().toLowerCase()),
                     )
@@ -1445,7 +1489,7 @@ setRejectedRequests(data);
                       );
                     })}
 
-                  {rejectedRequests.filter((request) =>
+                  {visibleRejectedRequests.filter((request) =>
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>

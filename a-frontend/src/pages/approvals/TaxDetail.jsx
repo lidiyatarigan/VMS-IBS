@@ -996,40 +996,53 @@ function TaxDetail() {
     ),
   );
 
-  const categoryRows = vendorSubcategories.map((item) => {
-    const category = findCategory(item);
+  const categoryRows = Object.values(
+    vendorSubcategories.reduce((result, item) => {
+      const category = findCategory(item);
 
-    const categoryName =
-      firstValue(
-        category.category_desc,
-        category.name,
-        category.category_name,
-        item.category_desc,
-        item.category_name,
-        typeof item.category === "string" ? item.category : null,
-        item.category_other,
-      ) || "-";
+      const categoryName =
+        firstValue(
+          category.category_desc,
+          category.name,
+          category.category_name,
+          item.category_desc,
+          item.category_name,
+          typeof item.category === "string" ? item.category : null,
+          item.category_other,
+        ) || "-";
 
-    const subcategory = parseObject(
-      item.subcategory || item.vendor_subcategory || item.subCategory,
-    );
+      const subcategory = parseObject(
+        item.subcategory || item.vendor_subcategory || item.subCategory,
+      );
 
-    const subcategoryName =
-      firstValue(
-        typeof item.subcategory === "string" ? item.subcategory : null,
-        subcategory.subcategory_name,
-        subcategory.name,
-        subcategory.subcategory_desc,
-        item.subcategory_name,
-        item.subcategory_desc,
-        item.subcategory_other,
-      ) || "-";
+      const subcategoryName =
+        firstValue(
+          typeof item.subcategory === "string" ? item.subcategory : null,
+          subcategory.subcategory_name,
+          subcategory.name,
+          subcategory.subcategory_desc,
+          item.subcategory_name,
+          item.subcategory_desc,
+          item.subcategory_other,
+        ) || "-";
 
-    return {
-      category: categoryName,
-      subcategory: subcategoryName,
-    };
-  });
+      if (!result[categoryName]) {
+        result[categoryName] = {
+          category: categoryName,
+          subcategories: [],
+        };
+      }
+
+      if (
+        subcategoryName !== "-" &&
+        !result[categoryName].subcategories.includes(subcategoryName)
+      ) {
+        result[categoryName].subcategories.push(subcategoryName);
+      }
+
+      return result;
+    }, {}),
+  );
 
   // =====================================================
   // DOCUMENTS
@@ -1480,7 +1493,7 @@ function TaxDetail() {
 
                   <tbody>
                     {categoryRows.map((item, index) => (
-                      <tr key={`${item.category}-${item.subcategory}-${index}`}>
+                      <tr key={`${item.category}-${index}`}>
                         <td className="account-table-number">{index + 1}</td>
 
                         <td className="account-category-name">
@@ -1488,9 +1501,16 @@ function TaxDetail() {
                         </td>
 
                         <td>
-                          <span className="account-subcategory-badge">
-                            {item.subcategory}
-                          </span>
+                          <div className="d-flex flex-wrap gap-2">
+                            {item.subcategories.map((subcategory) => (
+                              <span
+                                key={subcategory}
+                                className="account-subcategory-badge"
+                              >
+                                {subcategory}
+                              </span>
+                            ))}
+                          </div>
                         </td>
                       </tr>
                     ))}

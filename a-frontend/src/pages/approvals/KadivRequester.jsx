@@ -210,6 +210,12 @@ function KadivDetail() {
 
         const requestData = result.data;
 
+        console.log("TOP LEVEL DIFF DATA:", requestData.diff_data);
+        console.log("DETAILS:", requestData.details);
+        console.log(
+          "REQUEST VENDOR DOCUMENTS:",
+          requestData.request_vendor_documents,
+        );
         if (!requestData) {
           throw new Error("Data pengajuan tidak ditemukan.");
         }
@@ -354,10 +360,6 @@ function KadivDetail() {
   // DATA REQUEST DAN VENDOR
   // ==========================================
 
-  // ==========================================
-  // DATA REQUEST DAN VENDOR
-  // ==========================================
-
   const detailRecords = Array.isArray(requestData?.details)
     ? requestData.details
     : [];
@@ -389,20 +391,12 @@ function KadivDetail() {
     ...newData,
   };
 
-  // Gabungkan diff_data dari seluruh detail.
-  const diffMap = detailRecords.reduce(
-    (result, detail) => {
-      const data =
-        detail?.diff_data && typeof detail.diff_data === "object"
-          ? detail.diff_data
-          : {};
-
-      return { ...result, ...data };
-    },
-    {
-      ...(requestData?.diff_data || {}),
-    },
-  );
+  const diffMap =
+    requestData?.diff_data && typeof requestData.diff_data === "object"
+      ? requestData.diff_data
+      : detailRecord?.diff_data && typeof detailRecord.diff_data === "object"
+        ? detailRecord.diff_data
+        : {};
 
   // ==========================================
   // HELPER DOKUMEN
@@ -441,9 +435,7 @@ function KadivDetail() {
 
   const bankDiff = diffMap.bank_accounts || {};
 
-  const oldBankList = Array.isArray(bankDiff.old)
-    ? bankDiff.old
-    : originalBankAccounts;
+  const oldBankList = Array.isArray(bankDiff.old) ? bankDiff.old : [];
 
   const newBankList = Array.isArray(bankDiff.new) ? bankDiff.new : [];
 
@@ -517,6 +509,16 @@ function KadivDetail() {
     };
   })();
 
+  const hasBankDiff =
+    Boolean(diffMap.bank_accounts) && typeof diffMap.bank_accounts === "object";
+
+  const bankHasChanges =
+    hasBankDiff &&
+    (bankChangeSummary.changed.length > 0 ||
+      bankChangeSummary.added.length > 0 ||
+      bankChangeSummary.removed.length > 0 ||
+      bankChangeSummary.documentsChanged);
+
   const stagedBankAccounts =
     [
       newData.staged_bank_accounts,
@@ -533,8 +535,9 @@ function KadivDetail() {
       requestData?.bankAccounts,
     ].find((items) => Array.isArray(items) && items.length > 0) || [];
 
-  const bankAccounts =
-    stagedBankAccounts.length > 0
+  const bankAccounts = Array.isArray(bankDiff.new)
+    ? bankDiff.new
+    : stagedBankAccounts.length > 0
       ? stagedBankAccounts
       : requestBankAccounts.length > 0
         ? requestBankAccounts
@@ -573,15 +576,19 @@ function KadivDetail() {
     detailRecord?.vendor_documents,
   );
 
-  // Gabungkan semua sumber dokumen.
-  // Hindari dokumen yang sama muncul dua kali.
-  // Ambil dokumen dari vendor master, detail request,
-  // dan dokumen yang menempel pada setiap rekening.
   const bankAccountDocuments = bankAccounts.flatMap((bank) => [
     ...(Array.isArray(bank.documents) ? bank.documents : []),
     ...(Array.isArray(bank.vendor_documents) ? bank.vendor_documents : []),
     ...(Array.isArray(bank.bank_documents) ? bank.bank_documents : []),
   ]);
+
+  const deletedGeneralDocumentIds = new Set(
+    (
+      newData.general_document_ids_to_delete ||
+      newData.delete_document_ids ||
+      []
+    ).map(Number),
+  );
 
   const sourceDocuments = [
     ...originalDocuments,
@@ -612,16 +619,62 @@ function KadivDetail() {
     );
   });
 
-  // Dokumen vendor umum saja.
-  // Dokumen rekening bank dipisahkan.
   const documents = sourceDocuments.filter(
     (document) =>
+      !deletedGeneralDocumentIds.has(Number(document.id)) &&
       (document.bank_account_id === null ||
         document.bank_account_id === undefined ||
         document.bank_account_id === "") &&
       String(document.document_type || "").toUpperCase() !== "REKENING" &&
       Boolean(getDocumentPath(document)),
   );
+
+  // ==========================================
+  // JENIS DOKUMEN UMUM YANG BERUBAH
+  // ==========================================
+
+  const deletedGeneralIds = new Set(
+    (
+      newData.general_document_ids_to_delete ||
+      newData.delete_document_ids ||
+      []
+    ).map(Number),
+  );
+
+  const changedGeneralDocumentTypes = new Set();
+
+  // Ambil jenis dokumen lama yang dihapus.
+  sourceDocuments.forEach((document) => {
+    if (deletedGeneralIds.has(Number(document.id))) {
+      const type = String(document.document_type || "")
+        .toUpperCase()
+        .trim()
+        .replaceAll(" ", "_")
+        .replaceAll("-", "_");
+
+      if (type && type !== "REKENING") {
+        changedGeneralDocumentTypes.add(type);
+      }
+    }
+  });
+
+  // Ambil jenis dokumen baru yang diunggah pada request ini.
+  sourceDocuments.forEach((document) => {
+    if (
+      Number(document.vendor_request_id) === Number(requestData?.id) &&
+      document.bank_account_id == null
+    ) {
+      const type = String(document.document_type || "")
+        .toUpperCase()
+        .trim()
+        .replaceAll(" ", "_")
+        .replaceAll("-", "_");
+
+      if (type && type !== "REKENING") {
+        changedGeneralDocumentTypes.add(type);
+      }
+    }
+  });
 
   // ==========================================
   // KATEGORI DAN SUBKATEGORI
@@ -1120,7 +1173,7 @@ function KadivDetail() {
     </Field>
   );
 
-    const TextArea = ({ label, data, fieldKey = null }) => (
+  const TextArea = ({ label, data, fieldKey = null }) => (
     <Field label={label} full fieldKey={fieldKey}>
       <textarea
         className="procurement-detail-input procurement-detail-textarea"
@@ -1131,846 +1184,870 @@ function KadivDetail() {
     </Field>
   );
 
+  // ==========================================
+  // LOADING
+  // ==========================================
 
-// ==========================================
-// LOADING
-// ==========================================
-
-if (loading) {
-  return (
-    <div className="procurement-detail-page">
-      <div className="procurement-detail-card">
-        <div className="procurement-detail-loading">Memuat data vendor...</div>
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// ERROR
-// ==========================================
-
-if (error || !requestData) {
-  return (
-    <div className="procurement-detail-page">
-      <div className="procurement-detail-card">
-        <div className="alert alert-danger">
-          {error || "Data vendor tidak ditemukan."}
-        </div>
-
-        <button
-          type="button"
-          className="procurement-detail-cancel"
-          onClick={() => navigate(targetApprovalUrl)}
-        >
-          Kembali
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ==========================================
-// RENDER
-// ==========================================
-
-return (
-  <div className="procurement-detail-page kadiv-detail-page">
-    <div className="procurement-detail-card">
-      {/* HEADER */}
-
-      <div className="procurement-detail-header">
-        <h4>Detail Pengajuan Vendor</h4>
-
-        <p>
-          {displayVendor.nama_perusahaan ||
-            "Periksa data vendor sebelum menyetujui"}
-        </p>
-      </div>
-
-      {/* STATUS DAN TAHAP */}
-
-      <div className="procurement-request-info">
-        <div className="procurement-request-item">
-          <span className="procurement-request-label">Status</span>
-
-          <span className="procurement-request-value">
-            {requestData.status || "-"}
-          </span>
-        </div>
-
-        <div className="procurement-request-item">
-          <span className="procurement-request-label">Tahap</span>
-
-          <span className="procurement-request-value">
-            {requestData.current_stage || "-"}
-          </span>
-        </div>
-      </div>
-
-      {/* INFORMASI CANCEL APPROVE */}
-
-      {showCancelApproveInfo && (
-        <div className="cancel-approve-alert">
-          <div className="cancel-approve-icon">!</div>
-
-          <div className="cancel-approve-content">
-            <h5>Pengajuan Perlu Perbaikan</h5>
-
-            <p className="cancel-approve-description">
-              Pengajuan vendor dikembalikan untuk diperbaiki. Silakan periksa
-              dan lengkapi kembali data pengajuan.
-            </p>
-
-            <div className="cancel-approve-details">
-              <div>
-                <span>Tahap Pembatalan</span>
-                <strong>{cancelApproveInfo.stage_label || "-"}</strong>
-              </div>
-
-              <div>
-                <span>Dibatalkan oleh</span>
-                <strong>{cancelApproveInfo.name || "-"}</strong>
-              </div>
-            </div>
-
-            <div className="cancel-approve-reason">
-              <span>Alasan Pembatalan</span>
-              <p>
-                {cancelApproveInfo.reason || "Tidak ada alasan pembatalan."}
-              </p>
-            </div>
-
-            {cancelApproveInfo.acted_at && (
-              <small className="cancel-approve-time">
-                Waktu pembatalan:{" "}
-                {new Date(cancelApproveInfo.acted_at).toLocaleString("id-ID")}
-              </small>
-            )}
+  if (loading) {
+    return (
+      <div className="procurement-detail-page">
+        <div className="procurement-detail-card">
+          <div className="procurement-detail-loading">
+            Memuat data vendor...
           </div>
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {/* FORM READ-ONLY */}
+  // ==========================================
+  // ERROR
+  // ==========================================
 
-      <div className="procurement-detail-form">
-        {/* ======================================
+  if (error || !requestData) {
+    return (
+      <div className="procurement-detail-page">
+        <div className="procurement-detail-card">
+          <div className="alert alert-danger">
+            {error || "Data vendor tidak ditemukan."}
+          </div>
+
+          <button
+            type="button"
+            className="procurement-detail-cancel"
+            onClick={() => navigate(targetApprovalUrl)}
+          >
+            Kembali
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // RENDER
+  // ==========================================
+
+  return (
+    <div className="procurement-detail-page kadiv-detail-page">
+      <div className="procurement-detail-card">
+        {/* HEADER */}
+
+        <div className="procurement-detail-header">
+          <h4>Detail Pengajuan Vendor</h4>
+
+          <p>
+            {displayVendor.nama_perusahaan ||
+              "Periksa data vendor sebelum menyetujui"}
+          </p>
+        </div>
+
+        {/* STATUS DAN TAHAP */}
+
+        <div className="procurement-request-info">
+          <div className="procurement-request-item">
+            <span className="procurement-request-label">Status</span>
+
+            <span className="procurement-request-value">
+              {requestData.status || "-"}
+            </span>
+          </div>
+
+          <div className="procurement-request-item">
+            <span className="procurement-request-label">Tahap</span>
+
+            <span className="procurement-request-value">
+              {requestData.current_stage || "-"}
+            </span>
+          </div>
+        </div>
+
+        {/* INFORMASI CANCEL APPROVE */}
+
+        {showCancelApproveInfo && (
+          <div className="cancel-approve-alert">
+            <div className="cancel-approve-icon">!</div>
+
+            <div className="cancel-approve-content">
+              <h5>Pengajuan Perlu Perbaikan</h5>
+
+              <p className="cancel-approve-description">
+                Pengajuan vendor dikembalikan untuk diperbaiki. Silakan periksa
+                dan lengkapi kembali data pengajuan.
+              </p>
+
+              <div className="cancel-approve-details">
+                <div>
+                  <span>Tahap Pembatalan</span>
+                  <strong>{cancelApproveInfo.stage_label || "-"}</strong>
+                </div>
+
+                <div>
+                  <span>Dibatalkan oleh</span>
+                  <strong>{cancelApproveInfo.name || "-"}</strong>
+                </div>
+              </div>
+
+              <div className="cancel-approve-reason">
+                <span>Alasan Pembatalan</span>
+                <p>
+                  {cancelApproveInfo.reason || "Tidak ada alasan pembatalan."}
+                </p>
+              </div>
+
+              {cancelApproveInfo.acted_at && (
+                <small className="cancel-approve-time">
+                  Waktu pembatalan:{" "}
+                  {new Date(cancelApproveInfo.acted_at).toLocaleString("id-ID")}
+                </small>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* FORM READ-ONLY */}
+
+        <div className="procurement-detail-form">
+          {/* ======================================
               DATA PERUSAHAAN
           ====================================== */}
 
-        <div className="procurement-section">
-          <h5 className="procurement-section-title">Data Perusahaan</h5>
+          <div className="procurement-section">
+            <h5 className="procurement-section-title">Data Perusahaan</h5>
 
-          <p className="procurement-section-description">
-            Informasi utama perusahaan vendor
-          </p>
+            <p className="procurement-section-description">
+              Informasi utama perusahaan vendor
+            </p>
 
-          <div className="row procurement-detail-row">
-            <Input
-              label="Nama Perusahaan"
-              data={displayVendor.nama_perusahaan}
-              fieldKey="nama_perusahaan"
-            />
+            <div className="row procurement-detail-row">
+              <Input
+                label="Nama Perusahaan"
+                data={displayVendor.nama_perusahaan}
+                fieldKey="nama_perusahaan"
+              />
 
-            <Input
-              label="Search Term"
-              data={displayVendor.search_term}
-              fieldKey="search_term"
-            />
+              <Input
+                label="Search Term"
+                data={displayVendor.search_term}
+                fieldKey="search_term"
+              />
 
-            <Input label="City" data={displayVendor.city} fieldKey="city" />
+              <Input label="City" data={displayVendor.city} fieldKey="city" />
 
-            <Input
-              label="Postal Code"
-              data={displayVendor.postal_code}
-              fieldKey="postal_code"
-            />
+              <Input
+                label="Postal Code"
+                data={displayVendor.postal_code}
+                fieldKey="postal_code"
+              />
 
-            <Input
-              label="Country"
-              data={displayVendor.country}
-              fieldKey="country"
-            />
+              <Input
+                label="Country"
+                data={displayVendor.country}
+                fieldKey="country"
+              />
 
-            <Input
-              label="Telephone / Nomor Telepon"
-              data={displayVendor.phone}
-              fieldKey="phone"
-            />
+              <Input
+                label="Telephone / Nomor Telepon"
+                data={displayVendor.phone}
+                fieldKey="phone"
+              />
 
-            <Input
-              label="Mobile Phone"
-              data={displayVendor.mobile_phone}
-              fieldKey="mobile_phone"
-            />
+              <Input
+                label="Mobile Phone"
+                data={displayVendor.mobile_phone}
+                fieldKey="mobile_phone"
+              />
 
-            <Input label="Fax" data={displayVendor.fax} fieldKey="fax" />
+              <Input label="Fax" data={displayVendor.fax} fieldKey="fax" />
 
-            <Input
-              label="Contact Person"
-              data={displayVendor.pic_vendor}
-              fieldKey="pic_vendor"
-            />
+              <Input
+                label="Contact Person"
+                data={displayVendor.pic_vendor}
+                fieldKey="pic_vendor"
+              />
 
-            <Input label="Email" data={displayVendor.email} fieldKey="email" />
+              <Input
+                label="Email"
+                data={displayVendor.email}
+                fieldKey="email"
+              />
 
-            <TextArea
-              label="Street Address"
-              data={displayVendor.address}
-              fieldKey="address"
-            />
+              <TextArea
+                label="Street Address"
+                data={displayVendor.address}
+                fieldKey="address"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* ======================================
+          {/* ======================================
               REQUESTER
           ====================================== */}
 
-        <div className="procurement-section">
-          <h5 className="procurement-section-title">Requester</h5>
-
-          <p className="procurement-section-description">
-            Informasi requester dan klasifikasi vendor
-          </p>
-
-          <div className="row procurement-detail-row">
-            <Input label="NPWP" data={displayVendor.npwp} fieldKey="npwp" />
-
-            <Input
-              label="Business Type"
-              data={displayVendor.business_type}
-              fieldKey="business_type"
-            />
-
-            <Input
-              label="Company Code / Purchasing Organization"
-              data="1200 / 1300 (All Comp. Code)"
-            />
-
-            <Input
-              label="Due Date Payment"
-              data={
-                paymentIsOther
-                  ? `Other - ${displayVendor.payment_term_other || "-"}`
-                  : [paymentCode, paymentName].filter(Boolean).join(" - ") ||
-                    "-"
-              }
-              fieldKey={
-                diffMap.payment_term_id
-                  ? "payment_term_id"
-                  : diffMap.payment_term_other
-                    ? "payment_term_other"
-                    : null
-              }
-              oldValue={paymentOldValue}
-            />
-
-            <Input
-              label="Order Currency"
-              data={currency}
-              fieldKey="order_currency"
-            />
-          </div>
-
-          {/* TABEL KATEGORI DAN SUBKATEGORI */}
-
-          <div className="kadiv-category-section">
-            <h6 className="kadiv-subsection-title">
-              Kategori dan Subkategori Vendor
-              {hasCategoryChange && (
-                <span className="field-diff-badge">BERUBAH</span>
-              )}
-            </h6>
-
-            {hasCategoryChange && (
-              <div className="field-old-hint">
-                <strong>Kategori Sebelumnya:</strong>
-
-                {oldCategoryRows.length > 0 ? (
-                  <ul>
-                    {oldCategoryRows.map((item, index) => (
-                      <li key={`old-category-${index}`}>
-                        {item.category}
-                        {item.subcategories.length > 0 &&
-                          ` - ${item.subcategories.join(", ")}`}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span> Data kategori sebelumnya tidak tersedia.</span>
-                )}
-              </div>
-            )}
+          <div className="procurement-section">
+            <h5 className="procurement-section-title">Requester</h5>
 
             <p className="procurement-section-description">
-              {hasCategoryChange
-                ? "Kategori dan subkategori terbaru yang diajukan Requester."
-                : "Kategori dan subkategori vendor saat ini."}
+              Informasi requester dan klasifikasi vendor
             </p>
 
-            {categoryRows.length > 0 ? (
-              <div className="kadiv-category-table-wrapper">
-                <table className="kadiv-category-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: "40%" }}>Kategori Utama</th>
-                      <th>Subkategori</th>
-                    </tr>
-                  </thead>
+            <div className="row procurement-detail-row">
+              <Input label="NPWP" data={displayVendor.npwp} fieldKey="npwp" />
 
-                  <tbody>
-                    {categoryRows.map((item, index) => (
-                      <tr key={`${item.category}-${index}`}>
-                        <td>{item.category}</td>
+              <Input
+                label="Business Type"
+                data={displayVendor.business_type}
+                fieldKey="business_type"
+              />
 
-                        <td>
-                          {item.subcategories.length > 0 ? (
-                            <div className="kadiv-subcategory-list">
-                              {item.subcategories.map(
-                                (subcategory, subIndex) => (
-                                  <span
-                                    className="kadiv-subcategory-badge"
-                                    key={`${subcategory}-${subIndex}`}
-                                  >
-                                    {subcategory}
-                                  </span>
-                                ),
-                              )}
-                            </div>
-                          ) : (
-                            "-"
-                          )}
-                        </td>
+              <Input
+                label="Company Code / Purchasing Organization"
+                data="1200 / 1300 (All Comp. Code)"
+              />
+
+              <Input
+                label="Due Date Payment"
+                data={
+                  paymentIsOther
+                    ? `Other - ${displayVendor.payment_term_other || "-"}`
+                    : [paymentCode, paymentName].filter(Boolean).join(" - ") ||
+                      "-"
+                }
+                fieldKey={
+                  diffMap.payment_term_id
+                    ? "payment_term_id"
+                    : diffMap.payment_term_other
+                      ? "payment_term_other"
+                      : null
+                }
+                oldValue={paymentOldValue}
+              />
+
+              <Input
+                label="Order Currency"
+                data={currency}
+                fieldKey="order_currency"
+              />
+            </div>
+
+            {/* TABEL KATEGORI DAN SUBKATEGORI */}
+
+            <div className="kadiv-category-section">
+              <h6 className="kadiv-subsection-title">
+                Kategori dan Subkategori Vendor
+                {hasCategoryChange && (
+                  <span className="field-diff-badge">BERUBAH</span>
+                )}
+              </h6>
+
+              {hasCategoryChange && (
+                <div className="field-old-hint">
+                  <strong>Kategori Sebelumnya:</strong>
+
+                  {oldCategoryRows.length > 0 ? (
+                    <ul>
+                      {oldCategoryRows.map((item, index) => (
+                        <li key={`old-category-${index}`}>
+                          {item.category}
+                          {item.subcategories.length > 0 &&
+                            ` - ${item.subcategories.join(", ")}`}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span> Data kategori sebelumnya tidak tersedia.</span>
+                  )}
+                </div>
+              )}
+
+              <p className="procurement-section-description">
+                {hasCategoryChange
+                  ? "Kategori dan subkategori terbaru yang diajukan Requester."
+                  : "Kategori dan subkategori vendor saat ini."}
+              </p>
+
+              {categoryRows.length > 0 ? (
+                <div className="kadiv-category-table-wrapper">
+                  <table className="kadiv-category-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: "40%" }}>Kategori Utama</th>
+                        <th>Subkategori</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="kadiv-category-empty">
-                Belum ada kategori dan subkategori.
-              </div>
-            )}
-          </div>
-        </div>
+                    </thead>
 
-        {/* ======================================
+                    <tbody>
+                      {categoryRows.map((item, index) => (
+                        <tr key={`${item.category}-${index}`}>
+                          <td>{item.category}</td>
+
+                          <td>
+                            {item.subcategories.length > 0 ? (
+                              <div className="kadiv-subcategory-list">
+                                {item.subcategories.map(
+                                  (subcategory, subIndex) => (
+                                    <span
+                                      className="kadiv-subcategory-badge"
+                                      key={`${subcategory}-${subIndex}`}
+                                    >
+                                      {subcategory}
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                            ) : (
+                              "-"
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="kadiv-category-empty">
+                  Belum ada kategori dan subkategori.
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* ======================================
               DATA BANK
           ====================================== */}
 
-        <div className="procurement-section kadiv-bank-section">
-          <div className="kadiv-bank-section-heading">
-            <div>
-              <h5 className="procurement-section-title">Data Bank</h5>
+          <div className="procurement-section kadiv-bank-section">
+            <div className="kadiv-bank-section-heading">
+              <div>
+                <h5 className="procurement-section-title">
+                  Data Bank
+                  {bankHasChanges && (
+                    <span className="field-diff-badge">BERUBAH</span>
+                  )}
+                </h5>
 
-              <p className="procurement-section-description">
-                Informasi rekening bank vendor.
-              </p>
+                <p className="procurement-section-description">
+                  Informasi rekening bank vendor.
+                </p>
+              </div>
             </div>
+
+            {isUpdate && bankHasChanges && (
+              <div className="kadiv-bank-change-summary">
+                <div className="kadiv-bank-summary-header">
+                  <div>
+                    <h6>Ringkasan Perubahan Rekening</h6>
+                    <p>Perubahan rekening yang diajukan oleh Requester</p>
+                  </div>
+
+                  <span className="kadiv-bank-summary-total">
+                    {bankChangeSummary.changed.length +
+                      bankChangeSummary.added.length +
+                      bankChangeSummary.removed.length}{" "}
+                    perubahan
+                  </span>
+                </div>
+
+                <div className="kadiv-bank-summary-counts">
+                  <div>
+                    <strong>{bankChangeSummary.changed.length}</strong>
+                    <span>Diubah</span>
+                  </div>
+
+                  <div>
+                    <strong>{bankChangeSummary.added.length}</strong>
+                    <span>Ditambahkan</span>
+                  </div>
+
+                  <div>
+                    <strong>{bankChangeSummary.removed.length}</strong>
+                    <span>Dihapus</span>
+                  </div>
+
+                  <div>
+                    <strong>{bankChangeSummary.unchanged.length}</strong>
+                    <span>Tetap</span>
+                  </div>
+                </div>
+
+                {bankChangeSummary.documentsChanged && (
+                  <div className="kadiv-bank-document-notice">
+                    <span>!</span>
+                    <strong className="field-diff-badge">BERUBAH</strong>
+                    Dokumen rekening mengalami perubahan.
+                  </div>
+                )}
+
+                <details className="kadiv-bank-summary-details">
+                  <summary>Lihat detail perubahan rekening</summary>
+
+                  <div className="kadiv-bank-summary-content">
+                    {/* REKENING DIUBAH */}
+                    {bankChangeSummary.changed.map((item, index) => (
+                      <div
+                        className="kadiv-bank-change-item"
+                        key={`changed-${index}`}
+                      >
+                        <span className="kadiv-bank-change-status changed">
+                          Diubah
+                        </span>
+
+                        <div className="kadiv-bank-change-comparison">
+                          <div>
+                            <small>Sebelumnya</small>
+                            <strong>{showValue(item.old.bank_name)}</strong>
+                            <span>{showValue(item.old.account_number)}</span>
+                            <span>
+                              Pemilik: {showValue(item.old.account_name)}
+                            </span>
+                          </div>
+
+                          <div className="kadiv-bank-change-arrow">→</div>
+
+                          <div>
+                            <small>Menjadi</small>
+                            <strong>{showValue(item.new.bank_name)}</strong>
+                            <span>{showValue(item.new.account_number)}</span>
+                            <span>
+                              Pemilik: {showValue(item.new.account_name)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {/* REKENING DITAMBAHKAN */}
+                    {bankChangeSummary.added.map((bank, index) => (
+                      <div
+                        className="kadiv-bank-change-item"
+                        key={`added-${index}`}
+                      >
+                        <span className="kadiv-bank-change-status added">
+                          Ditambahkan
+                        </span>
+
+                        <strong>{showValue(bank.bank_name)}</strong>
+                        <span>
+                          Nomor Rekening: {showValue(bank.account_number)}
+                        </span>
+                        <span>Pemilik: {showValue(bank.account_name)}</span>
+                      </div>
+                    ))}
+
+                    {/* REKENING DIHAPUS */}
+                    {bankChangeSummary.removed.map((bank, index) => (
+                      <div
+                        className="kadiv-bank-change-item"
+                        key={`removed-${index}`}
+                      >
+                        <span className="kadiv-bank-change-status removed">
+                          Dihapus
+                        </span>
+
+                        <strong>{showValue(bank.bank_name)}</strong>
+                        <span>
+                          Nomor Rekening: {showValue(bank.account_number)}
+                        </span>
+                        <span>Pemilik: {showValue(bank.account_name)}</span>
+                      </div>
+                    ))}
+
+                    {/* TIDAK BERUBAH */}
+                    {bankChangeSummary.unchanged.length > 0 && (
+                      <div className="kadiv-bank-unchanged">
+                        <strong>Rekening tidak berubah:</strong>
+
+                        {bankChangeSummary.unchanged.map((bank, index) => (
+                          <span key={`unchanged-${index}`}>
+                            {bank.bank_name} - {bank.account_number}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {bankChangeSummary.changed.length === 0 &&
+                      bankChangeSummary.added.length === 0 &&
+                      bankChangeSummary.removed.length === 0 && (
+                        <p className="kadiv-bank-no-change">
+                          Tidak terdapat perubahan data rekening.
+                        </p>
+                      )}
+                  </div>
+                </details>
+              </div>
+            )}
+            {bankAccounts.length > 0 ? (
+              <div className="kadiv-bank-account-list">
+                {bankAccounts.map((bank, index) => {
+                  const bankDocuments = getBankDocuments(bank);
+
+                  return (
+                    <div
+                      className="kadiv-bank-account-card"
+                      key={bank.id ?? `bank-${index}`}
+                    >
+                      {/* HEADER REKENING */}
+
+                      <div className="kadiv-bank-card-heading">
+                        <div className="kadiv-bank-card-title-wrap">
+                          <div className="kadiv-bank-card-icon">
+                            <svg
+                              width="22"
+                              height="22"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M3 10h18" />
+                              <path d="M5 10v9" />
+                              <path d="M9 10v9" />
+                              <path d="M15 10v9" />
+                              <path d="M19 10v9" />
+                              <path d="M3 21h18" />
+                              <path d="m12 3 9 5H3l9-5Z" />
+                            </svg>
+                          </div>
+
+                          <div>
+                            <h6 className="kadiv-bank-card-title">
+                              Rekening Bank {String(index + 1).padStart(2, "0")}
+                              {bankHasChanges && (
+                                <span className="field-diff-badge">
+                                  BERUBAH
+                                </span>
+                              )}
+                            </h6>
+
+                            <p className="kadiv-bank-card-subtitle">
+                              Informasi rekening vendor
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="kadiv-bank-card-divider" />
+
+                      {/* DETAIL REKENING */}
+
+                      <div className="row kadiv-bank-fields-row">
+                        <div className="col-md-6 col-lg-3 procurement-detail-field">
+                          <label className="procurement-detail-label">
+                            Nama Bank
+                          </label>
+
+                          <input
+                            type="text"
+                            className="procurement-detail-input kadiv-bank-input"
+                            value={showValue(
+                              bank.bank_name ?? bank.nama_bank ?? bank.bank,
+                            )}
+                            readOnly
+                          />
+                        </div>
+
+                        <div className="col-md-6 col-lg-3 procurement-detail-field">
+                          <label className="procurement-detail-label">
+                            Nomor Rekening
+                          </label>
+
+                          <input
+                            type="text"
+                            className="procurement-detail-input kadiv-bank-input"
+                            value={showValue(
+                              bank.account_number ??
+                                bank.rekening ??
+                                bank.nomor_rekening,
+                            )}
+                            readOnly
+                          />
+                        </div>
+
+                        <div className="col-md-6 col-lg-3 procurement-detail-field">
+                          <label className="procurement-detail-label">
+                            Nama Pemilik Rekening
+                          </label>
+
+                          <input
+                            type="text"
+                            className="procurement-detail-input kadiv-bank-input"
+                            value={showValue(
+                              bank.account_name ??
+                                bank.beneficiary ??
+                                bank.benificiary ??
+                                bank.nama_pemilik,
+                            )}
+                            readOnly
+                          />
+                        </div>
+
+                        <div className="col-md-6 col-lg-3 procurement-detail-field">
+                          <label className="procurement-detail-label">
+                            Swift Code
+                          </label>
+
+                          <input
+                            type="text"
+                            className="procurement-detail-input kadiv-bank-input"
+                            value={showValue(bank.swift_code ?? bank.swift)}
+                            readOnly
+                          />
+                        </div>
+                      </div>
+
+                      {/* DOKUMEN REKENING BANK */}
+
+                      <div className="kadiv-bank-documents">
+                        <h6 className="kadiv-bank-documents-title">
+                          Dokumen Rekening Bank
+                        </h6>
+
+                        {bankDocuments.length > 0 ? (
+                          <div className="kadiv-bank-documents-list">
+                            {bankDocuments.map((document, documentIndex) => {
+                              const path = getDocumentPath(document);
+
+                              return (
+                                <div
+                                  className="procurement-existing-file"
+                                  key={
+                                    document.id ??
+                                    `bank-doc-${index}-${documentIndex}`
+                                  }
+                                >
+                                  <span
+                                    className="procurement-existing-file-name"
+                                    title={getFileName(path)}
+                                  >
+                                    {getFileName(path)}
+                                  </span>
+
+                                  <a
+                                    href={getDocumentUrl(path)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="procurement-view-file"
+                                  >
+                                    Lihat Dokumen
+                                  </a>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="kadiv-bank-no-document">
+                            Belum ada dokumen rekening untuk bank ini.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="kadiv-bank-empty">
+                Belum ada data rekening bank.
+              </div>
+            )}
           </div>
 
-          {isUpdate && diffMap.bank_accounts && (
-            <div className="kadiv-bank-change-summary">
-              <div className="kadiv-bank-summary-header">
-                <div>
-                  <h6>Ringkasan Perubahan Rekening</h6>
-                  <p>Perubahan rekening yang diajukan oleh Requester</p>
-                </div>
-
-                <span className="kadiv-bank-summary-total">
-                  {bankChangeSummary.changed.length +
-                    bankChangeSummary.added.length +
-                    bankChangeSummary.removed.length}{" "}
-                  perubahan
-                </span>
-              </div>
-
-              <div className="kadiv-bank-summary-counts">
-                <div>
-                  <strong>{bankChangeSummary.changed.length}</strong>
-                  <span>Diubah</span>
-                </div>
-
-                <div>
-                  <strong>{bankChangeSummary.added.length}</strong>
-                  <span>Ditambahkan</span>
-                </div>
-
-                <div>
-                  <strong>{bankChangeSummary.removed.length}</strong>
-                  <span>Dihapus</span>
-                </div>
-
-                <div>
-                  <strong>{bankChangeSummary.unchanged.length}</strong>
-                  <span>Tetap</span>
-                </div>
-              </div>
-
-              {bankChangeSummary.documentsChanged && (
-                <div className="kadiv-bank-document-notice">
-                  <span>!</span>
-                  Dokumen rekening mengalami perubahan.
-                </div>
-              )}
-
-              <details className="kadiv-bank-summary-details">
-                <summary>Lihat detail perubahan rekening</summary>
-
-                <div className="kadiv-bank-summary-content">
-                  {/* REKENING DIUBAH */}
-                  {bankChangeSummary.changed.map((item, index) => (
-                    <div
-                      className="kadiv-bank-change-item"
-                      key={`changed-${index}`}
-                    >
-                      <span className="kadiv-bank-change-status changed">
-                        Diubah
-                      </span>
-
-                      <div className="kadiv-bank-change-comparison">
-                        <div>
-                          <small>Sebelumnya</small>
-                          <strong>{showValue(item.old.bank_name)}</strong>
-                          <span>{showValue(item.old.account_number)}</span>
-                          <span>
-                            Pemilik: {showValue(item.old.account_name)}
-                          </span>
-                        </div>
-
-                        <div className="kadiv-bank-change-arrow">→</div>
-
-                        <div>
-                          <small>Menjadi</small>
-                          <strong>{showValue(item.new.bank_name)}</strong>
-                          <span>{showValue(item.new.account_number)}</span>
-                          <span>
-                            Pemilik: {showValue(item.new.account_name)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* REKENING DITAMBAHKAN */}
-                  {bankChangeSummary.added.map((bank, index) => (
-                    <div
-                      className="kadiv-bank-change-item"
-                      key={`added-${index}`}
-                    >
-                      <span className="kadiv-bank-change-status added">
-                        Ditambahkan
-                      </span>
-
-                      <strong>{showValue(bank.bank_name)}</strong>
-                      <span>
-                        Nomor Rekening: {showValue(bank.account_number)}
-                      </span>
-                      <span>Pemilik: {showValue(bank.account_name)}</span>
-                    </div>
-                  ))}
-
-                  {/* REKENING DIHAPUS */}
-                  {bankChangeSummary.removed.map((bank, index) => (
-                    <div
-                      className="kadiv-bank-change-item"
-                      key={`removed-${index}`}
-                    >
-                      <span className="kadiv-bank-change-status removed">
-                        Dihapus
-                      </span>
-
-                      <strong>{showValue(bank.bank_name)}</strong>
-                      <span>
-                        Nomor Rekening: {showValue(bank.account_number)}
-                      </span>
-                      <span>Pemilik: {showValue(bank.account_name)}</span>
-                    </div>
-                  ))}
-
-                  {/* TIDAK BERUBAH */}
-                  {bankChangeSummary.unchanged.length > 0 && (
-                    <div className="kadiv-bank-unchanged">
-                      <strong>Rekening tidak berubah:</strong>
-
-                      {bankChangeSummary.unchanged.map((bank, index) => (
-                        <span key={`unchanged-${index}`}>
-                          {bank.bank_name} - {bank.account_number}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {bankChangeSummary.changed.length === 0 &&
-                    bankChangeSummary.added.length === 0 &&
-                    bankChangeSummary.removed.length === 0 && (
-                      <p className="kadiv-bank-no-change">
-                        Tidak terdapat perubahan data rekening.
-                      </p>
-                    )}
-                </div>
-              </details>
-            </div>
-          )}
-          {bankAccounts.length > 0 ? (
-            <div className="kadiv-bank-account-list">
-              {bankAccounts.map((bank, index) => {
-                const bankDocuments = getBankDocuments(bank);
-
-                return (
-                  <div
-                    className="kadiv-bank-account-card"
-                    key={bank.id ?? `bank-${index}`}
-                  >
-                    {/* HEADER REKENING */}
-
-                    <div className="kadiv-bank-card-heading">
-                      <div className="kadiv-bank-card-title-wrap">
-                        <div className="kadiv-bank-card-icon">
-                          <svg
-                            width="22"
-                            height="22"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M3 10h18" />
-                            <path d="M5 10v9" />
-                            <path d="M9 10v9" />
-                            <path d="M15 10v9" />
-                            <path d="M19 10v9" />
-                            <path d="M3 21h18" />
-                            <path d="m12 3 9 5H3l9-5Z" />
-                          </svg>
-                        </div>
-
-                        <div>
-                          <h6 className="kadiv-bank-card-title">
-                            Rekening Bank {String(index + 1).padStart(2, "0")}
-                          </h6>
-
-                          <p className="kadiv-bank-card-subtitle">
-                            Informasi rekening vendor
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="kadiv-bank-card-divider" />
-
-                    {/* DETAIL REKENING */}
-
-                    <div className="row kadiv-bank-fields-row">
-                      <div className="col-md-6 col-lg-3 procurement-detail-field">
-                        <label className="procurement-detail-label">
-                          Nama Bank
-                        </label>
-
-                        <input
-                          type="text"
-                          className="procurement-detail-input kadiv-bank-input"
-                          value={showValue(
-                            bank.bank_name ?? bank.nama_bank ?? bank.bank,
-                          )}
-                          readOnly
-                        />
-                      </div>
-
-                      <div className="col-md-6 col-lg-3 procurement-detail-field">
-                        <label className="procurement-detail-label">
-                          Nomor Rekening
-                        </label>
-
-                        <input
-                          type="text"
-                          className="procurement-detail-input kadiv-bank-input"
-                          value={showValue(
-                            bank.account_number ??
-                              bank.rekening ??
-                              bank.nomor_rekening,
-                          )}
-                          readOnly
-                        />
-                      </div>
-
-                      <div className="col-md-6 col-lg-3 procurement-detail-field">
-                        <label className="procurement-detail-label">
-                          Nama Pemilik Rekening
-                        </label>
-
-                        <input
-                          type="text"
-                          className="procurement-detail-input kadiv-bank-input"
-                          value={showValue(
-                            bank.account_name ??
-                              bank.beneficiary ??
-                              bank.benificiary ??
-                              bank.nama_pemilik,
-                          )}
-                          readOnly
-                        />
-                      </div>
-
-                      <div className="col-md-6 col-lg-3 procurement-detail-field">
-                        <label className="procurement-detail-label">
-                          Swift Code
-                        </label>
-
-                        <input
-                          type="text"
-                          className="procurement-detail-input kadiv-bank-input"
-                          value={showValue(bank.swift_code ?? bank.swift)}
-                          readOnly
-                        />
-                      </div>
-                    </div>
-
-                    {/* DOKUMEN REKENING BANK */}
-
-                    <div className="kadiv-bank-documents">
-                      <h6 className="kadiv-bank-documents-title">
-                        Dokumen Rekening Bank
-                      </h6>
-
-                      {bankDocuments.length > 0 ? (
-                        <div className="kadiv-bank-documents-list">
-                          {bankDocuments.map((document, documentIndex) => {
-                            const path = getDocumentPath(document);
-
-                            return (
-                              <div
-                                className="procurement-existing-file"
-                                key={
-                                  document.id ??
-                                  `bank-doc-${index}-${documentIndex}`
-                                }
-                              >
-                                <span
-                                  className="procurement-existing-file-name"
-                                  title={getFileName(path)}
-                                >
-                                  {getFileName(path)}
-                                </span>
-
-                                <a
-                                  href={getDocumentUrl(path)}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="procurement-view-file"
-                                >
-                                  Lihat Dokumen
-                                </a>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="kadiv-bank-no-document">
-                          Belum ada dokumen rekening untuk bank ini.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="kadiv-bank-empty">
-              Belum ada data rekening bank.
-            </div>
-          )}
-        </div>
-
-        {/* ======================================
+          {/* ======================================
               DOKUMEN VENDOR
           ====================================== */}
 
-        <div className="procurement-document-section">
-          <h5 className="procurement-section-title">Upload Dokumen</h5>
+          <div className="procurement-document-section">
+            <h5 className="procurement-section-title">Upload Dokumen</h5>
 
-          <p className="procurement-section-description">
-            Dokumen pendukung vendor yang sudah diunggah.
-          </p>
+            <p className="procurement-section-description">
+              Dokumen pendukung vendor yang sudah diunggah.
+            </p>
 
-          <VendorDocumentsList documents={documents} getUrl={getDocumentUrl} />
+            <VendorDocumentsList
+              documents={documents}
+              getUrl={getDocumentUrl}
+              changedTypes={
+                requestData?.request_type === "UPDATE"
+                  ? [...changedGeneralDocumentTypes]
+                  : []
+              }
+            />
+          </div>
         </div>
-      </div>
 
-      {/* ======================================
+        {/* ======================================
             FORM ALASAN PENOLAKAN
         ====================================== */}
 
-      {showRejectForm && (
-        <div className="kadiv-reject-panel">
-          <label htmlFor="rejectReason">
-            Alasan Penolakan <span className="text-danger">*</span>
-          </label>
+        {showRejectForm && (
+          <div className="kadiv-reject-panel">
+            <label htmlFor="rejectReason">
+              Alasan Penolakan <span className="text-danger">*</span>
+            </label>
 
-          <textarea
-            id="rejectReason"
-            className="procurement-detail-input procurement-detail-textarea"
-            rows={4}
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            placeholder="Jelaskan alasan pengajuan vendor ditolak..."
-            disabled={processing}
-          />
-
-          <div className="kadiv-reject-actions">
-            <button
-              type="button"
-              className="procurement-detail-cancel"
+            <textarea
+              id="rejectReason"
+              className="procurement-detail-input procurement-detail-textarea"
+              rows={4}
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Jelaskan alasan pengajuan vendor ditolak..."
               disabled={processing}
-              onClick={() => {
-                setShowRejectForm(false);
-                setRejectReason("");
-              }}
-            >
-              Batal
-            </button>
+            />
 
-            <button
-              type="button"
-              className="kadiv-reject-confirm"
-              disabled={processing}
-              onClick={confirmReject}
-            >
-              {processing ? "Memproses..." : "Konfirmasi Penolakan"}
-            </button>
+            <div className="kadiv-reject-actions">
+              <button
+                type="button"
+                className="procurement-detail-cancel"
+                disabled={processing}
+                onClick={() => {
+                  setShowRejectForm(false);
+                  setRejectReason("");
+                }}
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                className="kadiv-reject-confirm"
+                disabled={processing}
+                onClick={confirmReject}
+              >
+                {processing ? "Memproses..." : "Konfirmasi Penolakan"}
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ======================================
+        {/* ======================================
             FORM CANCEL APPROVE
         ====================================== */}
 
-      {!isUpdate && showCancelForm && (
-        <div className="kadiv-reject-panel account-cancel-form">
-          <label htmlFor="cancelReason">
-            Alasan Pembatalan Approval (Cancel Approve){" "}
-            <span className="text-danger">*</span>
-          </label>
+        {!isUpdate && showCancelForm && (
+          <div className="kadiv-reject-panel account-cancel-form">
+            <label htmlFor="cancelReason">
+              Alasan Pembatalan Approval (Cancel Approve){" "}
+              <span className="text-danger">*</span>
+            </label>
 
-          <p className="account-section-description">
-            Pengajuan akan di-rollback ke tahap sebelumnya beserta alasan
-            pembatalan ini agar dapat diperbaiki.
-          </p>
+            <p className="account-section-description">
+              Pengajuan akan di-rollback ke tahap sebelumnya beserta alasan
+              pembatalan ini agar dapat diperbaiki.
+            </p>
 
-          <textarea
-            id="cancelReason"
-            className="procurement-detail-input procurement-detail-textarea"
-            rows={4}
-            value={cancelReason}
-            onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="Tuliskan alasan pembatalan approval secara jelas..."
-            disabled={processing}
-          />
-
-          <div className="kadiv-reject-actions">
-            <button
-              type="button"
-              className="procurement-detail-cancel"
+            <textarea
+              id="cancelReason"
+              className="procurement-detail-input procurement-detail-textarea"
+              rows={4}
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Tuliskan alasan pembatalan approval secara jelas..."
               disabled={processing}
-              onClick={() => {
-                setShowCancelForm(false);
-                setCancelReason("");
-              }}
-            >
-              Batal
-            </button>
+            />
 
-            <button
-              type="button"
-              className="kadiv-cancel-approve-button"
-              disabled={processing || !cancelReason.trim()}
-              onClick={confirmCancelApprove}
-            >
-              {processing ? "Memproses..." : "Konfirmasi Cancel Approve"}
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="kadiv-reject-actions">
+              <button
+                type="button"
+                className="procurement-detail-cancel"
+                disabled={processing}
+                onClick={() => {
+                  setShowCancelForm(false);
+                  setCancelReason("");
+                }}
+              >
+                Batal
+              </button>
 
-      {/* ======================================
-            ACTION BUTTONS
-        ====================================== */}
-
-      <div className="procurement-detail-actions">
-        <button
-          type="button"
-          className="procurement-detail-cancel"
-          disabled={processing}
-          onClick={handleBack}
-        >
-          Kembali
-        </button>
-
-        {canApprove && !showRejectForm && !showCancelForm && (
-          <>
-            <button
-              type="button"
-              className="kadiv-reject-button"
-              disabled={processing}
-              onClick={() => {
-                setRejectReason("");
-                setShowRejectForm(true);
-                setShowCancelForm(false);
-              }}
-            >
-              Reject
-            </button>
-
-            {!isUpdate && (
               <button
                 type="button"
                 className="kadiv-cancel-approve-button"
+                disabled={processing || !cancelReason.trim()}
+                onClick={confirmCancelApprove}
+              >
+                {processing ? "Memproses..." : "Konfirmasi Cancel Approve"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================
+            ACTION BUTTONS
+        ====================================== */}
+
+        <div className="procurement-detail-actions">
+          <button
+            type="button"
+            className="procurement-detail-cancel"
+            disabled={processing}
+            onClick={handleBack}
+          >
+            Kembali
+          </button>
+
+          {canApprove && !showRejectForm && !showCancelForm && (
+            <>
+              <button
+                type="button"
+                className="kadiv-reject-button"
                 disabled={processing}
                 onClick={() => {
-                  setCancelReason("");
-                  setShowCancelForm(true);
-                  setShowRejectForm(false);
+                  setRejectReason("");
+                  setShowRejectForm(true);
+                  setShowCancelForm(false);
                 }}
               >
-                Cancel Approve
+                Reject
               </button>
-            )}
 
-            <button
-              type="button"
-              className="kadiv-approve-button"
-              disabled={processing}
-              onClick={confirmApprove}
-            >
-              {processing ? "Memproses..." : "Approve"}
-            </button>
-          </>
-        )}
+              {!isUpdate && (
+                <button
+                  type="button"
+                  className="kadiv-cancel-approve-button"
+                  disabled={processing}
+                  onClick={() => {
+                    setCancelReason("");
+                    setShowCancelForm(true);
+                    setShowRejectForm(false);
+                  }}
+                >
+                  Cancel Approve
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="kadiv-approve-button"
+                disabled={processing}
+                onClick={confirmApprove}
+              >
+                {processing ? "Memproses..." : "Approve"}
+              </button>
+            </>
+          )}
+        </div>
       </div>
-    </div>
 
-    {/* ======================================
+      {/* ======================================
           CUSTOM ALERT MODAL
       ====================================== */}
 
-    <AlertModal
-      isOpen={modal.open}
-      type={modal.type}
-      title={modal.title}
-      message={modal.message}
-      confirmText={modal.confirmText}
-      cancelText={modal.cancelText}
-      showCancel={modal.showCancel}
-      isLoading={processing}
-      onConfirm={handleModalConfirm}
-      onCancel={closeModal}
-    />
-  </div>
-);
+      <AlertModal
+        isOpen={modal.open}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+        showCancel={modal.showCancel}
+        isLoading={processing}
+        onConfirm={handleModalConfirm}
+        onCancel={closeModal}
+      />
+    </div>
+  );
 }
 
 export default KadivDetail;

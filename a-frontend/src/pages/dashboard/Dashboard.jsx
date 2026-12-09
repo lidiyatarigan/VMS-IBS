@@ -317,173 +317,61 @@ function Dashboard() {
     const stage = String(request.current_stage || "")
       .toUpperCase()
       .trim();
+
     const status = String(request.status || "")
       .toUpperCase()
       .trim();
 
-    if (isRequestApproved(request)) return false;
-    if (stage === "REJECTED" || status === "REJECTED") return false;
+    // Jangan hitung draft, completed, atau rejected
+    if (stage === "DRAFT" || status === "DRAFT") return false;
+    if (isRequestApproved(request) || isRequestRejected(request)) return false;
 
-    return (
-      [
-        "REQUESTER",
-        "ASISTEN_KADIV",
-        "KADIV",
-        "ACCOUNTING",
-        "TAX",
-        "SAP",
-      ].includes(stage) ||
-      [
-        "PENDING_L1",
-        "PENDING_L2",
-        "PENDING_L3",
-        "PENDING_L4",
-        "PENDING_L5",
-        "FORM_APPROVED",
-        "DRAFT",
-        "IN_PROGRESS",
-        "PENDING",
-        "UNDER REVIEW",
-      ].includes(status)
-    );
+    const activeStages = [
+      "REQUESTER",
+      "ASISTEN_KADIV",
+      "KADIV",
+      "KADIV_REQUESTER",
+      "ACCOUNTING",
+      "KADIV_ACCOUNTING",
+      "TAX",
+      "KADIV_TAX",
+      "SAP",
+    ];
+
+    const activeStatuses = [
+      "PENDING_L1",
+      "PENDING_L2",
+      "PENDING_L3",
+      "PENDING_L4",
+      "PENDING_L5",
+      "FORM_APPROVED",
+      "IN_PROGRESS",
+      "PENDING",
+      "UNDER REVIEW",
+    ];
+
+    return activeStages.includes(stage) || activeStatuses.includes(status);
   };
 
-  // 3. Cek apakah pengajuan diajukan oleh user saat ini
-  const isUserRequest = (request) => {
-    if (!user) return false;
-
-    const userEmail = String(user.email || "")
-      .toLowerCase()
-      .trim();
-    const userNik = String(user.nik || "").replace(/\D/g, "");
-    const userId = Number(user.id);
-
-    const reqEmail = String(
-      request.requested_by_email || request.requester?.email || "",
-    )
-      .toLowerCase()
-      .trim();
-    const reqNik = String(
-      request.requested_by_nik || request.requester?.nik || "",
-    ).replace(/\D/g, "");
-    const creatorId = Number(request.vendor?.created_by);
-
-    if (userEmail && reqEmail && userEmail === reqEmail) return true;
-    if (userNik && reqNik && userNik === reqNik) return true;
-    if (userId && creatorId && userId === creatorId) return true;
-
-    if (
-      user.division &&
-      request.requester?.division &&
-      user.division === request.requester?.division
-    ) {
-      return true;
-    }
-
-    return false;
-  };
-
-  // 4. Identifikasi stage approver
-  const roleStageMap = {
-    ASISTEN_KADIV: "ASISTEN_KADIV",
-    KADIV: "KADIV",
-    ACCOUNTING: "ACCOUNTING",
-    TAX: "TAX",
-    SAP: "SAP",
-  };
-
-  const approverStage = roleStageMap[userRole] || null;
-
-  // Statistik seluruh pengajuan
+  // Hitung seluruh pengajuan tanpa membedakan role pengguna
   const allPendingRequests = vendorRequests.filter(isRequestPending);
-  const allApprovedRequests = vendorRequests.filter(isRequestApproved);
+  // Approved hanya menghitung registrasi New Vendor yang sudah selesai
+  const allApprovedRequests = vendorRequests.filter(
+    (request) =>
+      request.request_type === "CREATE" && isRequestApproved(request),
+  );
   const allRejectedRequests = vendorRequests.filter(isRequestRejected);
 
-  // Pengajuan milik Requester
-  const myRequests = vendorRequests.filter(isUserRequest);
-  const myPendingRequests = myRequests.filter(isRequestPending);
-  const myApprovedRequests = myRequests.filter(isRequestApproved);
-  const myRejectedRequests = myRequests.filter(isRequestRejected);
-
-  const stagePendingRequests = approverStage
-    ? allPendingRequests.filter(
-        (req) =>
-          String(req.current_stage || "")
-            .toUpperCase()
-            .trim() === approverStage,
-      )
-    : [];
-
-  // 6. Hitung Total Vendor & Existing Vendor
-  const allVendorIds = new Set();
-  vendors.forEach((vendor) => {
-    if (vendor.id) {
-      allVendorIds.add(`vendor-${vendor.id}`);
-    }
-  });
-
-  vendorRequests.forEach((request) => {
-    if (request.request_type !== "CREATE") return;
-    if (request.vendor_id) {
-      allVendorIds.add(`vendor-${request.vendor_id}`);
-    } else {
-      allVendorIds.add(`request-${request.id}`);
-    }
-  });
-
   const totalVendor = vendors.length;
-  const existingVendor = existingVendors.length;
 
-  let pendingVendor = allPendingRequests.length;
-  let pendingSubtitle = "Seluruh vendor dalam proses";
+  const pendingVendor = allPendingRequests.length;
+  const pendingSubtitle = "Seluruh pengajuan dalam proses";
 
-  let approvedVendor = allApprovedRequests.length;
-  let approvedSubtitle = "Vendor yang disetujui";
+  const approvedVendor = allApprovedRequests.length;
+  const approvedSubtitle = "New Vendor berhasil diregistrasikan";
 
-  let rejectedVendor = allRejectedRequests.length;
-  let rejectedSubtitle = "Seluruh pengajuan ditolak";
-
-  if (isAdmin) {
-    pendingVendor = allPendingRequests.length;
-    pendingSubtitle = "Seluruh antrean workflow";
-    approvedVendor = allApprovedRequests.length;
-    approvedSubtitle = "Seluruh vendor disetujui";
-    rejectedVendor = allRejectedRequests.length;
-    rejectedSubtitle = "Seluruh pengajuan ditolak";
-  } else if (approverStage) {
-    // Role Approver: Menampilkan antrean yang menunggu di tahapan approver bersangkutan
-    pendingVendor = stagePendingRequests.length;
-    pendingSubtitle =
-      stagePendingRequests.length > 0
-        ? `Menunggu approval Anda (${stagePendingRequests.length} dari ${allPendingRequests.length} antrean)`
-        : `Tidak ada antrean tahap Anda (${allPendingRequests.length} total antrean)`;
-    approvedVendor = allApprovedRequests.length;
-    approvedSubtitle = "Total vendor disetujui";
-    rejectedVendor = allRejectedRequests.length;
-    rejectedSubtitle = "Total pengajuan ditolak";
-  } else if (isRequester) {
-    // Role Requester: Menampilkan pengajuan milik requester yang sedang dalam proses
-    const hasMyRequests = myRequests.length > 0;
-    pendingVendor = hasMyRequests
-      ? myPendingRequests.length
-      : allPendingRequests.length;
-    pendingSubtitle = hasMyRequests
-      ? `Pengajuan Anda dalam proses (${myPendingRequests.length} dari ${allPendingRequests.length} antrean)`
-      : `Vendor dalam proses (${allPendingRequests.length} antrean)`;
-    approvedVendor = hasMyRequests
-      ? myApprovedRequests.length
-      : allApprovedRequests.length;
-    approvedSubtitle = hasMyRequests
-      ? `Pengajuan Anda disetujui (${allApprovedRequests.length} total vendor)`
-      : `Vendor yang disetujui`;
-    rejectedVendor = myRequests.length
-      ? myRejectedRequests.length
-      : allRejectedRequests.length;
-    rejectedSubtitle = myRequests.length
-      ? "Pengajuan Anda ditolak"
-      : "Pengajuan yang ditolak";
-  }
-
+  const rejectedVendor = allRejectedRequests.length;
+  const rejectedSubtitle = "Seluruh pengajuan ditolak";
   /*
   |--------------------------------------------------------------------------
   | DATA PERTUMBUHAN VENDOR

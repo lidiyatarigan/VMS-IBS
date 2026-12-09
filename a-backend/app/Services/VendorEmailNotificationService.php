@@ -144,6 +144,16 @@ class VendorEmailNotificationService
             $approverName = $approval->approver?->name
                 ?: $approval->stage;
 
+            // Jika mode testing aktif, gunakan nama pemilik email testing.
+            if (config('services.vms_email.test_mode')) {
+                $testRecipient = config('services.vms_email.test_recipient');
+
+                $testUser = User::where('email', $testRecipient)->first();
+
+                $approverName = config('services.vms_email.test_recipient_name')
+                    ?: ($testUser?->name ?: $approverName);
+            }
+
             $body = $this->renderTemplate(
                 'emails.approval-request',
                 [
@@ -236,7 +246,7 @@ class VendorEmailNotificationService
                 'formNumber' => $data['formNumber'],
                 'vendorName' => $data['vendorName'],
                 'requestType' => $data['requestType'],
-                'rejectedAt' => now()->format('d-m-Y H:i'),
+                'rejectedAt' => now()->translatedFormat('d F Y'),
                 'rejectedStage' => $stage,
                 'rejectionReason' => $reason ?: '-',
             ]
@@ -276,7 +286,7 @@ class VendorEmailNotificationService
                     ?: $vendorRequest->current_stage
                     ?: '-',
                 'returnedStage' => $returnedStage ?: '-',
-                'cancelledAt' => now()->format('d-m-Y H:i'),
+                'cancelledAt' => now()->translatedFormat('d F Y'),
                 'statusLabel' => $vendorRequest->status ?: '-',
                 'cancellationReason' => $cancellationReason
                     ?: $vendorRequest->cancellation_reason
@@ -494,12 +504,14 @@ class VendorEmailNotificationService
             'vendorName' => $vendorName,
             'vendorCode' => $vendorCode,
             'requestType' => $requestType,
-            'submittedAt' => $vendorRequest->submitted_at
-                ? $vendorRequest->submitted_at->format('d-m-Y H:i')
-                : now()->format('d-m-Y H:i'),
+            'submittedAt' => (
+                $vendorRequest->submitted_at
+                ?? $vendorRequest->created_at
+            )?->translatedFormat('d F Y')?? '-',
+
             'completedAt' => $vendorRequest->completed_at
-                ? $vendorRequest->completed_at->format('d-m-Y H:i')
-                : now()->format('d-m-Y H:i'),
+                ? $vendorRequest->completed_at->translatedFormat('d F Y')
+                : '-',
         ];
     }
 

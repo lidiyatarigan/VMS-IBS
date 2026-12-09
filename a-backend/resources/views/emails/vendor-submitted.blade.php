@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengajuan Vendor Baru</title>
 </head>
+
 <body style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: Arial, Helvetica, sans-serif; color: #333333;">
 
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f6f9; padding: 30px 15px;">
@@ -12,7 +14,7 @@
             <td align="center">
                 <!-- Card Container -->
                 <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-                    
+
                     <!-- Header -->
                     <tr>
                         <td style="background-color: #1f4e79; padding: 24px 30px; text-align: left;">
@@ -40,7 +42,9 @@
                             <table width="100%" cellpadding="12" cellspacing="0" style="border-collapse: collapse; margin-bottom: 22px; font-size: 14px; border: 1px solid #e2e8f0;">
                                 <tr style="background-color: #f8fafc;">
                                     <td style="border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;"><strong>Nomor Pengajuan</strong></td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: bold;">{{ $formNumber }}</td>
+                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
+                                        {{ $formNumber }}
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Nama Vendor</strong></td>
@@ -55,11 +59,11 @@
                                     <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">{{ $submittedAt }}</td>
                                 </tr>
                                 <tr style="background-color: #f8fafc;">
-                                    <td style="color: #64748b;"><strong>Tahap Approval</strong></td>
-                                    <td>
-                                        <span style="background-color: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">
-                                            {{ $approvalStage }}
-                                        </span>
+                                    <td style="color: #64748b;">
+                                        <strong>Tahap Approval</strong>
+                                    </td>
+                                    <td style="color: #0f172a;">
+                                        {{ $approvalStage }}
                                     </td>
                                 </tr>
                             </table>
@@ -78,10 +82,10 @@
                                 </tr>
                             </table>
 
-                            <p style="margin: 0 0 6px; font-size: 14px; color: #333333;">
+                            <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #333333;">
                                 Terima kasih,
                             </p>
-                            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #1f4e79;">
+                            <p style="margin: 0; font-size: 14px; line-height: 1.6; font-weight: bold; color: #1f4e79;">
                                 Vendor Management System (VMS)
                             </p>
                         </td>
@@ -102,4 +106,5 @@
     </table>
 
 </body>
+
 </html>

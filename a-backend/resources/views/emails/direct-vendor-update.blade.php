@@ -1,11 +1,12 @@
-
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pembaruan Data Vendor Berhasil</title>
 </head>
+
 <body style="margin:0; padding:0; background-color:#f4f6f9; font-family:Arial, Helvetica, sans-serif; color:#333333;">
 
     <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f9; padding:30px 15px;">
@@ -53,7 +54,7 @@
                                     <td style="color:#64748b;">
                                         <strong>Vendor Code</strong>
                                     </td>
-                                    <td>
+                                    <td style="color:#0f172a;">
                                         {{ $vendorCode ?? '-' }}
                                     </td>
                                 </tr>
@@ -68,9 +69,11 @@
                                 </p>
                             </div>
 
-                            <p style="font-size:14px;">Terima kasih,</p>
+                            <p style="margin:0 0 12px; font-size:14px; line-height:1.6; color:#333333;">
+                                Terima kasih,
+                            </p>
 
-                            <p style="font-size:14px; font-weight:bold; color:#1f4e79;">
+                            <p style="margin:0; font-size:14px; line-height:1.6; font-weight:bold; color:#1f4e79;">
                                 Vendor Management System (VMS)
                             </p>
 
@@ -93,4 +96,5 @@
     </table>
 
 </body>
+
 </html>

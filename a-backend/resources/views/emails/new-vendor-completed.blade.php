@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -73,7 +73,7 @@
                                     <td style="border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;">
                                         <strong>Nomor Pengajuan</strong>
                                     </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: bold;">
+                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
                                         {{ $formNumber ?? '-' }}
                                     </td>
                                 </tr>
@@ -91,7 +91,7 @@
                                     <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
                                         <strong>Vendor Code</strong>
                                     </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: bold;">
+                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
                                         {{ $vendorCode ?? '-' }}
                                     </td>
                                 </tr>
@@ -109,10 +109,8 @@
                                     <td style="color: #64748b;">
                                         <strong>Status</strong>
                                     </td>
-                                    <td>
-                                        <span style="background-color: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">
-                                            Completed
-                                        </span>
+                                    <td style="color: #0f172a;">
+                                        Completed
                                     </td>
                                 </tr>
 
@@ -140,11 +138,11 @@
                                 </tr>
                             </table>
 
-                            <p style="margin: 0 0 6px; font-size: 14px; color: #333333;">
+                            <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #333333;">
                                 Terima kasih,
                             </p>
 
-                            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #1f4e79;">
+                            <p style="margin: 0; font-size: 14px; line-height: 1.6; font-weight: bold; color: #1f4e79;">
                                 Vendor Management System (VMS)
                             </p>
 
@@ -168,4 +166,5 @@
     </table>
 
 </body>
+
 </html>

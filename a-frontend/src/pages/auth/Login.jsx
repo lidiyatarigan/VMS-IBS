@@ -122,14 +122,10 @@ export function Login() {
               </div>
 
               <div className="login-brand-title">
-                <span className="login-brand-main">IBS</span>
-                <span className="login-brand-sub">Vendor</span>
+                <span className="login-brand-main">Vendor Management System</span>
               </div>
 
-              <p className="login-eyebrow">Vendor Management System</p>
-              <p className="login-subtitle">
-                Masuk ke akun Anda untuk mengelola registrasi & approval vendor
-              </p>
+              <p className="login-eyebrow">Sign In Continue</p>
             </div>
 
             {/* Error Notification */}
@@ -284,7 +280,7 @@ export function Login() {
               </button>
             </form>
 
-            {/* Quick Testing Accounts Section */}
+            {/* Quick Testing Accounts Section
             {<div className="login-demo-section">
               <button
                 type="button"
@@ -311,7 +307,7 @@ export function Login() {
                   ))}
                 </div>
               )}
-            </div> }
+            </div> } */}
           </div>
         </div>
 

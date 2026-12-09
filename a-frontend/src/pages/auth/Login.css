@@ -60,7 +60,7 @@
 
 .login-logo-container {
   width: auto;
-  height: 52px;
+  height: 60px;
   margin: 0 auto 14px;
   display: flex;
   align-items: center;
@@ -87,7 +87,7 @@
 
 .login-brand-main {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 1000;
   color: #e61037;
   letter-spacing: -0.5px;
 }

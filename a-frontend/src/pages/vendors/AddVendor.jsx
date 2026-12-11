@@ -607,10 +607,18 @@ function AddVendor() {
       return;
     }
 
+    // Simpan file ke formData
     setFormData((prev) => ({
       ...prev,
-      [field]: [...prev[field], ...files],
+      [field]: [...(prev[field] || []), ...files],
     }));
+
+    // Hapus error dokumen yang sudah diunggah
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
     e.target.value = "";
   };
@@ -640,6 +648,12 @@ function AddVendor() {
           : bank,
       ),
     }));
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[`bankAccounts.${bankIndex}.documents`];
+      return next;
+    });
 
     e.target.value = "";
   };
@@ -890,57 +904,144 @@ function AddVendor() {
     // VALIDASI DOKUMEN WAJIB
     // ==========================================
 
-    const requiredDocuments = [
+    const documents = [
       {
+        label: "Struktur Organisasi Perusahaan",
         field: "strukturOrganisasiFiles",
-        label: "Struktur Organisasi",
+        required: true,
       },
       {
+        label: "Akta Pendirian dan SK Kemenkumham",
         field: "aktaPendirianFiles",
-        label: "Akta Pendirian",
+        required: true,
       },
       {
-        field: "companyProfileFiles",
+        label: "Akta Perubahan Terakhir dan SK Kemenkumham",
+        field: "aktaPerubahanFiles",
+        required: false,
+      },
+      {
         label: "Company Profile",
+        field: "companyProfileFiles",
+        required: true,
       },
       {
+        label: "NPWP & SPPKP / SPNon-PKP",
         field: "npwpSppkpFiles",
-        label: "NPWP / SPPKP",
+        required: true,
       },
       {
-        field: "nibFiles",
         label: "NIB",
+        field: "nibFiles",
+        required: true,
       },
       {
-        field: "identitasPengurusFiles",
         label: "Identitas Pengurus",
+        field: "identitasPengurusFiles",
+        required: true,
       },
       {
-        field: "identitasPengurusFiles",
-        label: "Identitas Pengurus",
+        label: "Laporan Keuangan",
+        field: "laporanKeuanganFiles",
+        required: false,
+      },
+      {
+        label: "Dokumentasi Lokasi Usaha",
+        field: "dokumentasiLokasiFiles",
+        required: false,
+      },
+      {
+        label: "BPJS Ketenagakerjaan",
+        field: "bpjsKetenagakerjaanFiles",
+        required: false,
+      },
+      {
+        label: "Dokumen Perizinan Lingkup Pekerjaan",
+        field: "perizinanPekerjaanFiles",
+        required: false,
+      },
+      {
+        label: "Sertifikasi Kompetensi Keahlian",
+        field: "sertifikasiKompetensiFiles",
+        required: false,
+      },
+      {
+        label: "Dokumen Pendukung Lainnya",
+        field: "dokumenPendukungFiles",
+        required: false,
       },
     ];
 
-    requiredDocuments.forEach((document) => {
-      const uploadedFiles = formData[document.field] || [];
+    documents
+      .filter((document) => document.required)
+      .forEach((document) => {
+        const uploadedFiles = formData[document.field] || [];
 
-      const documentType = documentTypeMapping[document.field];
+        const documentType = documentTypeMapping[document.field];
 
-      const savedFiles = existingDocuments.filter(
-        (savedDocument) =>
-          savedDocument.document_type === documentType &&
-          savedDocument.bank_account_id == null &&
-          !hiddenDocumentIds.some(
-            (id) => String(id) === String(savedDocument.id),
-          ),
-      );
+        const savedFiles = existingDocuments.filter(
+          (savedDocument) =>
+            savedDocument.document_type === documentType &&
+            savedDocument.bank_account_id == null &&
+            !hiddenDocumentIds.some(
+              (id) => String(id) === String(savedDocument.id),
+            ),
+        );
 
-      if (uploadedFiles.length === 0 && savedFiles.length === 0) {
-        errors[document.field] = `Dokumen ${document.label} wajib diunggah.`;
-      }
-    });
+        if (uploadedFiles.length === 0 && savedFiles.length === 0) {
+          errors[document.field] = `Dokumen ${document.label} wajib diunggah.`;
+        }
+      });
 
     return errors;
+  };
+
+  const focusFirstError = (errors) => {
+    const firstKey = Object.keys(errors)[0];
+
+    if (!firstKey) return;
+
+    // Cari bagian khusus seperti kategori, rekening, dan dokumen.
+    const errorElements = document.querySelectorAll("[data-error-field]");
+
+    const targetContainer = Array.from(errorElements).find(
+      (element) => element.dataset.errorField === firstKey,
+    );
+
+    if (targetContainer) {
+      targetContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      // Untuk dokumen umum, fokuskan tombol Upload,
+      // bukan input file yang disembunyikan.
+      const focusable =
+        targetContainer.querySelector(".add-vendor-upload-button") ||
+        targetContainer.querySelector(
+          'input:not([type="hidden"]), textarea, select, button, [tabindex="0"]',
+        );
+
+      if (focusable) {
+        focusable.focus({ preventScroll: true });
+      }
+
+      return;
+    }
+
+    // Untuk input biasa, cari berdasarkan atribut name.
+    const targetInput = Array.from(document.querySelectorAll("[name]")).find(
+      (element) => element.getAttribute("name") === firstKey,
+    );
+
+    if (targetInput) {
+      targetInput.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      targetInput.focus({ preventScroll: true });
+    }
   };
 
   const handleDraftClick = () => {
@@ -988,6 +1089,7 @@ function AddVendor() {
     const errors = validateForm("submit");
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+
       const errorList = Object.values(errors);
       const previewErrors = errorList.slice(0, 5);
       const remaining = errorList.length - previewErrors.length;
@@ -997,26 +1099,20 @@ function AddVendor() {
         title: "Data Belum Lengkap",
         message: `Terdapat ${errorList.length} kolom yang wajib dilengkapi sebelum mengirim vendor:\n\n${previewErrors.map((err) => `• ${err}`).join("\n")}${remaining > 0 ? `\n• ...dan ${remaining} kolom lainnya.` : ""}`,
         confirmText: "Periksa Form",
+
+        // Setelah tombol Periksa Form diklik
+        onConfirm: () => {
+          setModal((prev) => ({
+            ...prev,
+            open: false,
+          }));
+
+          requestAnimationFrame(() => {
+            focusFirstError(errors);
+          });
+        },
       });
 
-      const firstKey = Object.keys(errors)[0];
-      let targetInput = null;
-      if (firstKey.startsWith("bankAccounts.")) {
-        const parts = firstKey.split(".");
-        const idx = Number(parts[1]);
-        const bankCards = document.querySelectorAll(".bank-account-card");
-        if (bankCards[idx]) {
-          targetInput = bankCards[idx].querySelector("input");
-        }
-      } else if (firstKey === "vendorSubcategories") {
-        targetInput = document.querySelector(".table-responsive");
-      } else {
-        targetInput = document.querySelector(`[name="${firstKey}"]`);
-      }
-      if (targetInput) {
-        targetInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        if (targetInput.focus) targetInput.focus();
-      }
       return;
     }
 
@@ -1062,15 +1158,15 @@ function AddVendor() {
   // ==========================================
 
   const handleSubmit = async (action = "submit") => {
-  // Cegah request terkirim lebih dari satu kali.
-  if (isSubmittingRef.current) {
-    console.warn("Submit sedang diproses. Request kedua dibatalkan.");
-    return;
-  }
+    // Cegah request terkirim lebih dari satu kali.
+    if (isSubmittingRef.current) {
+      console.warn("Submit sedang diproses. Request kedua dibatalkan.");
+      return;
+    }
 
-  isSubmittingRef.current = true;
+    isSubmittingRef.current = true;
 
-  const data = new FormData();
+    const data = new FormData();
 
     // ACTION
     data.append("action", action);
@@ -1094,8 +1190,6 @@ function AddVendor() {
     data.append("npwp", formData.npwp || "");
     data.append("business_type", formData.businessType || "");
 
-    // KATEGORI DAN SUBKATEGORI
-    // Satu kategori dengan dua subkategori dikirim sebagai dua record.
     let subcategoryIndex = 0;
 
     selectedVendorSubcategories.forEach((item) => {
@@ -1139,8 +1233,6 @@ function AddVendor() {
 
     // BANK ACCOUNTS
     formData.bankAccounts.forEach((bank, index) => {
-      // Kirim ID agar backend memperbarui rekening staging yang sudah ada,
-      // bukan membuat rekening duplikat setiap kali draft disimpan ulang.
       if (isEditDraft && bank.id) {
         data.append(`bank_accounts[${index}][id]`, String(bank.id));
       }
@@ -1274,7 +1366,7 @@ function AddVendor() {
           navigate("/vendors/add");
         },
       });
-       } catch (error) {
+    } catch (error) {
       console.error("Error mengirim vendor:", error);
 
       setModal((prev) => ({ ...prev, loading: false }));
@@ -1335,54 +1427,67 @@ function AddVendor() {
     {
       label: "Struktur Organisasi Perusahaan",
       field: "strukturOrganisasiFiles",
+      required: true,
     },
     {
       label: "Akta Pendirian dan SK Kemenkumham",
       field: "aktaPendirianFiles",
+      required: true,
     },
     {
       label: "Akta Perubahan Terakhir dan SK Kemenkumham",
       field: "aktaPerubahanFiles",
+      required: false,
     },
     {
       label: "Company Profile",
       field: "companyProfileFiles",
+      required: true,
     },
     {
       label: "NPWP & SPPKP / SPNon-PKP",
       field: "npwpSppkpFiles",
+      required: true,
     },
     {
       label: "NIB",
       field: "nibFiles",
+      required: true,
     },
     {
       label: "Identitas Pengurus",
       field: "identitasPengurusFiles",
+      required: true,
     },
     {
       label: "Laporan Keuangan",
       field: "laporanKeuanganFiles",
+      required: false,
     },
     {
       label: "Dokumentasi Lokasi Usaha",
       field: "dokumentasiLokasiFiles",
+      required: false,
     },
     {
       label: "BPJS Ketenagakerjaan",
       field: "bpjsKetenagakerjaanFiles",
+      required: false,
     },
     {
       label: "Dokumen Perizinan Lingkup Pekerjaan",
       field: "perizinanPekerjaanFiles",
+      required: false,
     },
     {
       label: "Sertifikasi Kompetensi Keahlian",
       field: "sertifikasiKompetensiFiles",
+      required: false,
     },
     {
       label: "Dokumen Pendukung Lainnya",
       field: "dokumenPendukungFiles",
+      required: false,
     },
   ];
 
@@ -1445,7 +1550,6 @@ function AddVendor() {
         </div>
 
         {/* INFORMASI CANCEL APPROVE */}
-
         {cancelApproveInfo && (
           <div className="cancel-approve-alert">
             <div className="cancel-approve-icon">!</div>
@@ -1488,7 +1592,6 @@ function AddVendor() {
         )}
 
         {/* FORM */}
-
         <form
           className="add-vendor-form"
           noValidate
@@ -1747,7 +1850,10 @@ function AddVendor() {
 
               {/* KATEGORI DAN SUBKATEGORI */}
 
-              <div className="col-12 add-vendor-field">
+              <div
+                className="col-12 add-vendor-field"
+                data-error-field="vendorSubcategories"
+              >
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <div>
                     <label className="add-vendor-label mb-1">
@@ -2002,7 +2108,10 @@ function AddVendor() {
                   <div className="bank-card-divider" />
 
                   <div className="row bank-fields-row">
-                    <div className="col-md-3 add-vendor-field">
+                    <div
+                      className="col-md-3 add-vendor-field"
+                      data-error-field={`bankAccounts.${index}.bank_name`}
+                    >
                       <label className="add-vendor-label">
                         Nama Bank <span className="bank-required">*</span>
                       </label>
@@ -2026,7 +2135,10 @@ function AddVendor() {
                       )}
                     </div>
 
-                    <div className="col-md-3 add-vendor-field">
+                    <div
+                      className="col-md-3 add-vendor-field"
+                      data-error-field={`bankAccounts.${index}.account_number`}
+                    >
                       <label className="add-vendor-label">
                         Nomor Rekening <span className="bank-required">*</span>
                       </label>
@@ -2050,7 +2162,10 @@ function AddVendor() {
                       )}
                     </div>
 
-                    <div className="col-md-3 add-vendor-field">
+                    <div
+                      className="col-md-3 add-vendor-field"
+                      data-error-field={`bankAccounts.${index}.account_name`}
+                    >
                       <label className="add-vendor-label">
                         Nama Pemilik Rekening{" "}
                         <span className="bank-required">*</span>
@@ -2094,14 +2209,16 @@ function AddVendor() {
                   </div>
 
                   {/* DOKUMEN REKENING */}
-
-                  <div className="bank-document-upload mt-3">
+                  <div
+                    className="bank-document-upload mt-3"
+                    data-error-field={`bankAccounts.${index}.documents`}
+                  >
                     <label className="add-vendor-label">
                       Dokumen Rekening Bank
+                      <span className="required-mark">*</span>
                     </label>
 
                     {/* DOKUMEN REKENING YANG SUDAH TERSIMPAN */}
-
                     {bank.id &&
                       existingBankDocuments[bank.id] &&
                       existingBankDocuments[bank.id].length > 0 && (
@@ -2168,6 +2285,7 @@ function AddVendor() {
                         </div>
                       )}
 
+                    {/* PILIH FILE */}
                     <input
                       type="file"
                       className="add-vendor-file"
@@ -2181,6 +2299,7 @@ function AddVendor() {
                       per file.
                     </small>
 
+                    {/* FILE YANG DIPILIH */}
                     {bank.documents.length > 0 && (
                       <div className="mt-3">
                         {bank.documents.map((file, fileIndex) => (
@@ -2246,6 +2365,7 @@ function AddVendor() {
                   <div
                     className="add-vendor-document-item"
                     key={document.field}
+                    data-error-field={document.field}
                   >
                     <div className="add-vendor-document-row">
                       <div className="add-vendor-document-name">
@@ -2256,6 +2376,9 @@ function AddVendor() {
                         <div>
                           <p className="add-vendor-document-label">
                             {document.label}
+                            {document.required && (
+                              <span className="required-mark">*</span>
+                            )}
                           </p>
 
                           <div
@@ -2289,6 +2412,7 @@ function AddVendor() {
                       <label
                         className="add-vendor-upload-button"
                         htmlFor={`upload-${document.field}`}
+                        tabIndex={0}
                       >
                         <svg
                           viewBox="0 0 24 24"
@@ -2316,6 +2440,12 @@ function AddVendor() {
                         }
                       />
                     </div>
+
+                    {fieldErrors[document.field] && (
+                      <div className="add-vendor-field-error">
+                        {fieldErrors[document.field]}
+                      </div>
+                    )}
 
                     {/* DOKUMEN PERUSAHAAN YANG SUDAH TERSIMPAN */}
                     {existingDocuments

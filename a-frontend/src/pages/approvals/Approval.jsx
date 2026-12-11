@@ -54,12 +54,76 @@ const normalize = (value) =>
     .trim()
     .toUpperCase();
 
+const getApprovalType = (request) => {
+  const type = normalize(request?.request_type);
+
+  if (type === "CREATE") return "NEW";
+  if (type === "UPDATE") return "UPDATE";
+
+  // IMPORT_EXISTING dan tipe lain tidak termasuk menu Approval
+  return null;
+};
+
+const getApprovalTypeLabel = (request) => {
+  const type = getApprovalType(request);
+
+  if (type === "NEW") return "New";
+  if (type === "UPDATE") return "Update";
+
+  return "-";
+};
+
 const ROLE_APPROVAL_STAGES = {
   ASISTEN_KADIV: ["ASISTEN_KADIV"],
   KADIV: ["KADIV", "KADIV_REQUESTER"],
   ACCOUNTING: ["ACCOUNTING"],
   TAX: ["TAX"],
   SAP: ["SAP"],
+};
+
+const getLatestRoleHistory = (request, role, expectedStatus) => {
+  const stages = ROLE_APPROVAL_STAGES[role];
+
+  let histories = getRequestHistories(request);
+
+  if (stages) {
+    histories = histories.filter((history) =>
+      stages.includes(normalize(history.approval_stage)),
+    );
+  }
+
+  const sortedHistories = [...histories].sort((a, b) => {
+    // ID menjadi fallback jika created_at tidak tersedia
+    const dateA = new Date(a.created_at || 0).getTime();
+    const dateB = new Date(b.created_at || 0).getTime();
+
+    if (dateA !== dateB) return dateB - dateA;
+
+    return Number(b.id || 0) - Number(a.id || 0);
+  });
+
+  const latestHistory = sortedHistories[0];
+
+  if (
+    !latestHistory ||
+    normalize(latestHistory.status) !== normalize(expectedStatus)
+  ) {
+    return null;
+  }
+
+  return latestHistory;
+};
+
+const formatHistoryDate = (history) => {
+  if (!history?.created_at) return "-";
+
+  return new Date(history.created_at).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 const hasReachedRoleStage = (request, role) => {
@@ -225,11 +289,6 @@ function Approval() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const typeParam = normalize(searchParams.get("type"));
-
-  const requestType =
-    typeParam === "UPDATE" || typeParam === "EXISTING" ? "UPDATE" : "NEW";
-
   const [requests, setRequests] = useState([]);
   const [historyRequests, setHistoryRequests] = useState([]);
   const [rejectedRequests, setRejectedRequests] = useState([]);
@@ -367,47 +426,39 @@ function Approval() {
         return;
       }
 
+      const approvalTypes = ["NEW", "UPDATE"];
+
       const responses = await Promise.all(
-        stageList.map(async (stage) => {
-          try {
-            const url =
-              `${API_BASE_URL}/vendor-requests/stage/${stage}` +
-              `?type=${requestType}`;
+        stageList.flatMap((stage) =>
+          approvalTypes.map(async (type) => {
+            try {
+              const url =
+                `${API_BASE_URL}/vendor-requests/stage/${stage}` +
+                `?type=${type}`;
 
-            const response = await fetch(url, {
-              headers: getAuthHeaders(false),
-            });
+              const response = await fetch(url, {
+                headers: getAuthHeaders(false),
+              });
 
-            const result = await response.json().catch(() => ({}));
+              const result = await response.json().catch(() => ({}));
 
-            console.log("CEK APPROVAL:", {
-              stage,
-              status: response.status,
-              result,
-            });
-            if (stage === "ACCOUNTING") {
-              console.log("=== DEBUG ACCOUNTING EXISTING ===");
-              console.log("HTTP STATUS:", response.status);
-              console.log("RESPONSE DATA:", result.data);
-              console.log(
-                "JUMLAH PENGAJUAN:",
-                Array.isArray(result.data) ? result.data.length : "BUKAN ARRAY",
-              );
+              if (!response.ok) {
+                console.error(`Gagal mengambil data stage ${stage}:`, result);
 
-              console.table(
-                (result.data || []).map((item) => ({
-                  id: item.id,
-                  form_number: item.form_number,
-                  request_type: item.request_type,
-                  status: item.status,
-                  current_stage: item.current_stage,
-                  vendor_id: item.vendor_id,
-                })),
-              );
-            }
+                return {
+                  stage,
+                  data: [],
+                  permissions: null,
+                };
+              }
 
-            if (!response.ok) {
-              console.error(`Gagal mengambil data stage ${stage}:`, result);
+              return {
+                stage,
+                data: Array.isArray(result.data) ? result.data : [],
+                permissions: result.permissions || null,
+              };
+            } catch (error) {
+              console.error(`Error mengambil stage ${stage}:`, error);
 
               return {
                 stage,
@@ -415,22 +466,8 @@ function Approval() {
                 permissions: null,
               };
             }
-
-            return {
-              stage,
-              data: Array.isArray(result.data) ? result.data : [],
-              permissions: result.permissions || null,
-            };
-          } catch (error) {
-            console.error(`Error mengambil stage ${stage}:`, error);
-
-            return {
-              stage,
-              data: [],
-              permissions: null,
-            };
-          }
-        }),
+          }),
+        ),
       );
 
       const permissionMap = {};
@@ -449,7 +486,9 @@ function Approval() {
 
       setIsAdmin(adminFromStorage || adminFromPermission);
 
-      const combinedRequests = responses.flatMap((result) => result.data);
+      const combinedRequests = responses
+        .flatMap((result) => result.data)
+        .filter((request) => getApprovalType(request) !== null);
 
       const uniqueRequests = Array.from(
         new Map(
@@ -487,30 +526,56 @@ function Approval() {
         return;
       }
 
-      const response = await fetch(
-        `${API_BASE_URL}/vendor-requests/completed?type=${requestType}`,
-        {
-          headers: getAuthHeaders(false),
-        },
+      const approvalTypes = ["NEW", "UPDATE"];
+
+      const responses = await Promise.all(
+        approvalTypes.map((type) =>
+          fetch(`${API_BASE_URL}/vendor-requests/completed?type=${type}`, {
+            headers: getAuthHeaders(false),
+          }),
+        ),
       );
 
-      const result = await response.json().catch(() => []);
+      const results = await Promise.all(
+        responses.map(async (response) => {
+          const result = await response.json().catch(() => []);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Gagal mengambil History Approved.");
-      }
+          if (!response.ok) {
+            throw new Error(
+              result.message || "Gagal mengambil History Approved.",
+            );
+          }
 
-      const data = Array.isArray(result)
-        ? result
-        : Array.isArray(result.data)
-          ? result.data
-          : [];
-
-      const completedRequests = data.filter((request) =>
-        isCompletedRequest(request),
+          return Array.isArray(result)
+            ? result
+            : Array.isArray(result.data)
+              ? result.data
+              : [];
+        }),
       );
 
-      setHistoryRequests(completedRequests);
+      const completedRequests = results
+        .flat()
+        .filter((request) => getApprovalType(request) !== null);
+
+      const uniqueRequests = Array.from(
+        new Map(
+          completedRequests.map((request) => [request.id, request]),
+        ).values(),
+      );
+
+      // TAMBAHKAN DI SINI
+      console.log(
+        "DETAIL NEW DATA:",
+        uniqueRequests.map((request) => ({
+          request_id: request.id,
+          vendor: request.vendor,
+          details: request.details,
+          new_data: request.details?.map((detail) => detail.new_data),
+        })),
+      );
+
+      setHistoryRequests(uniqueRequests);
     } catch (error) {
       console.error("Error mengambil history:", error);
       setHistoryRequests([]);
@@ -534,40 +599,43 @@ function Approval() {
         return;
       }
 
-      const response = await fetch(
-        `${API_BASE_URL}/vendor-requests/rejected?type=${requestType}`,
-        {
-          headers: getAuthHeaders(false),
-        },
+      const approvalTypes = ["NEW", "UPDATE"];
+
+      const responses = await Promise.all(
+        approvalTypes.map((type) =>
+          fetch(`${API_BASE_URL}/vendor-requests/rejected?type=${type}`, {
+            headers: getAuthHeaders(false),
+          }),
+        ),
       );
 
-      const result = await response.json().catch(() => []);
+      const results = await Promise.all(
+        responses.map(async (response) => {
+          const result = await response.json().catch(() => []);
 
-      if (!response.ok) {
-        throw new Error(result.message || "Gagal mengambil History Rejected.");
-      }
+          if (!response.ok) {
+            throw new Error(
+              result.message || "Gagal mengambil History Rejected.",
+            );
+          }
 
-      const data = Array.isArray(result)
-        ? result
-        : Array.isArray(result.data)
-          ? result.data
-          : [];
+          return Array.isArray(result)
+            ? result
+            : Array.isArray(result.data)
+              ? result.data
+              : [];
+        }),
+      );
 
-      console.log("=== DEBUG HISTORY REJECTED ===");
-      console.log("FULL RESPONSE:", result);
-      console.log("JUMLAH DATA:", data.length);
-      console.log("DATA REJECTED PERTAMA:", data[0]);
+      const data = results
+        .flat()
+        .filter((request) => getApprovalType(request) !== null);
 
-      if (data.length > 0) {
-        console.log("VENDOR:", data[0].vendor);
-        console.log("DETAILS:", data[0].details);
-        console.log(
-          "VENDOR DATA HASIL PARSING:",
-          getRequestVendorData(data[0]),
-        );
-      }
+      const uniqueRequests = Array.from(
+        new Map(data.map((request) => [request.id, request])).values(),
+      );
 
-      setRejectedRequests(data);
+      setRejectedRequests(uniqueRequests);
     } catch (error) {
       console.error("Error mengambil history rejected:", error);
       setRejectedRequests([]);
@@ -581,14 +649,17 @@ function Approval() {
   // =========================================================
 
   const visibleHistoryRequests = useMemo(() => {
-    return historyRequests.filter((request) =>
-      hasReachedRoleStage(request, userRole),
+    return historyRequests.filter(
+      (request) =>
+        getLatestRoleHistory(request, userRole, "APPROVED") ||
+        getLatestRoleHistory(request, userRole, "COMPLETED") ||
+        getLatestRoleHistory(request, userRole, "Approved (Completed)"),
     );
   }, [historyRequests, userRole]);
 
   const visibleRejectedRequests = useMemo(() => {
     return rejectedRequests.filter((request) =>
-      hasReachedRoleStage(request, userRole),
+      getLatestRoleHistory(request, userRole, "REJECTED"),
     );
   }, [rejectedRequests, userRole]);
 
@@ -600,7 +671,7 @@ function Approval() {
     fetchRequests();
     fetchHistory();
     fetchRejected();
-  }, [requestType]);
+  }, []);
 
   useEffect(() => {
     if (activeTab === "HISTORY" && visibleHistoryRequests.length === 0) {
@@ -728,20 +799,33 @@ function Approval() {
   // CLASS STAGE
   // =========================================================
 
-  const getStageClass = (stage) => {
-    switch (normalize(stage)) {
-      case "REQUESTER":
-        return "approval-stage requester";
-      case "ACCOUNTING":
-        return "approval-stage accounting";
-      case "TAX":
-        return "approval-stage tax";
-      case "SAP":
-        return "approval-stage sap";
-      default:
-        return "approval-stage";
-    }
-  };
+ const getStageClass = (stage) => {
+  switch (normalize(stage)) {
+    case "REQUESTER":
+      return "approval-stage requester";
+
+    case "ASISTEN_KADIV":
+      return "approval-stage asisten-kadiv";
+
+    case "KADIV":
+      return "approval-stage kadiv";
+
+    case "ACCOUNTING":
+      return "approval-stage accounting";
+
+    case "TAX":
+      return "approval-stage tax";
+
+    case "SAP":
+      return "approval-stage sap";
+
+    case "COMPLETED":
+      return "approval-stage completed";
+
+    default:
+      return "approval-stage";
+  }
+};
 
   // =========================================================
   // CLASS STATUS
@@ -784,7 +868,9 @@ function Approval() {
 
   const handleDetail = (request) => {
     const requestId = request.id;
-    const approvalType = requestType === "UPDATE" ? "UPDATE" : "NEW";
+    const approvalType = getApprovalType(request);
+
+    if (!approvalType) return;
 
     if (isRequester) {
       navigate(`/vendor-requests/${requestId}?mode=view&type=${approvalType}`);
@@ -928,16 +1014,11 @@ function Approval() {
           <div className="approval-header-icon">✓</div>
 
           <div>
-            <h2>
-              {requestType === "UPDATE"
-                ? "Approval Existing Vendor"
-                : "Approval New Vendor"}
-            </h2>
+            <h2>Approval Vendor</h2>
 
             <p>
-              {requestType === "UPDATE"
-                ? "Kelola dan proses persetujuan pembaruan data vendor yang sudah terdaftar berdasarkan tahapan workflow."
-                : "Kelola dan proses persetujuan pengajuan vendor baru berdasarkan tahapan workflow."}
+              Kelola dan proses persetujuan pengajuan New Vendor dan Update
+              Vendor berdasarkan tahapan workflow.
             </p>
           </div>
         </div>
@@ -984,7 +1065,7 @@ function Approval() {
             setSearch("");
             setCardFilter(isUserAdmin ? "ALL" : approvalCards[0]?.value || "");
 
-            setSearchParams(requestType === "UPDATE" ? { type: "UPDATE" } : {});
+            setSearchParams({});
           }}
         >
           Dalam Proses
@@ -999,10 +1080,7 @@ function Approval() {
             setSearch("");
             setCardFilter("");
 
-            setSearchParams({
-              tab: "HISTORY",
-              ...(requestType === "UPDATE" ? { type: "UPDATE" } : {}),
-            });
+            setSearchParams({ tab: "HISTORY" });
           }}
         >
           History Approved
@@ -1017,10 +1095,7 @@ function Approval() {
             setSearch("");
             setCardFilter("");
 
-            setSearchParams({
-              tab: "REJECTED",
-              ...(requestType === "UPDATE" ? { type: "UPDATE" } : {}),
-            });
+            setSearchParams({ tab: "REJECTED" });
           }}
         >
           History Rejected
@@ -1093,6 +1168,7 @@ function Approval() {
                     <tr>
                       <th width="55">No</th>
                       <th>Vendor</th>
+                      <th>Jenis Pengajuan</th>
                       <th>PIC Vendor</th>
                       <th>Email</th>
                       <th>Tahap</th>
@@ -1125,6 +1201,8 @@ function Approval() {
                               </span>
                             </div>
                           </td>
+
+                          <td>{getApprovalTypeLabel(request)}</td>
 
                           <td>{vendor.pic_vendor || "-"}</td>
 
@@ -1224,7 +1302,7 @@ function Approval() {
                   <tr>
                     <th width="55">No</th>
                     <th>Vendor</th>
-                    <th>Vendor Code</th>
+                    <th>Jenis Pengajuan</th>
                     <th>PIC Vendor</th>
                     <th>Email</th>
                     <th>Tanggal Selesai</th>
@@ -1241,21 +1319,16 @@ function Approval() {
                     .map((request, index) => {
                       const vendor = getRequestVendorData(request);
 
-                      const vendorCode =
-                        request.vendor_code || vendor.vendor_code || "-";
+                      const approvedHistory =
+                        getLatestRoleHistory(request, userRole, "APPROVED") ||
+                        getLatestRoleHistory(request, userRole, "COMPLETED") ||
+                        getLatestRoleHistory(
+                          request,
+                          userRole,
+                          "Approved (Completed)",
+                        );
 
-                      const completedAt = request.completed_at
-                        ? new Date(request.completed_at).toLocaleString(
-                            "id-ID",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            },
-                          )
-                        : "-";
+                      const approvedAt = formatHistoryDate(approvedHistory);
 
                       return (
                         <tr key={request.id}>
@@ -1271,15 +1344,13 @@ function Approval() {
                             </div>
                           </td>
 
-                          <td>
-                            <strong>{vendorCode}</strong>
-                          </td>
+                          <td>{getApprovalTypeLabel(request)}</td>
 
                           <td>{vendor.pic_vendor || "-"}</td>
 
                           <td>{vendor.email || "-"}</td>
 
-                          <td>{completedAt}</td>
+                          <td>{approvedAt}</td>
 
                           <td>
                             <button
@@ -1377,6 +1448,7 @@ function Approval() {
                   <tr>
                     <th width="50">No</th>
                     <th>Vendor</th>
+                    <th>Jenis Pengajuan</th>
                     <th>PIC Vendor</th>
                     <th>Email</th>
                     <th>Tahap Ditolak</th>
@@ -1437,6 +1509,8 @@ function Approval() {
                               </span>
                             </div>
                           </td>
+
+                          <td>{getApprovalTypeLabel(request)}</td>
 
                           <td>{vendor.pic_vendor || "-"}</td>
 

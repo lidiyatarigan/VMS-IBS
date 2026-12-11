@@ -591,27 +591,44 @@
   white-space: nowrap;
 }
 
-.approval-stage.procurement {
+/* REQUESTER */
+.approval-stage.requester {
   background: #fff7df;
   color: #a16207;
 }
 
+/* ASISTEN KADIV */
+.approval-stage.asisten-kadiv {
+  background: #fff7df;
+  color: #a16207;
+}
+
+/* KADIV SCM */
 .approval-stage.kadiv {
   background: #eeedff;
   color: #5145cd;
 }
 
+/* ACCOUNTING */
 .approval-stage.accounting {
   background: #e8f1ff;
   color: #1d4ed8;
 }
 
+/* TAX */
 .approval-stage.tax {
   background: #fdebf4;
   color: #be185d;
 }
 
+/* SAP */
 .approval-stage.sap {
+  background: #e8f7ed;
+  color: #15803d;
+}
+
+/* COMPLETED */
+.approval-stage.completed {
   background: #e8f7ed;
   color: #15803d;
 }

@@ -155,9 +155,11 @@ export function DashboardLayout() {
     if (menu === "dashboard") {
       return path === "/dashboard";
     }
+
     if (menu === "all-vendor") {
       return path === "/vendors/all" || path.startsWith("/vendors/all/");
     }
+
     if (menu === "new-vendor") {
       return (
         path === "/vendors/add" ||
@@ -165,62 +167,53 @@ export function DashboardLayout() {
         path.startsWith("/procurement/")
       );
     }
+
     if (menu === "existing-vendor") {
+      const isUpdateRequest =
+        path.startsWith("/vendor-requests/") &&
+        new URLSearchParams(location.search).get("type") === "UPDATE";
+
       return (
         path === "/vendors/existing" ||
         path.startsWith("/vendors/existing/") ||
         path.startsWith("/vendors/detail/") ||
-        path.startsWith("/vendors/edit/")
+        path.startsWith("/vendors/edit/") ||
+        (path.startsWith("/vendor-requests/") && !isUpdateRequest)
       );
     }
 
-    if (menu === "approval-new" || menu === "approval-existing") {
-      const type = String(
-        new URLSearchParams(location.search).get("type") || "",
-      )
-        .trim()
-        .toUpperCase();
-
-      const isUpdate = type === "UPDATE" || type === "EXISTING";
-
-      const isApprovalPage =
-        path === "/approval" || path.startsWith("/approval/");
-
-      const isDetailPage =
-        path.startsWith("/vendor-requests/") ||
-        path.startsWith("/kadiv-requester/") ||
-        path.startsWith("/account/") ||
-        path.startsWith("/tax/") ||
-        path.startsWith("/tax-detail/") ||
-        path.startsWith("/sap/") ||
-        path.startsWith("/procurement/");
-
-      if (menu === "approval-existing") {
-        return isUpdate && (isApprovalPage || isDetailPage);
-      }
-
-      return !isUpdate && (isApprovalPage || isDetailPage);
-    }
     if (menu === "approval") {
-      return path === "/approval" || path.startsWith("/approval/");
+      const isUpdateRequest =
+        path.startsWith("/vendor-requests/") &&
+        new URLSearchParams(location.search).get("type") === "UPDATE";
+
+      return (
+        path === "/approval" || path.startsWith("/approval/") || isUpdateRequest
+      );
     }
+
     if (menu === "account") {
       return path === "/account" || path.startsWith("/account/");
     }
+
     if (menu === "tax") {
       return path === "/tax" || path.startsWith("/tax/");
     }
+
     if (menu === "sap") {
       return path === "/sap" || path.startsWith("/sap/");
     }
+
     if (menu === "sap-history") {
       return path === "/sap-history" || path.startsWith("/sap-history/");
     }
+
     if (menu === "master-approval") {
       return (
         path === "/master-approvals" || path.startsWith("/master-approvals/")
       );
     }
+
     if (menu === "user-management") {
       return path === "/user" || path.startsWith("/user/");
     }
@@ -252,25 +245,22 @@ export function DashboardLayout() {
         description: "Kelola pengajuan vendor baru",
       };
     }
-    if (path === "/vendors/existing" || path.startsWith("/vendors/existing/")) {
+    if (
+      path === "/vendors/existing" ||
+      path.startsWith("/vendors/existing/") ||
+      path === "/vendor-requests" ||
+      path.startsWith("/vendor-requests/")
+    ) {
       return {
         title: "Existing Vendor",
         description: "Kelola perubahan data vendor yang sudah terdaftar",
       };
     }
     if (path === "/approval" || path.startsWith("/approval/")) {
-      const type = new URLSearchParams(location.search).get("type");
-      if (type === "UPDATE" || type === "EXISTING") {
-        return {
-          title: "Approval Existing Vendor",
-          description:
-            "Kelola proses approval pembaruan data vendor yang sudah terdaftar",
-        };
-      }
-
       return {
-        title: "Approval New Vendor",
-        description: "Kelola proses approval registrasi vendor baru",
+        title: "Proses Approval",
+        description:
+          "Kelola proses persetujuan pengajuan New Vendor dan Update Vendor",
       };
     }
     if (path === "/account" || path.startsWith("/account/")) {
@@ -496,39 +486,16 @@ export function DashboardLayout() {
             <p className="menu-label menu-label-group">ALUR PERSETUJUAN</p>
           )}
 
-          {/* APPROVAL NEW VENDOR */}
+          {/* PROSES APPROVAL */}
           {canSeeApproval && (
             <button
               type="button"
-              className={`nav-item ${isActive("approval-new") ? "active" : ""}`}
-              title={
-                !sidebarOpen
-                  ? isRequester
-                    ? "Proses Approval"
-                    : "Approval New Vendor"
-                  : undefined
-              }
-              onClick={() => navigateFromSidebar("/approval?type=NEW")}
+              className={`nav-item ${isActive("approval") ? "active" : ""}`}
+              title={!sidebarOpen ? "Proses Approval" : undefined}
+              onClick={() => navigateFromSidebar("/approval")}
             >
               <NavIcon name="approval" />
-              {sidebarOpen && (
-                <span>
-                  {isRequester ? "Proses Approval" : "Approval New Vendor"}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* APPROVAL EXISTING VENDOR */}
-          {canSeeApproval && (
-            <button
-              type="button"
-              className={`nav-item ${isActive("approval-existing") ? "active" : ""}`}
-              title={!sidebarOpen ? "Approval Existing Vendor" : undefined}
-              onClick={() => navigateFromSidebar("/approval?type=UPDATE")}
-            >
-              <NavIcon name="approval" />
-              {sidebarOpen && <span>Approval Existing Vendor</span>}
+              {sidebarOpen && <span>Proses Approval</span>}
             </button>
           )}
 

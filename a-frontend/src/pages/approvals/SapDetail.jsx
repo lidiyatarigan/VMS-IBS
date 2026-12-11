@@ -1724,11 +1724,21 @@ function SapDetail() {
             </div>
 
             {/* INFORMASI TAMBAHAN */}
+            {/* INFORMASI TAMBAHAN */}
             <div className="sap-subsection">
               <h6 className="sap-subheading">Informasi Tambahan</h6>
 
               <div className="sap-field-grid">
-                <ReadField label="Vendor Code" value="-" />
+                <ReadField
+                  label="Vendor Code"
+                  value={
+                    vendor?.vendor_code ||
+                    vendor?.sap_vendor_code ||
+                    request?.sap_vendor_code ||
+                    request?.internal_vendor_code ||
+                    "-"
+                  }
+                />
 
                 <ReadField label="Source" value={sourceLabel} />
               </div>

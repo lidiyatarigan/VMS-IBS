@@ -4712,6 +4712,7 @@ class VendorRequestController extends Controller
         return $finalRequest;
     }
 
+
     public function completed(Request $request)
     {
         $user = $request->user();
@@ -4721,24 +4722,48 @@ class VendorRequestController extends Controller
             'vendor.vendorSubcategories.category',
             'requester',
             'approvalHistories.actor',
-        ])
-            ->where('current_stage', 'COMPLETED')
-            ->whereIn('status', ['COMPLETED', 'Approved', 'APPROVED', 'DONE']);
+            'details',
+        ]);
 
+        // Filter jenis pengajuan
         if ($request->filled('type')) {
             $reqType = strtoupper($request->query('type'));
-            if ($reqType === 'UPDATE' || $reqType === 'EXISTING') {
-                $query->whereIn('request_type', ['UPDATE', 'EXISTING', 'IMPORT_EXISTING']);
+
+            if (in_array($reqType, ['UPDATE', 'EXISTING'])) {
+                $query->whereIn('request_type', [
+                    'UPDATE',
+                    'EXISTING',
+                    'IMPORT_EXISTING',
+                ]);
             } else {
                 $query->whereIn('request_type', ['CREATE', 'NEW']);
             }
         } else {
-            $query->whereIn('request_type', ['CREATE', 'UPDATE', 'NEW', 'EXISTING', 'IMPORT_EXISTING']);
+            $query->whereIn('request_type', [
+                'CREATE',
+                'UPDATE',
+                'NEW',
+                'EXISTING',
+                'IMPORT_EXISTING',
+            ]);
         }
 
-        if ($user && !$user->isAdmin()) {
-            $roleName = strtoupper($user->role?->name ?? '');
-            if (in_array($roleName, ['REQUESTER'])) {
+        // Role dan tahap approval yang ditampilkan
+        $roleStages = [
+            'ASISTEN_KADIV' => ['ASISTEN_KADIV'],
+            'KADIV' => ['KADIV', 'KADIV_REQUESTER'],
+            'ACCOUNTING' => ['ACCOUNTING'],
+            'TAX' => ['TAX'],
+            'SAP' => ['SAP'],
+        ];
+
+        $isAdmin = $user && $user->isAdmin();
+        $roleName = strtoupper($user->role?->name ?? '');
+
+        if (!$isAdmin && $user) {
+
+            if ($roleName === 'REQUESTER') {
+                // Requester hanya melihat pengajuan miliknya
                 $query->where(function ($q) use ($user) {
                     $q->where('requested_by_nik', $user->nik)
                         ->orWhere('requested_by_email', $user->email)
@@ -4747,27 +4772,65 @@ class VendorRequestController extends Controller
                         });
                 });
             } else {
-                $query->where(function ($q) use ($user) {
-                    $q->whereHas('approvalHistories', function ($hq) use ($user) {
-                        $hq->where(function ($sub) use ($user) {
-                            $sub->where('acted_by', $user->id)
-                                ->orWhere('acted_by_nik', $user->nik)
-                                ->orWhere('acted_by_email', $user->email);
-                        })->whereIn('status', ['Approved', 'APPROVED', 'COMPLETED', 'Approved (Completed)']);
-                    })
-                        ->orWhere('requested_by_nik', $user->nik)
-                        ->orWhere('requested_by_email', $user->email)
-                        ->orWhereHas('vendor', function ($vq) use ($user) {
-                            $vq->where('created_by', $user->id);
-                        });
+                // Approver hanya melihat riwayat tahap sesuai role-nya
+                $stages = $roleStages[$roleName] ?? [];
+
+                if (empty($stages)) {
+                    return response()->json([]);
+                }
+
+                $query->whereHas('approvalHistories', function ($hq) use ($stages) {
+                    $hq->whereIn('approval_stage', $stages)
+                        ->whereIn('status', [
+                            'Approved',
+                            'APPROVED',
+                            'COMPLETED',
+                            'Approved (Completed)',
+                        ])
+                        // Pastikan yang diperiksa adalah riwayat terakhir
+                        // dari tahap approval tersebut.
+                        ->whereRaw("
+                        vendor_approval_histories.id = (
+                            SELECT MAX(vah_latest.id)
+                            FROM vendor_approval_histories AS vah_latest
+                            WHERE vah_latest.vendor_request_id =
+                                vendor_approval_histories.vendor_request_id
+                            AND vah_latest.approval_stage =
+                                vendor_approval_histories.approval_stage
+                        )
+                    ");
                 });
             }
+        } else {
+            // Admin melihat pengajuan yang memiliki minimal satu
+            // tahap approval dengan status terakhir Approved.
+            $query->whereHas('approvalHistories', function ($hq) {
+                $hq->whereIn('status', [
+                    'Approved',
+                    'APPROVED',
+                    'COMPLETED',
+                    'Approved (Completed)',
+                ])
+                    ->whereRaw("
+                    vendor_approval_histories.id = (
+                        SELECT MAX(vah_latest.id)
+                        FROM vendor_approval_histories AS vah_latest
+                        WHERE vah_latest.vendor_request_id =
+                            vendor_approval_histories.vendor_request_id
+                        AND vah_latest.approval_stage =
+                            vendor_approval_histories.approval_stage
+                    )
+                ");
+            });
         }
 
-        $requests = $query->latest('completed_at')->latest('updated_at')->get();
+        $requests = $query
+            ->latest('updated_at')
+            ->get();
 
         return response()->json($requests);
     }
+
 
     public function rejected(Request $request)
     {

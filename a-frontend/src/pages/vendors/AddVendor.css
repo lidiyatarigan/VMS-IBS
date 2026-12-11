@@ -1312,6 +1312,12 @@
   font-size: 10px;
 }
 
+.required-mark {
+  color: #dc3545;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
 @media (max-width: 576px) {
   .cancel-approve-alert {
     margin: 12px;

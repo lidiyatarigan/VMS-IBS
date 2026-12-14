@@ -1074,12 +1074,13 @@ function SapDetail() {
   ========================================================= */
 
   const submitSap = () => {
-    if (!vendorCode.trim()) {
+    const code = vendorCode.trim();
+
+    if (!/^\d{6}$/.test(code)) {
       showAlert({
         type: "error",
-        title: "Vendor Code Belum Diisi",
-        message:
-          "Vendor Code wajib diisi sebelum menyelesaikan pengajuan vendor.",
+        title: "Vendor Code Tidak Valid",
+        message: "Vendor Code wajib terdiri dari tepat 6 digit angka.",
       });
       return;
     }
@@ -2181,10 +2182,16 @@ function SapDetail() {
 
                     <input
                       type="text"
-                      className="sap-input sap-code-input"
                       value={vendorCode}
-                      onChange={(event) => setVendorCode(event.target.value)}
-                      placeholder="Masukkan Vendor Code SAP"
+                      onChange={(e) => {
+                        const value = e.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, 6);
+                        setVendorCode(value);
+                      }}
+                      placeholder="Masukkan 6 digit Vendor Code SAP"
+                      maxLength={6}
+                      inputMode="numeric"
                       readOnly={!canEdit}
                       disabled={submitting || savingDraft || rejecting}
                     />

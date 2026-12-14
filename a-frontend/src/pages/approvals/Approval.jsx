@@ -649,13 +649,49 @@ function Approval() {
   // =========================================================
 
   const visibleHistoryRequests = useMemo(() => {
+    // KHUSUS SAP:
+    // Hanya tampilkan vendor yang sudah COMPLETED
+    // dan sudah memiliki Vendor Code.
+    if (userRole === "SAP") {
+      return historyRequests.filter((request) => {
+        const status = normalize(request.status);
+        const stage = normalize(request.current_stage);
+        const vendor = getRequestVendorData(request);
+
+        const vendorCode = vendor.vendor_code || request.vendor_code || "";
+
+        return (
+          getApprovalType(request) !== null &&
+          stage === "COMPLETED" &&
+          status === "COMPLETED" &&
+          String(vendorCode).trim() !== ""
+        );
+      });
+    }
+
+    // KHUSUS REQUESTER:
+    // Tampilkan pengajuan New dan Update yang sudah selesai sampai SAP.
+    if (isRequester) {
+      return historyRequests.filter((request) => {
+        const status = normalize(request.status);
+        const stage = normalize(request.current_stage);
+
+        return (
+          getApprovalType(request) !== null &&
+          stage === "COMPLETED" &&
+          status === "COMPLETED"
+        );
+      });
+    }
+
+    // ROLE LAINNYA: PERTAHANKAN FILTER SEBELUMNYA.
     return historyRequests.filter(
       (request) =>
         getLatestRoleHistory(request, userRole, "APPROVED") ||
         getLatestRoleHistory(request, userRole, "COMPLETED") ||
         getLatestRoleHistory(request, userRole, "Approved (Completed)"),
     );
-  }, [historyRequests, userRole]);
+  }, [historyRequests, userRole, isRequester]);
 
   const visibleRejectedRequests = useMemo(() => {
     return rejectedRequests.filter((request) =>
@@ -799,33 +835,33 @@ function Approval() {
   // CLASS STAGE
   // =========================================================
 
- const getStageClass = (stage) => {
-  switch (normalize(stage)) {
-    case "REQUESTER":
-      return "approval-stage requester";
+  const getStageClass = (stage) => {
+    switch (normalize(stage)) {
+      case "REQUESTER":
+        return "approval-stage requester";
 
-    case "ASISTEN_KADIV":
-      return "approval-stage asisten-kadiv";
+      case "ASISTEN_KADIV":
+        return "approval-stage asisten-kadiv";
 
-    case "KADIV":
-      return "approval-stage kadiv";
+      case "KADIV":
+        return "approval-stage kadiv";
 
-    case "ACCOUNTING":
-      return "approval-stage accounting";
+      case "ACCOUNTING":
+        return "approval-stage accounting";
 
-    case "TAX":
-      return "approval-stage tax";
+      case "TAX":
+        return "approval-stage tax";
 
-    case "SAP":
-      return "approval-stage sap";
+      case "SAP":
+        return "approval-stage sap";
 
-    case "COMPLETED":
-      return "approval-stage completed";
+      case "COMPLETED":
+        return "approval-stage completed";
 
-    default:
-      return "approval-stage";
-  }
-};
+      default:
+        return "approval-stage";
+    }
+  };
 
   // =========================================================
   // CLASS STATUS
@@ -1369,12 +1405,7 @@ function Approval() {
                                 className="approval-process-button"
                                 onClick={() => handleDetail(request)}
                               >
-                                {request.current_stage === "REQUESTER"
-                                  ? "Lanjutkan Draft"
-                                  : request.status === "FORM_APPROVED"
-                                    ? "Input Kode SAP"
-                                    : "Proses"}{" "}
-                                <span>→</span>
+                                Detail
                               </button>
                             </td>
                           )}

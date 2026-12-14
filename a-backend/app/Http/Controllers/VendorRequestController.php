@@ -3681,14 +3681,32 @@ class VendorRequestController extends Controller
                 ], 422);
             }
 
-            $validated = $request->validate([
-                'vendor_code' => [
-                    'required',
-                    'string',
-                    'max:100',
-                    Rule::unique('vendors', 'vendor_code'),
+            $validator = \Illuminate\Support\Facades\Validator::make(
+                $request->all(),
+                [
+                    'vendor_code' => [
+                        'required',
+                        'string',
+                        'regex:/^[0-9]{6}$/',
+                        Rule::unique('vendors', 'vendor_code'),
+                    ],
                 ],
-            ]);
+                [
+                    'vendor_code.required' => 'Vendor Code wajib diisi.',
+                    'vendor_code.string' => 'Vendor Code harus berupa angka.',
+                    'vendor_code.regex' => 'Vendor Code wajib terdiri dari tepat 6 digit angka.',
+                    'vendor_code.unique' => 'Vendor Code sudah digunakan oleh vendor lain. Silakan masukkan Vendor Code yang berbeda.',
+                ]
+            );
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'message' => $validator->errors()->first('vendor_code'),
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $validated = $validator->validated();
         } else {
             // Update Vendor tidak membutuhkan Vendor Code.
             if (!preg_match('/^PENDING_L\d+$/', $currentStatus)) {

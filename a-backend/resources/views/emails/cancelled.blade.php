@@ -1,206 +1,157 @@
 <!DOCTYPE html>
 <html>
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Approval Vendor Dibatalkan</title>
 </head>
 
-<body style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: Arial, Helvetica, sans-serif; color: #333333;">
+<body style="margin:0;padding:0;background-color:#f4f4f4;font-family:Arial,Helvetica,sans-serif;">
 
-    <table width="100%" cellpadding="0" cellspacing="0"
-        style="background-color: #f4f6f9; padding: 30px 15px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f4">
+    <tbody>
         <tr>
-            <td align="center">
+            <td align="center" style="padding:30px 15px;">
 
-                <!-- Card Container -->
-                <table width="100%" cellpadding="0" cellspacing="0"
-                    style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden;">
+                <table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+                    style="border-radius:8px;overflow:hidden;">
 
                     <!-- Header -->
-                    <tr>
-                        <td style="background-color: #1f4e79; padding: 24px 30px; text-align: left;">
-                            <h2 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 600;">
-                                Approval Vendor Dibatalkan
-                            </h2>
+                    <tbody>
+                        <tr>
+                            <td style="background-color:#0b5394;padding:20px;">
+                                <h2 style="margin:0;color:#ffffff;font-size:18px;">
+                                    Approval Vendor Dibatalkan
+                                </h2>
+                            </td>
+                        </tr>
 
-                            <p style="margin: 4px 0 0; color: #d0e1f9; font-size: 13px;">
-                                Vendor Management System (VMS)
-                            </p>
-                        </td>
-                    </tr>
+                        <!-- Body -->
+                        <tr>
+                            <td style="padding:30px;color:#333333;font-size:14px;line-height:1.7;">
 
-                    <!-- Body -->
-                    <tr>
-                        <td style="padding: 30px;">
+                                <p>
+                                    Halo <strong>{{ $recipientName ?? 'Pengguna VMS' }}</strong>,
+                                </p>
 
-                            <p style="margin: 0 0 15px; font-size: 15px;">
-                                Halo <strong>{{ $recipientName ?? 'Pengguna VMS' }}</strong>,
-                            </p>
+                                <p>
+                                    Kami informasikan bahwa persetujuan pada pengajuan
+                                    vendor berikut telah dibatalkan. Pengajuan dikembalikan
+                                    ke tahap sebelumnya untuk dilakukan pemeriksaan atau
+                                    tindak lanjut kembali.
+                                </p>
 
-                            <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #555555;">
-                                Kami informasikan bahwa persetujuan pada pengajuan
-                                vendor berikut telah dibatalkan. Pengajuan dikembalikan
-                                ke tahap sebelumnya untuk dilakukan pemeriksaan atau
-                                tindak lanjut kembali.
-                            </p>
+                                <p>
+                                    Status persetujuan sebelumnya telah dibatalkan.
+                                    Pengajuan kini berada pada tahap yang ditentukan
+                                    untuk proses pemeriksaan atau tindak lanjut.
+                                </p>
 
-                            <!-- Cancellation Information -->
-                            <table width="100%" cellpadding="0" cellspacing="0"
-                                style="margin-bottom: 22px;">
-                                <tr>
-                                    <td style="background-color: #fff7ed; border-left: 4px solid #ea580c; padding: 14px 16px; border-radius: 0 6px 6px 0;">
+                                <h3 style="margin-top:25px;color:#744700;font-size:15px;">
+                                    Detail Pengajuan Vendor
+                                </h3>
 
-                                        <p style="margin: 0 0 4px; font-size: 13px; font-weight: bold; color: #c2410c;">
-                                            Approval Dibatalkan
-                                        </p>
+                                <table width="100%" cellpadding="6" cellspacing="0" border="0"
+                                    style="font-size:14px;">
+                                    <tbody>
+                                        <tr>
+                                            <td width="180">
+                                                <strong>Nomor Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $formNumber ?? '-' }}</td>
+                                        </tr>
 
-                                        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #475569;">
-                                            Status persetujuan sebelumnya telah dibatalkan.
-                                            Silakan perhatikan informasi tahap pengajuan
-                                            dan alasan pembatalan berikut.
-                                        </p>
+                                        <tr>
+                                            <td>
+                                                <strong>Nama Vendor</strong>
+                                            </td>
+                                            <td>: {{ $vendorName ?? '-' }}</td>
+                                        </tr>
 
-                                    </td>
-                                </tr>
-                            </table>
+                                        <tr>
+                                            <td>
+                                                <strong>Jenis Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $requestType ?? '-' }}</td>
+                                        </tr>
 
-                            <!-- Detail Table -->
-                            <table width="100%" cellpadding="12" cellspacing="0"
-                                style="border-collapse: collapse; margin-bottom: 22px; font-size: 14px; border: 1px solid #e2e8f0;">
+                                        <tr>
+                                            <td>
+                                                <strong>Tahap Approval Dibatalkan</strong>
+                                            </td>
+                                            <td>: {{ $cancelledStage ?? '-' }}</td>
+                                        </tr>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;">
-                                        <strong>Nomor Pengajuan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $formNumber ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Dikembalikan ke Tahap</strong>
+                                            </td>
+                                            <td>: {{ $returnedStage ?? '-' }}</td>
+                                        </tr>
 
-                                <tr>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Nama Vendor</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $vendorName ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Tanggal Pembatalan</strong>
+                                            </td>
+                                            <td>: {{ $cancelledAt ?? '-' }}</td>
+                                        </tr>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Jenis Pengajuan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $requestType ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Status Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $statusLabel ?? 'Approval Dibatalkan' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
-                                <tr>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Tahap Approval Dibatalkan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $cancelledStage ?? '-' }}
-                                    </td>
-                                </tr>
+                                <h3 style="margin-top:25px;color:#744700;font-size:15px;">
+                                    Alasan Pembatalan
+                                </h3>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Dikembalikan Ke Tahap</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $returnedStage ?? '-' }}
-                                    </td>
-                                </tr>
+                                <p style="white-space:pre-line;">
+                                    {{ $cancellationReason ?? 'Tidak ada keterangan alasan pembatalan.' }}
+                                </p>
 
-                                <tr>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Tanggal Pembatalan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $cancelledAt ?? '-' }}
-                                    </td>
-                                </tr>
+                                <h3 style="margin-top:25px;color:#744700;font-size:15px;">
+                                    Tindak Lanjut
+                                </h3>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="color: #64748b;">
-                                        <strong>Status Pengajuan</strong>
-                                    </td>
-                                    <td style="color: #0f172a;">
-                                        {{ $statusLabel ?? 'Approval Dibatalkan' }}
-                                    </td>
-                                </tr>
+                                <p>
+                                    Silakan buka aplikasi
+                                    <strong>Vendor Management System (VMS)</strong>
+                                    untuk melihat detail pengajuan dan melakukan
+                                    tindak lanjut sesuai tahap pengajuan yang
+                                    telah ditentukan.
+                                </p>
 
-                            </table>
+                                <p>
+                                    <br>
+                                    Thanks and Regards,
+                                    <br><br>
+                                    <strong>Vendor Management System (VMS)</strong>
+                                </p>
 
-                            <!-- Cancellation Reason -->
-                            <table width="100%" cellpadding="0" cellspacing="0"
-                                style="margin-bottom: 22px;">
-                                <tr>
-                                    <td style="background-color: #fff7ed; border-left: 4px solid #ea580c; padding: 14px 16px; border-radius: 0 6px 6px 0;">
+                            </td>
+                        </tr>
 
-                                        <p style="margin: 0 0 8px; font-size: 13px; font-weight: bold; color: #c2410c;">
-                                            Alasan Pembatalan
-                                        </p>
+                        <!-- Footer -->
+                        <tr>
+                            <td style="background:#f0f0f0;padding:12px;text-align:center;font-size:12px;color:#777;">
+                                *** This is an auto-generated email from VMS. Please do not reply. ***
+                                <br><br>
+                                Copyright © {{ date('Y') }} PT. Infrastruktur Bisnis Sejahtera.
+                                All rights reserved.
+                            </td>
+                        </tr>
 
-                                        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #475569; white-space: pre-line;">
-                                            {{ $cancellationReason ?? 'Tidak ada keterangan alasan pembatalan.' }}
-                                        </p>
-
-                                    </td>
-                                </tr>
-                            </table>
-
-                            <!-- Follow Up -->
-                            <table width="100%" cellpadding="0" cellspacing="0"
-                                style="margin-bottom: 22px;">
-                                <tr>
-                                    <td style="background-color: #f8fafc; border-left: 4px solid #1f4e79; padding: 14px 16px; border-radius: 0 6px 6px 0;">
-
-                                        <p style="margin: 0 0 4px; font-size: 13px; font-weight: bold; color: #1f4e79;">
-                                            Tindak Lanjut
-                                        </p>
-
-                                        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #475569;">
-                                            Silakan buka aplikasi
-                                            <strong>Vendor Management System (VMS)</strong>
-                                            untuk melihat detail pengajuan dan melakukan
-                                            tindak lanjut sesuai tahap yang dituju.
-                                        </p>
-
-                                    </td>
-                                </tr>
-                            </table>
-
-                            <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #333333;">
-                                Terima kasih,
-                            </p>
-
-                            <p style="margin: 0; font-size: 14px; line-height: 1.6; font-weight: bold; color: #1f4e79;">
-                                Vendor Management System (VMS)
-                            </p>
-
-                        </td>
-                    </tr>
-
-                    <!-- Footer -->
-                    <tr>
-                        <td style="background-color: #f8fafc; padding: 16px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
-                            <p style="margin: 0; font-size: 12px; color: #94a3b8;">
-                                Email ini dikirim secara otomatis oleh sistem.
-                                Mohon tidak membalas email ini.
-                            </p>
-                        </td>
-                    </tr>
-
+                    </tbody>
                 </table>
 
             </td>
         </tr>
-    </table>
+    </tbody>
+</table>
 
 </body>
-
 </html>

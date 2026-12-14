@@ -1,181 +1,142 @@
 <!DOCTYPE html>
 <html>
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pembaruan Status Approval Vendor</title>
 </head>
 
-<body style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: Arial, Helvetica, sans-serif; color: #333333;">
+<body style="margin:0;padding:0;background-color:#f4f4f4;font-family:Arial,Helvetica,sans-serif;">
 
-    <table width="100%" cellpadding="0" cellspacing="0"
-        style="background-color: #f4f6f9; padding: 30px 15px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f4">
+    <tbody>
         <tr>
-            <td align="center">
+            <td align="center" style="padding:30px 15px;">
 
-                <!-- Card Container -->
-                <table width="100%" cellpadding="0" cellspacing="0"
-                    style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden;">
+                <table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff"
+                    style="border-radius:8px;overflow:hidden;">
 
                     <!-- Header -->
-                    <tr>
-                        <td style="background-color: #1f4e79; padding: 24px 30px; text-align: left;">
-                            <h2 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 600;">
-                                Pembaruan Status Approval Vendor
-                            </h2>
+                    <tbody>
+                        <tr>
+                            <td style="background-color:#0b5394;padding:20px;">
+                                <h2 style="margin:0;color:#ffffff;font-size:18px;">
+                                    Pembaruan Status Approval Vendor
+                                </h2>
+                            </td>
+                        </tr>
 
-                            <p style="margin: 4px 0 0; color: #d0e1f9; font-size: 13px;">
-                                Vendor Management System (VMS)
-                            </p>
-                        </td>
-                    </tr>
+                        <!-- Body -->
+                        <tr>
+                            <td style="padding:30px;color:#333333;font-size:14px;line-height:1.7;">
 
-                    <!-- Body -->
-                    <tr>
-                        <td style="padding: 30px;">
+                                <p>
+                                    Halo <strong>{{ $requesterName ?? 'Requester' }}</strong>,
+                                </p>
 
-                            <p style="margin: 0 0 15px; font-size: 15px;">
-                                Halo <strong>{{ $requesterName ?? 'Requester' }}</strong>,
-                            </p>
+                                <p>
+                                    Kami informasikan bahwa pengajuan vendor Anda telah
+                                    mendapatkan persetujuan dari tahap
+                                    <strong>{{ $approvedStage ?? '-' }}</strong>.
+                                    Pengajuan akan dilanjutkan ke proses berikutnya
+                                    sesuai alur approval yang berlaku.
+                                </p>
 
-                            <p style="margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #555555;">
-                                Kami informasikan bahwa pengajuan vendor Anda telah
-                                mendapatkan persetujuan dari tahap
-                                <strong>{{ $approvedStage ?? '-' }}</strong>.
-                                Pengajuan akan dilanjutkan ke proses berikutnya sesuai
-                                alur approval yang berlaku.
-                            </p>
+                                <p>
+                                    Tahap pemeriksaan tersebut telah disetujui dan
+                                    pengajuan Anda akan diteruskan ke tahap selanjutnya
+                                    sesuai alur persetujuan.
+                                </p>
 
-                            <!-- Approval Success -->
-                            <table width="100%" cellpadding="0" cellspacing="0"
-                                style="margin-bottom: 22px;">
-                                <tr>
-                                    <td style="background-color: #ecfdf5; border-left: 4px solid #16a34a; padding: 14px 16px; border-radius: 0 6px 6px 0;">
+                                <h3 style="margin-top:25px;color:#744700;font-size:15px;">
+                                    Detail Pengajuan Vendor
+                                </h3>
 
-                                        <p style="margin: 0 0 4px; font-size: 13px; font-weight: bold; color: #15803d;">
-                                            Approval Berhasil
-                                        </p>
+                                <table width="100%" cellpadding="6" cellspacing="0" border="0"
+                                    style="font-size:14px;">
+                                    <tbody>
+                                        <tr>
+                                            <td width="180">
+                                                <strong>Nomor Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $formNumber ?? '-' }}</td>
+                                        </tr>
 
-                                        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #475569;">
-                                            Tahap pemeriksaan telah disetujui.
-                                            Pengajuan Anda akan diteruskan ke tahap
-                                            selanjutnya.
-                                        </p>
+                                        <tr>
+                                            <td>
+                                                <strong>Nama Vendor</strong>
+                                            </td>
+                                            <td>: {{ $vendorName ?? '-' }}</td>
+                                        </tr>
 
-                                    </td>
-                                </tr>
-                            </table>
+                                        <tr>
+                                            <td>
+                                                <strong>Jenis Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $requestType ?? '-' }}</td>
+                                        </tr>
 
-                            <!-- Detail Table -->
-                            <table width="100%" cellpadding="12" cellspacing="0"
-                                style="border-collapse: collapse; margin-bottom: 22px; font-size: 14px; border: 1px solid #e2e8f0;">
+                                        <tr>
+                                            <td>
+                                                <strong>Tahap Disetujui</strong>
+                                            </td>
+                                            <td>: {{ $approvedStage ?? '-' }}</td>
+                                        </tr>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;">
-                                        <strong>Nomor Pengajuan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $formNumber ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Tahap Selanjutnya</strong>
+                                            </td>
+                                            <td>: {{ $nextStage ?? 'Menunggu proses selanjutnya' }}</td>
+                                        </tr>
 
-                                <tr>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Nama Vendor</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $vendorName ?? '-' }}
-                                    </td>
-                                </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Status Pengajuan</strong>
+                                            </td>
+                                            <td>: {{ $statusLabel ?? 'Dalam Proses Approval' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Jenis Pengajuan</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $requestType ?? '-' }}
-                                    </td>
-                                </tr>
+                                <h3 style="margin-top:25px;color:#744700;font-size:15px;">
+                                    Informasi Selanjutnya
+                                </h3>
 
-                                <tr>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Tahap Disetujui</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $approvedStage ?? '-' }}
-                                    </td>
-                                </tr>
+                                <p>
+                                    Silakan pantau perkembangan pengajuan Anda melalui
+                                    aplikasi <strong>Vendor Management System (VMS)</strong>.
+                                    Anda akan menerima notifikasi kembali apabila
+                                    terdapat perubahan status pengajuan.
+                                </p>
 
-                                <tr style="background-color: #f8fafc;">
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #64748b;">
-                                        <strong>Tahap Selanjutnya</strong>
-                                    </td>
-                                    <td style="border-bottom: 1px solid #e2e8f0; color: #0f172a;">
-                                        {{ $nextStage ?? 'Menunggu proses selanjutnya' }}
-                                    </td>
-                                </tr>
+                                <p>
+                                    <br>
+                                    Thanks and Regards,
+                                    <br><br>
+                                    <strong>Vendor Management System (VMS)</strong>
+                                </p>
 
-                                <tr>
-                                    <td style="color: #64748b;">
-                                        <strong>Status Pengajuan</strong>
-                                    </td>
-                                    <td style="color: #0f172a;">
-                                        {{ $statusLabel ?? 'Dalam Proses Approval' }}
-                                    </td>
-                                </tr>
+                            </td>
+                        </tr>
 
-                            </table>
+                        <!-- Footer -->
+                        <tr>
+                            <td style="background:#f0f0f0;padding:12px;text-align:center;font-size:12px;color:#777;">
+                                *** This is an auto-generated email from VMS. Please do not reply. ***
+                                <br><br>
+                                Copyright © {{ date('Y') }} PT. Infrastruktur Bisnis Sejahtera.
+                                All rights reserved.
+                            </td>
+                        </tr>
 
-                            <!-- Next Process -->
-                            <table width="100%" cellpadding="0" cellspacing="0"
-                                style="margin-bottom: 22px;">
-                                <tr>
-                                    <td style="background-color: #f8fafc; border-left: 4px solid #1f4e79; padding: 14px 16px; border-radius: 0 6px 6px 0;">
-
-                                        <p style="margin: 0 0 4px; font-size: 13px; font-weight: bold; color: #1f4e79;">
-                                            Informasi Selanjutnya
-                                        </p>
-
-                                        <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #475569;">
-                                            Silakan pantau perkembangan pengajuan Anda
-                                            melalui aplikasi
-                                            <strong>Vendor Management System (VMS)</strong>.
-                                            Anda akan menerima notifikasi kembali apabila
-                                            terdapat perubahan status pengajuan.
-                                        </p>
-
-                                    </td>
-                                </tr>
-                            </table>
-
-                            <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #333333;">
-                                Terima kasih,
-                            </p>
-
-                            <p style="margin: 0; font-size: 14px; line-height: 1.6; font-weight: bold; color: #1f4e79;">
-                                Vendor Management System (VMS)
-                            </p>
-
-                        </td>
-                    </tr>
-
-                    <!-- Footer -->
-                    <tr>
-                        <td style="background-color: #f8fafc; padding: 16px 30px; text-align: center; border-top: 1px solid #e2e8f0;">
-                            <p style="margin: 0; font-size: 12px; color: #94a3b8;">
-                                Email ini dikirim secara otomatis oleh sistem.
-                                Mohon tidak membalas email ini.
-                            </p>
-                        </td>
-                    </tr>
-
+                    </tbody>
                 </table>
 
             </td>
         </tr>
-    </table>
+    </tbody>
+</table>
 
 </body>
-
 </html>

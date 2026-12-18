@@ -2118,7 +2118,6 @@ function EditVendor() {
           {/* =================================================
               04. TAX
           ================================================= */}
-
           <div
             className={`account-section accordion-section ${
               openSections.tax ? "is-open" : ""

@@ -1060,6 +1060,13 @@
                 $approval = $approvalByStage->get($stage);
                 $actor = $approval->actor ?? null;
 
+                // Identitas orang yang benar-benar melakukan approval
+                $actorName = $approval->acted_by_name
+                ?? $actor->name
+                ?? '-';
+
+                $actorNik = $approval->acted_by_nik ?? '-';
+
                 $isQrStage = in_array($stage, [
                 'REQUESTER',
                 'ASISTEN_KADIV',
@@ -1116,15 +1123,16 @@
                     </div>
 
                     <div class="person">
-                        Name: {{ $actor->name ?? '-' }}<br>
+                        Name: {{ $actorName }}<br>
+                        NIK: {{ $actorNik }}<br>
 
                         Date &amp; Time:
 
                         {{ $approval && $approval->acted_at
-                                ? $approval->acted_at
-                                    ->timezone('Asia/Jakarta')
-                                    ->format('d/m/Y H:i')
-                                : '-' }}
+                        ? $approval->acted_at
+                            ->timezone('Asia/Jakarta')
+                            ->format('d/m/Y H:i')
+                        : '-' }}
 
                         WIB
                     </div>

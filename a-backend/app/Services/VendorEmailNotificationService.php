@@ -28,7 +28,8 @@ class VendorEmailNotificationService
         string $subject,
         string $body,
         ?string $createdBy = null
-    ): void {
+    ): void 
+    { 
         // CEK STATUS PENGIRIMAN EMAIL VMS
         // if (!config('services.vms_email.enabled', true)) {
         //     Log::info('Pengiriman email VMS dinonaktifkan.', [
@@ -225,6 +226,7 @@ class VendorEmailNotificationService
             $createdBy
         );
     }
+
     /*
     |--------------------------------------------------------------------------
     | 5. NOTIFIKASI REJECT KE REQUESTER

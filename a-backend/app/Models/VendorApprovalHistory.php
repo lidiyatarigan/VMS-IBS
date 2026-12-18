@@ -36,8 +36,8 @@ class VendorApprovalHistory extends Model
     {
         return $this->belongsTo(
             User::class,
-            'acted_by_nik',
-            'nik'
+            'acted_by',
+            'id'
         );
     }
 }

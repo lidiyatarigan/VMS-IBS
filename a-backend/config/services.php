@@ -51,8 +51,9 @@ return [
         'endpoint' => env('ENDPOINT_API_POST_EMAIL'),
     ],
 
-    'vms_email' => [
-        //  'enabled' => env('VMS_EMAIL_ENABLED', true),
+    'vms_email' => 
+    [
+        // 'enabled' => env('VMS_EMAIL_ENABLED', true),
         'test_mode' => env('VMS_EMAIL_TEST_MODE', false),
         'test_recipient' => env('VMS_EMAIL_TEST_RECIPIENT'),
     ],

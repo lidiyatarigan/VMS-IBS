@@ -2487,9 +2487,6 @@ class VendorRequestController extends Controller
         }
     }
 
-
-
-
     /*
     |--------------------------------------------------------------------------
     | SAVE TAX DRAFT

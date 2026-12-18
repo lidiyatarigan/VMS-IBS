@@ -406,7 +406,17 @@ function Dashboard() {
   const allPendingRequests = approvalRequests;
 
   // Approved dan Rejected mengikuti riwayat terakhir role.
-  const allApprovedRequests = historyRequests.filter(isApprovedByCurrentRole);
+  // Approved:
+  // Requester hanya menghitung pengajuan yang benar-benar selesai.
+  // Role lainnya tetap mengikuti riwayat approval masing-masing.
+  const allApprovedRequests = isRequester
+    ? historyRequests.filter((request) => {
+        return (
+          normalize(request.current_stage) === "COMPLETED" &&
+          normalize(request.status) === "COMPLETED"
+        );
+      })
+    : historyRequests.filter(isApprovedByCurrentRole);
 
   const allRejectedRequests = rejectedRequests.filter(isRejectedByCurrentRole);
 
@@ -889,13 +899,9 @@ function Dashboard() {
             <thead>
               <tr>
                 <th>VENDOR</th>
-
                 <th>VENDOR CODE</th>
-
                 <th>JENIS</th>
-
                 <th>EMAIL</th>
-
                 <th>TERDAFTAR</th>
               </tr>
             </thead>

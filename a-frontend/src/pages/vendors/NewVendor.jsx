@@ -106,11 +106,33 @@ function NewVendor() {
         }),
       );
 
-      // Tampilkan Draft dan pengajuan yang dikembalikan melalui Cancel Approve
       const activeRequests = requestList.filter((request) => {
         const status = (request.status || "").toUpperCase().trim();
 
-        return status === "DRAFT" || status === "CANCEL_APPROVE";
+        // Semua Draft ditampilkan.
+        if (status === "DRAFT") return true;
+
+        // Status selain Cancel Approve tidak ditampilkan.
+        if (status !== "CANCEL_APPROVE") return false;
+
+        // Cari riwayat Cancel Approve terakhir.
+        const cancelHistory = (request.approval_histories || [])
+          .filter(
+            (history) =>
+              String(history.status || "")
+                .toUpperCase()
+                .trim() === "CANCEL_APPROVE",
+          )
+          .sort(
+            (a, b) => new Date(b.acted_at || 0) - new Date(a.acted_at || 0),
+          )[0];
+
+        // Hanya Cancel Approve dari Asisten Kadiv.
+        return (
+          String(cancelHistory?.approval_stage || "")
+            .toUpperCase()
+            .trim() === "ASISTEN_KADIV"
+        );
       });
 
       setVendors(activeRequests);

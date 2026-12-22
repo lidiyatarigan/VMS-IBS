@@ -160,7 +160,7 @@ function ExistingVendor() {
         if (!response.ok) {
           throw new Error(
             data.message ||
-              `Gagal mengambil data Existing Vendor (HTTP ${response.status}).`,
+              `Gagal mengambil data Vendor List (HTTP ${response.status}).`,
           );
         }
 
@@ -177,7 +177,7 @@ function ExistingVendor() {
         setVendors(list);
       } catch (err) {
         if (err.name !== "AbortError") {
-          console.error("Gagal mengambil Existing Vendor:", err);
+          console.error("Gagal mengambil Vendor List:", err);
           setError(err.message || "Terjadi kesalahan saat mengambil data.");
         }
       } finally {
@@ -400,7 +400,7 @@ function ExistingVendor() {
       // Memuat ulang tabel dari backend setelah import berhasil.
       setRefreshKey((current) => current + 1);
     } catch (err) {
-      console.error("Import Existing Vendor gagal:", err);
+      console.error("Import Vendor List gagal:", err);
 
       const message = err.message || "Terjadi kesalahan saat import.";
 
@@ -420,7 +420,7 @@ function ExistingVendor() {
       {/* HEADER */}
       <div className="existing-vendor-header">
         <div>
-          <h2>Existing Vendor</h2>
+          <h2>Vendor List</h2>
           <p>Kelola data vendor yang sudah terdaftar di sistem.</p>
         </div>
 
@@ -464,18 +464,6 @@ function ExistingVendor() {
             Data Vendor
             <span>{vendors.length}</span>
           </button>
-
-          <button
-            type="button"
-            className={`approval-tab ${activeTab === "REQUESTS" ? "active" : ""}`}
-            onClick={() => {
-              setSearch("");
-              setSearchParams({ tab: "requests" });
-            }}
-          >
-            Pengajuan Update Vendor
-            <span>{existingRequests.length}</span>
-          </button>
         </div>
       )}
 
@@ -497,7 +485,7 @@ function ExistingVendor() {
                   <h5>Import Excel</h5>
 
                   <p>
-                    Impor data Existing Vendor beserta rekening bank dan
+                    Impor data Vendor List beserta rekening bank dan
                     withholding tax melalui template Excel. Data otomatis
                     langsung berstatus Completed tanpa perlu proses approval.
                   </p>
@@ -624,8 +612,8 @@ function ExistingVendor() {
           <div className="existing-vendor-list-card">
             <div className="existing-vendor-list-header">
               <div>
-                <h4>Daftar Existing Vendor</h4>
-                <p>Data seluruh existing vendor.</p>
+                <h4>Vendor List</h4>
+                <p>Data seluruh vendor list.</p>
               </div>
 
               <div className="existing-vendor-total">
@@ -635,7 +623,7 @@ function ExistingVendor() {
 
             {loading ? (
               <div className="existing-vendor-empty">
-                Memuat data Existing Vendor...
+                Memuat data Vendor List...
               </div>
             ) : error ? (
               <div className="alert alert-danger m-3" role="alert">
@@ -654,7 +642,7 @@ function ExistingVendor() {
                 <h5>
                   {search
                     ? "Vendor tidak ditemukan"
-                    : "Belum ada Existing Vendor"}
+                    : "Belum ada Vendor List"}
                 </h5>
                 <p>
                   {search
@@ -744,7 +732,7 @@ function ExistingVendor() {
             <div>
               <h4>Daftar Pengajuan Update Vendor</h4>
               <p>
-                Seluruh pengajuan perubahan data Existing Vendor beserta status
+                Seluruh pengajuan perubahan data Vndor List beserta status
                 antrean persetujuan workflow.
               </p>
             </div>

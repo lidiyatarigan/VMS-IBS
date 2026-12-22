@@ -252,7 +252,7 @@ export function DashboardLayout() {
       path.startsWith("/vendor-requests/")
     ) {
       return {
-        title: "Existing Vendor",
+        title: "Vendor List",
         description: "Kelola perubahan data vendor yang sudah terdaftar",
       };
     }
@@ -478,7 +478,7 @@ export function DashboardLayout() {
               onClick={() => navigateFromSidebar("/vendors/existing")}
             >
               <NavIcon name="existing" />
-              {sidebarOpen && <span>Existing Vendor</span>}
+              {sidebarOpen && <span>Vendor List</span>}
             </button>
           )}
 

@@ -115,15 +115,48 @@ const getLatestRoleHistory = (request, role, expectedStatus) => {
 };
 
 const formatHistoryDate = (history) => {
-  if (!history?.created_at) return "-";
+  const dateValue = history?.acted_at || history?.created_at;
+  if (!dateValue) return "-";
 
-  return new Date(history.created_at).toLocaleString("id-ID", {
+  return new Date(dateValue).toLocaleString("id-ID", {
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
+};
+
+const getSortedRequestHistories = (request) => {
+  return [...getRequestHistories(request)].sort((a, b) => {
+    const dateA = new Date(a.acted_at || a.created_at || 0).getTime();
+    const dateB = new Date(b.acted_at || b.created_at || 0).getTime();
+
+    if (dateA !== dateB) return dateA - dateB;
+    return Number(a.id || 0) - Number(b.id || 0);
+  });
+};
+
+const getHistoryStatusLabel = (status) => {
+  const value = normalize(status);
+
+  if (value === "APPROVED" || value === "COMPLETED" || value === "APPROVED (COMPLETED)") {
+    return "Approved";
+  }
+  if (value === "REJECTED") return "Rejected";
+  if (value === "CANCEL_APPROVE" || value === "CANCEL APPROVE") return "Cancel Approve";
+
+  return status || "Aktivitas";
+};
+
+const getHistoryStatusClass = (status) => {
+  const value = normalize(status);
+  if (value === "APPROVED" || value === "COMPLETED" || value === "APPROVED (COMPLETED)") {
+    return "approved";
+  }
+  if (value === "REJECTED") return "rejected";
+  if (value === "CANCEL_APPROVE" || value === "CANCEL APPROVE") return "cancel";
+  return "default";
 };
 
 const hasReachedRoleStage = (request, role) => {
@@ -292,6 +325,7 @@ function Approval() {
   const [requests, setRequests] = useState([]);
   const [historyRequests, setHistoryRequests] = useState([]);
   const [rejectedRequests, setRejectedRequests] = useState([]);
+  const [selectedHistoryRequest, setSelectedHistoryRequest] = useState(null);
 
   const tabParam = normalize(searchParams.get("tab"));
 
@@ -670,16 +704,22 @@ function Approval() {
     }
 
     // KHUSUS REQUESTER:
-    // Tampilkan pengajuan New dan Update yang sudah selesai sampai SAP.
+    // Tampilkan pengajuan yang sudah selesai sampai SAP, serta pengajuan
+    // milik Requester yang memiliki riwayat Cancel Approve.
     if (isRequester) {
       return historyRequests.filter((request) => {
         const status = normalize(request.status);
         const stage = normalize(request.current_stage);
+        const histories = getRequestHistories(request);
+
+        const isCompleted = stage === "COMPLETED" && status === "COMPLETED";
+        const hasCancelApprove = histories.some(
+          (history) => normalize(history.status) === "CANCEL_APPROVE",
+        );
 
         return (
           getApprovalType(request) !== null &&
-          stage === "COMPLETED" &&
-          status === "COMPLETED"
+          (isCompleted || hasCancelApprove)
         );
       });
     }
@@ -1209,6 +1249,7 @@ function Approval() {
                       <th>Email</th>
                       <th>Tahap</th>
                       <th>Status</th>
+                      <th width="100">History</th>
                       <th width="100">PDF</th>
                       {!isRequester && <th width="120">Aksi</th>}
                     </tr>
@@ -1258,6 +1299,17 @@ function Approval() {
                                 ? "Menunggu Kode SAP"
                                 : request.status || "-"}
                             </span>
+                          </td>
+
+                          <td>
+                            <button
+                              type="button"
+                              className="approval-history-button"
+                              onClick={() => setSelectedHistoryRequest(request)}
+                              style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#334155", borderRadius: "7px", padding: "6px 10px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                            >
+                              Detail
+                            </button>
                           </td>
 
                           <td>
@@ -1342,6 +1394,7 @@ function Approval() {
                     <th>PIC Vendor</th>
                     <th>Email</th>
                     <th>Tanggal Selesai</th>
+                    <th width="100">History</th>
                     <th width="120">PDF</th>
                     {!isRequester && <th width="100">Aksi</th>}
                   </tr>
@@ -1364,7 +1417,16 @@ function Approval() {
                           "Approved (Completed)",
                         );
 
-                      const approvedAt = formatHistoryDate(approvedHistory);
+                      const latestCancelApprove = getSortedRequestHistories(request)
+                        .filter(
+                          (history) =>
+                            normalize(history.status) === "CANCEL_APPROVE",
+                        )
+                        .slice(-1)[0];
+
+                      const approvedAt = formatHistoryDate(
+                        approvedHistory || (isRequester ? latestCancelApprove : null),
+                      );
 
                       return (
                         <tr key={request.id}>
@@ -1391,9 +1453,20 @@ function Approval() {
                           <td>
                             <button
                               type="button"
+                              className="approval-history-button"
+                              onClick={() => setSelectedHistoryRequest(request)}
+                              style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#334155", borderRadius: "7px", padding: "6px 10px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                            >
+                              Detail
+                            </button>
+                          </td>
+
+                          <td>
+                            <button
+                              type="button"
                               className="approval-pdf-button"
                               onClick={() => handleViewPdf(request.id)}
-                            >
+                            > 
                               📄 PDF
                             </button>
                           </td>
@@ -1417,7 +1490,7 @@ function Approval() {
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>
-                      <td colSpan={isRequester ? 7 : 8}>
+                      <td colSpan={isRequester ? 8 : 9}>
                         <div className="approval-empty">
                           <div className="approval-empty-icon">✓</div>
 
@@ -1485,6 +1558,7 @@ function Approval() {
                     <th>Tahap Ditolak</th>
                     <th>Alasan Penolakan</th>
                     <th>Tanggal Ditolak</th>
+                    <th width="100">History</th>
                     <th width="100">PDF</th>
                     {!isRequester && <th width="100">Aksi</th>}
                   </tr>
@@ -1572,6 +1646,17 @@ function Approval() {
                           <td>
                             <button
                               type="button"
+                              className="approval-history-button"
+                              onClick={() => setSelectedHistoryRequest(request)}
+                              style={{ border: "1px solid #cbd5e1", background: "#fff", color: "#334155", borderRadius: "7px", padding: "6px 10px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                            >
+                              Detail
+                            </button>
+                          </td>
+
+                          <td>
+                            <button
+                              type="button"
                               className="approval-pdf-button"
                               onClick={() => handleViewPdf(request.id)}
                             >
@@ -1598,7 +1683,7 @@ function Approval() {
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>
-                      <td colSpan={isRequester ? 8 : 9}>
+                      <td colSpan={isRequester ? 10 : 11}>
                         <div className="approval-empty">
                           <div className="approval-empty-icon">✓</div>
 
@@ -1617,6 +1702,140 @@ function Approval() {
           )}
         </div>
       )}
+
+      {/* =====================================================
+          MODAL APPROVAL WORKFLOW HISTORY
+      ===================================================== */}
+      {selectedHistoryRequest && (() => {
+        const histories = getSortedRequestHistories(selectedHistoryRequest);
+        const vendor = getRequestVendorData(selectedHistoryRequest);
+
+        return (
+          <div
+            className="approval-history-modal-overlay"
+            onClick={() => setSelectedHistoryRequest(null)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 9999,
+              background: "rgba(15, 23, 42, 0.58)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "20px",
+            }}
+          >
+            <div
+              className="approval-history-modal"
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                width: "min(760px, 100%)",
+                maxHeight: "85vh",
+                overflowY: "auto",
+                background: "#fff",
+                borderRadius: "14px",
+                padding: "24px",
+                boxShadow: "0 20px 60px rgba(0,0,0,.25)",
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "16px", alignItems: "flex-start", marginBottom: "6px" }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "#1e293b", fontSize: "20px" }}>
+                    Approval Workflow History
+                  </h3>
+                  <p style={{ margin: "6px 0 0", color: "#64748b", fontSize: "13px" }}>
+                    {vendor.nama_perusahaan || `Request #${selectedHistoryRequest.id}`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedHistoryRequest(null)}
+                  aria-label="Tutup history"
+                  style={{ border: 0, background: "#f1f5f9", color: "#475569", borderRadius: "8px", width: "34px", height: "34px", cursor: "pointer", fontSize: "20px", lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              </div>
+
+              <div style={{ color: "#64748b", fontSize: "12px", marginBottom: "20px" }}>
+                {getApprovalTypeLabel(selectedHistoryRequest)} · Request #{selectedHistoryRequest.id}
+              </div>
+
+              {histories.length === 0 ? (
+                <div style={{ padding: "28px 16px", textAlign: "center", background: "#f8fafc", borderRadius: "10px", color: "#64748b", fontSize: "13px" }}>
+                  Belum ada riwayat aktivitas approval untuk pengajuan ini.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
+                  {histories.map((history, index) => {
+                    const actorName = history.acted_by_name || history.actor?.name || "Nama tidak tersedia";
+                    const actorNik = history.acted_by_nik || history.actor?.nik;
+                    const actorEmail = history.acted_by_email || history.actor?.email;
+                    const statusClass = getHistoryStatusClass(history.status);
+                    const statusColor = statusClass === "approved"
+                      ? { background: "#dcfce7", color: "#166534" }
+                      : statusClass === "rejected"
+                        ? { background: "#fee2e2", color: "#991b1b" }
+                        : statusClass === "cancel"
+                          ? { background: "#fef3c7", color: "#92400e" }
+                          : { background: "#e2e8f0", color: "#334155" };
+
+                    return (
+                      <div key={history.id || `${history.approval_stage}-${index}`} style={{ display: "grid", gridTemplateColumns: "22px 1fr", columnGap: "12px" }}>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                          <span style={{ width: "12px", height: "12px", borderRadius: "50%", background: statusClass === "approved" ? "#16a34a" : statusClass === "rejected" ? "#dc2626" : statusClass === "cancel" ? "#d97706" : "#64748b", marginTop: "5px", flexShrink: 0 }} />
+                          {index < histories.length - 1 && <span style={{ width: "2px", flex: 1, minHeight: "85px", background: "#e2e8f0" }} />}
+                        </div>
+
+                        <div style={{ paddingBottom: "22px" }}>
+                          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "7px" }}>
+                            <strong style={{ color: "#1e293b", fontSize: "14px" }}>
+                              {getStageLabel(history.approval_stage || "-")}
+                            </strong>
+                            <span style={{ ...statusColor, borderRadius: "20px", padding: "3px 9px", fontSize: "11px", fontWeight: 600 }}>
+                              {getHistoryStatusLabel(history.status)}
+                            </span>
+                          </div>
+
+                          <div style={{ color: "#334155", fontSize: "13px", fontWeight: 600 }}>
+                            {actorName}
+                          </div>
+                          {(actorNik || actorEmail) && (
+                            <div style={{ color: "#64748b", fontSize: "12px", marginTop: "2px" }}>
+                              {[actorNik ? `NIK: ${actorNik}` : null, actorEmail].filter(Boolean).join(" · ")}
+                            </div>
+                          )}
+                          <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "5px" }}>
+                            {formatHistoryDate(history)}
+                          </div>
+                          {history.notes && (
+                            <div style={{ marginTop: "9px", padding: "10px 12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", color: "#475569", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                              <strong style={{ display: "block", marginBottom: "3px", color: "#334155" }}>
+                                {statusClass === "cancel" ? "Alasan Cancel Approve" : statusClass === "rejected" ? "Alasan Penolakan" : "Catatan"}
+                              </strong>
+                              {history.notes}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedHistoryRequest(null)}
+                  style={{ border: 0, borderRadius: "8px", padding: "9px 18px", background: "#1e40af", color: "#fff", fontWeight: 600, cursor: "pointer" }}
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

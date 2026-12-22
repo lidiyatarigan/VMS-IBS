@@ -968,9 +968,6 @@ class VendorRequestController extends Controller
             }
         }
 
-
-
-
         if ($stage === 'REQUESTER' && !$isAdmin) {
             $query->whereNotIn('status', [
                 'DRAFT',
@@ -979,7 +976,6 @@ class VendorRequestController extends Controller
                 'DONE',
                 'REJECTED',
                 'CANCEL_APPROVAL',
-                'CANCEL_APPROVE',
                 'CANCELLED',
                 'CANCELED',
             ]);
@@ -991,8 +987,6 @@ class VendorRequestController extends Controller
         } else {
             $query->where('current_stage', $stage);
         }
-
-
         /*
 |--------------------------------------------------------------------------
 | FILTER STATUS UNTUK APPROVER

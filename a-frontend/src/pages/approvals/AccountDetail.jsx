@@ -907,7 +907,7 @@ function AccountDetail() {
 
     showAlert({
       type: "warning",
-      title: "Kirim Data Accounting?",
+      title: "Kirim Data ke TAX?",
       message:
         "Apakah kamu yakin ingin menyimpan data Accounting dan mengirim pengajuan vendor ke tahap selanjutnya?",
       confirmText: "Ya, Kirim",

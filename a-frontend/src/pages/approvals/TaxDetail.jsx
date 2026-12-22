@@ -593,7 +593,7 @@ function TaxDetail() {
 
     showAlert({
       type: "warning",
-      title: "Kirim Data Tax?",
+      title: "Kirim Data ke SAP?",
       message:
         "Data Tax akan disimpan dan approval diteruskan ke tahap berikutnya.",
       confirmText: "Ya, Kirim",

@@ -151,6 +151,17 @@ class NewVendorImportController extends Controller
                     continue;
                 }
 
+                if (!preg_match('/^\d{1,6}$/', $ref)) {
+                    $errors[] = [
+                        'sheet' => 'Vendors',
+                        'row' => $rowNumber,
+                        'field' => 'vendor_ref',
+                        'message' => 'vendor_ref harus berupa angka dengan maksimal 6 digit.',
+                    ];
+
+                    continue;
+                }
+
                 if (isset($vendorsByRef[$ref])) {
                     $errors[] = [
                         'sheet' => 'Vendors',
@@ -278,7 +289,7 @@ class NewVendorImportController extends Controller
                         'message' => "Kode Payment Term '{$paymentTermCode}' tidak ditemukan di master database.",
                     ];
                 } else {
-                    if (
+                    if ( 
                         strtolower(trim($paymentTerm->name)) === 'other'
                         && blank($row['payment_term_other'] ?? null)
                     ) {
@@ -305,6 +316,28 @@ class NewVendorImportController extends Controller
 
                 if ($ref === '' && count($vendorsByRef) === 1) {
                     $ref = (string) array_key_first($vendorsByRef);
+                }
+
+                if ($ref === '') {
+                    $errors[] = [
+                        'sheet' => 'BankAccounts',
+                        'row' => $rowNumber,
+                        'field' => 'vendor_ref',
+                        'message' => 'vendor_ref wajib diisi.',
+                    ];
+
+                    continue;
+                }
+
+                if (!preg_match('/^\d{1,6}$/', $ref)) {
+                    $errors[] = [
+                        'sheet' => 'BankAccounts',
+                        'row' => $rowNumber,
+                        'field' => 'vendor_ref',
+                        'message' => 'vendor_ref harus berupa angka dengan maksimal 6 digit.',
+                    ];
+
+                    continue;
                 }
 
                 if ($ref === '' || !isset($vendorsByRef[$ref])) {

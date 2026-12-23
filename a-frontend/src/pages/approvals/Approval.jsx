@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import "./Approval.css";
-import { API_BASE_URL, getPdfUrl, getAuthHeaders } from "../../api/config";
+import { API_BASE_URL, getAuthHeaders } from "../../api/config";
 
 // =========================================================
 // HELPER DATA REQUEST
@@ -135,48 +135,6 @@ const getSortedRequestHistories = (request) => {
     if (dateA !== dateB) return dateA - dateB;
     return Number(a.id || 0) - Number(b.id || 0);
   });
-};
-
-// =========================================================
-// CEK APPROVAL ROLE YANG MASIH VALID
-// =========================================================
-
-const getLatestValidRoleApprovalHistory = (request, role) => {
-  const stages = ROLE_APPROVAL_STAGES[role];
-
-  if (!stages) return null;
-
-  const histories = getSortedRequestHistories(request);
-
-  // Ambil riwayat approval milik role yang sedang login.
-  const roleHistories = histories.filter((history) =>
-    stages.includes(normalize(history.approval_stage)),
-  );
-
-  const latestRoleHistory = roleHistories[roleHistories.length - 1];
-
-  if (!latestRoleHistory) return null;
-
-  const approvedStatuses = ["APPROVED", "COMPLETED", "APPROVED (COMPLETED)"];
-
-  if (!approvedStatuses.includes(normalize(latestRoleHistory.status))) {
-    return null;
-  }
-
-  // Cari Cancel Approve yang terjadi setelah approval role tersebut.
-  const approvalIndex = histories.findIndex(
-    (history) => history.id === latestRoleHistory.id,
-  );
-
-  const hasLaterCancelApprove = histories.some(
-    (history, index) =>
-      index > approvalIndex &&
-      ["CANCEL_APPROVE", "CANCEL APPROVE"].includes(normalize(history.status)),
-  );
-
-  if (hasLaterCancelApprove) return null;
-
-  return latestRoleHistory;
 };
 
 const getHistoryStatusLabel = (status) => {
@@ -735,7 +693,7 @@ function Approval() {
 
   const visibleHistoryRequests = useMemo(() => {
     // KHUSUS SAP:
-    // Hanya tampilkan vendor yang sudah COMPLETED
+    // Hanya tampilkan pengajuan yang sudah COMPLETED
     // dan sudah memiliki Vendor Code.
     if (userRole === "SAP") {
       return historyRequests.filter((request) => {
@@ -755,26 +713,24 @@ function Approval() {
     }
 
     // KHUSUS REQUESTER:
-    // Hanya tampilkan pengajuan yang sudah selesai sampai tahap SAP.
+    // Hanya tampilkan pengajuan yang benar-benar sudah COMPLETED.
     if (isRequester) {
       return historyRequests.filter((request) => {
-        const status = normalize(request.status);
-        const stage = normalize(request.current_stage);
-
         return (
           getApprovalType(request) !== null &&
-          stage === "COMPLETED" &&
-          status === "COMPLETED"
+          normalize(request.current_stage) === "COMPLETED" &&
+          normalize(request.status) === "COMPLETED"
         );
       });
     }
 
     // ROLE LAINNYA: PERTAHANKAN FILTER SEBELUMNYA.
-    // ROLE SELAIN REQUESTER DAN SAP
-    // Hanya tampilkan approval terakhir yang masih valid.
-    return historyRequests.filter((request) => {
-      return getLatestValidRoleApprovalHistory(request, userRole) !== null;
-    });
+    return historyRequests.filter(
+      (request) =>
+        getLatestRoleHistory(request, userRole, "APPROVED") ||
+        getLatestRoleHistory(request, userRole, "COMPLETED") ||
+        getLatestRoleHistory(request, userRole, "Approved (Completed)"),
+    );
   }, [historyRequests, userRole, isRequester]);
 
   const visibleRejectedRequests = useMemo(() => {
@@ -1025,61 +981,6 @@ function Approval() {
   };
 
   // =========================================================
-  // VIEW PDF
-  // =========================================================
-
-  const handleViewPdf = async (requestId) => {
-    try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        alert("Session login tidak ditemukan. Silakan login kembali.");
-        return;
-      }
-
-      const pdfUrl = getPdfUrl(requestId);
-
-      console.log("PDF URL:", pdfUrl);
-      console.log("Request ID:", requestId);
-
-      const response = await fetch(pdfUrl, {
-        method: "GET",
-        headers: getAuthHeaders(false, {
-          Accept: "application/pdf",
-        }),
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-
-        console.error("PDF HTTP Status:", response.status);
-        console.error("PDF Error Response:", errorText);
-
-        alert(`PDF gagal dibuka. HTTP ${response.status}.`);
-        return;
-      }
-
-      const blob = await response.blob();
-
-      if (blob.type && !blob.type.includes("pdf")) {
-        console.error("Response bukan PDF:", blob.type);
-        alert("Server tidak mengembalikan file PDF.");
-        return;
-      }
-
-      const objectUrl = window.URL.createObjectURL(blob);
-      window.open(objectUrl, "_blank");
-
-      setTimeout(() => {
-        window.URL.revokeObjectURL(objectUrl);
-      }, 60000);
-    } catch (error) {
-      console.error("Error membuka PDF:", error);
-      alert("Terjadi kesalahan saat membuka PDF.");
-    }
-  };
-
-  // =========================================================
   // SEARCH ENTER
   // =========================================================
 
@@ -1294,8 +1195,7 @@ function Approval() {
                       <th>Tahap</th>
                       <th>Status</th>
                       <th width="100">History</th>
-                      <th width="100">PDF</th>
-                      {!isRequester && <th width="120">Aksi</th>}
+                      <th width="120">Aksi</th>
                     </tr>
                   </thead>
 
@@ -1368,29 +1268,19 @@ function Approval() {
                           <td>
                             <button
                               type="button"
-                              className="approval-pdf-button"
-                              onClick={() => handleViewPdf(request.id)}
+                              className="approval-process-button"
+                              onClick={() => handleDetail(request)}
                             >
-                              📄 PDF
-                            </button>
-                          </td>
-
-                          {!isRequester && (
-                            <td>
-                              <button
-                                type="button"
-                                className="approval-process-button"
-                                onClick={() => handleDetail(request)}
-                              >
-                                {requestStage === "REQUESTER"
+                              {isRequester
+                                ? "Detail"
+                                : requestStage === "REQUESTER"
                                   ? "Lanjutkan Draft"
                                   : request.status === "FORM_APPROVED"
                                     ? "Input Kode SAP"
-                                    : "Proses"}{" "}
-                                <span>→</span>
-                              </button>
-                            </td>
-                          )}
+                                    : "Proses"}
+                              <span> →</span>
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -1448,8 +1338,7 @@ function Approval() {
                     <th>Email</th>
                     <th>Tanggal Selesai</th>
                     <th width="100">History</th>
-                    <th width="120">PDF</th>
-                    {!isRequester && <th width="100">Aksi</th>}
+                    <th width="120">Aksi</th>
                   </tr>
                 </thead>
 
@@ -1461,9 +1350,14 @@ function Approval() {
                     .map((request, index) => {
                       const vendor = getRequestVendorData(request);
 
-                      const approvedHistory = isRequester
-                        ? null
-                        : getLatestValidRoleApprovalHistory(request, userRole);
+                      const approvedHistory =
+                        getLatestRoleHistory(request, userRole, "APPROVED") ||
+                        getLatestRoleHistory(request, userRole, "COMPLETED") ||
+                        getLatestRoleHistory(
+                          request,
+                          userRole,
+                          "Approved (Completed)",
+                        );
 
                       const latestCancelApprove = getSortedRequestHistories(
                         request,
@@ -1524,24 +1418,12 @@ function Approval() {
                           <td>
                             <button
                               type="button"
-                              className="approval-pdf-button"
-                              onClick={() => handleViewPdf(request.id)}
+                              className="approval-process-button"
+                              onClick={() => handleDetail(request)}
                             >
-                              📄 PDF
+                              Detail
                             </button>
                           </td>
-
-                          {!isRequester && (
-                            <td>
-                              <button
-                                type="button"
-                                className="approval-process-button"
-                                onClick={() => handleDetail(request)}
-                              >
-                                Detail
-                              </button>
-                            </td>
-                          )}
                         </tr>
                       );
                     })}
@@ -1550,7 +1432,7 @@ function Approval() {
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>
-                      <td colSpan={isRequester ? 8 : 9}>
+                      <td colSpan={8}>
                         <div className="approval-empty">
                           <div className="approval-empty-icon">✓</div>
 
@@ -1619,8 +1501,7 @@ function Approval() {
                     <th>Alasan Penolakan</th>
                     <th>Tanggal Ditolak</th>
                     <th width="100">History</th>
-                    <th width="100">PDF</th>
-                    {!isRequester && <th width="100">Aksi</th>}
+                    <th width="120">Aksi</th>
                   </tr>
                 </thead>
 
@@ -1726,24 +1607,12 @@ function Approval() {
                           <td>
                             <button
                               type="button"
-                              className="approval-pdf-button"
-                              onClick={() => handleViewPdf(request.id)}
+                              className="existing-detail-button"
+                              onClick={() => handleDetail(request)}
                             >
-                              📄 PDF
+                              Detail
                             </button>
                           </td>
-
-                          {!isRequester && (
-                            <td>
-                              <button
-                                type="button"
-                                className="existing-detail-button"
-                                onClick={() => handleDetail(request)}
-                              >
-                                Detail
-                              </button>
-                            </td>
-                          )}
                         </tr>
                       );
                     })}
@@ -1752,7 +1621,7 @@ function Approval() {
                     matchesSearch(request, search.trim().toLowerCase()),
                   ).length === 0 && (
                     <tr>
-                      <td colSpan={isRequester ? 10 : 11}>
+                      <td colSpan={10}>
                         <div className="approval-empty">
                           <div className="approval-empty-icon">✓</div>
 

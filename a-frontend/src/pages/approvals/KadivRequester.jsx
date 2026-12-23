@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import "./KadivRequester.css";
-import { API_BASE_URL as API, getStorageUrl } from "../../api/config";
+import {
+  API_BASE_URL as API,
+  getStorageUrl,
+  getPdfUrl,
+} from "../../api/config";
 import { AlertModal } from "../../components/common/AlertModal";
 import VendorDocumentsList from "../../components/vendors/VendorDocumentsList";
 
@@ -32,6 +36,14 @@ function KadivDetail() {
   const [cancelReason, setCancelReason] = useState("");
 
   const [cancelApproveInfo, setCancelApproveInfo] = useState(null);
+
+  const [searchParams] = useSearchParams();
+
+  const isRequesterView = searchParams.get("mode") === "view";
+
+  const [accountGroups, setAccountGroups] = useState([]);
+  const [reconAccounts, setReconAccounts] = useState([]);
+  const [withholdingTaxes, setWithholdingTaxes] = useState([]);
 
   const [modal, setModal] = useState({
     open: false,
@@ -108,6 +120,59 @@ function KadivDetail() {
 
   const handleBack = () => {
     navigate(targetApprovalUrl);
+  };
+
+  const handleViewPdf = async () => {
+    // Buka tab terlebih dahulu agar tidak diblokir browser.
+    const pdfWindow = window.open("about:blank", "_blank");
+
+    if (!pdfWindow) {
+      showAlert({
+        type: "error",
+        title: "PDF Tidak Dapat Dibuka",
+        message: "Izinkan pop-up pada browser untuk membuka PDF.",
+        confirmText: "Mengerti",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(getPdfUrl(id), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/pdf",
+        },
+      });
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+
+        throw new Error(
+          result.message || `Gagal mengambil PDF (${response.status}).`,
+        );
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.type.includes("pdf")) {
+        throw new Error("Respons server bukan file PDF.");
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+      pdfWindow.location.href = pdfUrl;
+    } catch (err) {
+      console.error("Gagal membuka PDF:", err);
+
+      pdfWindow.close();
+
+      showAlert({
+        type: "error",
+        title: "Gagal Membuka PDF",
+        message: err.message || "Terjadi kesalahan saat membuka PDF.",
+        confirmText: "Mengerti",
+      });
+    }
   };
 
   // ==========================================
@@ -326,6 +391,50 @@ function KadivDetail() {
   }, [token]);
 
   // ==========================================
+  // MASTER ACCOUNTING DAN TAX
+  // ==========================================
+
+  useEffect(() => {
+    const fetchMasterData = async () => {
+      const fetchMaster = async (endpoint, setter) => {
+        try {
+          const response = await fetch(`${API}/${endpoint}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/json",
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error(`Gagal mengambil ${endpoint}`);
+          }
+
+          const result = await response.json();
+
+          setter(
+            Array.isArray(result)
+              ? result
+              : Array.isArray(result.data)
+                ? result.data
+                : [],
+          );
+        } catch (err) {
+          console.error(`Master ${endpoint}:`, err);
+          setter([]);
+        }
+      };
+
+      await Promise.all([
+        fetchMaster("account-groups", setAccountGroups),
+        fetchMaster("recon-accounts", setReconAccounts),
+        fetchMaster("withholding-taxes", setWithholdingTaxes),
+      ]);
+    };
+
+    fetchMasterData();
+  }, [token]);
+
+  // ==========================================
   // HELPER
   // ==========================================
 
@@ -390,6 +499,73 @@ function KadivDetail() {
     ...vendor,
     ...newData,
   };
+
+  // ==========================================
+  // DATA ACCOUNTING, TAX, DAN SAP
+  // ==========================================
+
+  const getMasterLabel = (items, id) => {
+    if (id === null || id === undefined || id === "") return "";
+
+    const found = items.find((item) => String(item.id) === String(id));
+
+    if (!found) return "";
+
+    return [found.code, found.name || found.description || found.label]
+      .filter(Boolean)
+      .join(" - ");
+  };
+
+  const accountGroupLabel = displayVendor.account_group_other
+    ? `Other - ${displayVendor.account_group_other}`
+    : value(
+        getRelationName(displayVendor.account_group),
+        getMasterLabel(accountGroups, displayVendor.account_group_id),
+        displayVendor.account_group_name,
+      );
+
+  const reconAccountLabel = displayVendor.recon_account_other
+    ? `Other - ${displayVendor.recon_account_other}`
+    : value(
+        getRelationName(displayVendor.recon_account),
+        getMasterLabel(reconAccounts, displayVendor.recon_account_id),
+        displayVendor.recon_account_name,
+      );
+
+  const rawWithholdingTaxIds =
+    displayVendor.withholding_tax_ids ??
+    displayVendor.withholdingTaxes?.map((item) => item.id) ??
+    [];
+
+  const withholdingTaxIds = Array.isArray(rawWithholdingTaxIds)
+    ? rawWithholdingTaxIds
+    : [];
+
+  const withholdingTaxLabels = withholdingTaxIds
+    .map((id) => {
+      const found = withholdingTaxes.find(
+        (item) => String(item.id) === String(id),
+      );
+
+      return found
+        ? [found.code, found.name || found.description]
+            .filter(Boolean)
+            .join(" - ")
+        : "";
+    })
+    .filter(Boolean);
+
+  const vendorCode = value(
+    displayVendor.vendor_code,
+    vendor.vendor_code,
+    requestData?.vendor_code,
+  );
+
+  const companyCodePurchOrg = value(
+    displayVendor.company_code_purch_org,
+    vendor.company_code_purch_org,
+    "1200 / 1300 (All Comp. Code)",
+  );
 
   const diffMap =
     requestData?.diff_data && typeof requestData.diff_data === "object"
@@ -1313,11 +1489,24 @@ function KadivDetail() {
           ====================================== */}
 
           <div className="procurement-section">
-            <h5 className="procurement-section-title">Data Perusahaan</h5>
+            <div className="kadiv-company-section-header">
+              <div>
+                <h5 className="procurement-section-title">Data Perusahaan</h5>
 
-            <p className="procurement-section-description">
-              Informasi utama perusahaan vendor
-            </p>
+                <p className="procurement-section-description">
+                  Informasi utama perusahaan vendor
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleViewPdf}
+                className="kadiv-view-pdf-button"
+              >
+                <i className="bi bi-file-earmark-pdf-fill"></i>
+                <span>Lihat PDF</span>
+              </button>
+            </div>
 
             <div className="row procurement-detail-row">
               <Input
@@ -1509,6 +1698,88 @@ function KadivDetail() {
                   Belum ada kategori dan subkategori.
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* ======================================
+    ACCOUNTING
+====================================== */}
+
+          <div className="procurement-section">
+            <h5 className="procurement-section-title">Accounting</h5>
+
+            <p className="procurement-section-description">
+              Informasi account group dan reconciliation account vendor.
+            </p>
+
+            <div className="row procurement-detail-row">
+              <Input
+                label="Account Group"
+                data={accountGroupLabel}
+                fieldKey="account_group_id"
+              />
+
+              <Input
+                label="Recon Account"
+                data={reconAccountLabel}
+                fieldKey="recon_account_id"
+              />
+
+              <Input
+                label="Payment Method"
+                data={displayVendor.payment_method}
+                fieldKey="payment_method"
+              />
+            </div>
+          </div>
+
+          {/* ======================================
+    TAX
+====================================== */}
+
+          <div className="procurement-section">
+            <h5 className="procurement-section-title">Tax</h5>
+
+            <p className="procurement-section-description">
+              Informasi withholding tax vendor.
+            </p>
+
+            <div className="row procurement-detail-row">
+              <TextArea
+                label="Withholding Tax"
+                data={
+                  withholdingTaxLabels.length > 0
+                    ? withholdingTaxLabels.join(", ")
+                    : ""
+                }
+                fieldKey="withholding_tax_ids"
+              />
+            </div>
+          </div>
+
+          {/* ======================================
+    SAP
+====================================== */}
+
+          <div className="procurement-section">
+            <h5 className="procurement-section-title">SAP</h5>
+
+            <p className="procurement-section-description">
+              Informasi kode vendor dan company code untuk integrasi SAP.
+            </p>
+
+            <div className="row procurement-detail-row">
+              <Input
+                label="Company Code / Purchasing Organization"
+                data={companyCodePurchOrg}
+                fieldKey="company_code_purch_org"
+              />
+
+              <Input
+                label="Vendor Code SAP"
+                data={vendorCode}
+                fieldKey="vendor_code"
+              />
             </div>
           </div>
 
@@ -1881,7 +2152,7 @@ function KadivDetail() {
             FORM ALASAN PENOLAKAN
         ====================================== */}
 
-        {showRejectForm && (
+        {!isRequesterView && showRejectForm && (
           <div className="kadiv-reject-panel">
             <label htmlFor="rejectReason">
               Alasan Penolakan <span className="text-danger">*</span>
@@ -1926,7 +2197,7 @@ function KadivDetail() {
             FORM CANCEL APPROVE
         ====================================== */}
 
-        {!isUpdate && showCancelForm && (
+        {!isRequesterView && !isUpdate && showCancelForm && (
           <div className="kadiv-reject-panel account-cancel-form">
             <label htmlFor="cancelReason">
               Alasan Pembatalan Approval (Cancel Approve){" "}
@@ -1987,46 +2258,49 @@ function KadivDetail() {
             Kembali
           </button>
 
-          {canApprove && !showRejectForm && !showCancelForm && (
-            <>
-              <button
-                type="button"
-                className="kadiv-reject-button"
-                disabled={processing}
-                onClick={() => {
-                  setRejectReason("");
-                  setShowRejectForm(true);
-                  setShowCancelForm(false);
-                }}
-              >
-                Reject
-              </button>
-
-              {!isUpdate && (
+          {!isRequesterView &&
+            canApprove &&
+            !showRejectForm &&
+            !showCancelForm && (
+              <>
                 <button
                   type="button"
-                  className="kadiv-cancel-approve-button"
+                  className="kadiv-reject-button"
                   disabled={processing}
                   onClick={() => {
-                    setCancelReason("");
-                    setShowCancelForm(true);
-                    setShowRejectForm(false);
+                    setRejectReason("");
+                    setShowRejectForm(true);
+                    setShowCancelForm(false);
                   }}
                 >
-                  Cancel Approve
+                  Reject
                 </button>
-              )}
 
-              <button
-                type="button"
-                className="kadiv-approve-button"
-                disabled={processing}
-                onClick={confirmApprove}
-              >
-                {processing ? "Memproses..." : "Approve"}
-              </button>
-            </>
-          )}
+                {!isUpdate && (
+                  <button
+                    type="button"
+                    className="kadiv-cancel-approve-button"
+                    disabled={processing}
+                    onClick={() => {
+                      setCancelReason("");
+                      setShowCancelForm(true);
+                      setShowRejectForm(false);
+                    }}
+                  >
+                    Cancel Approve
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="kadiv-approve-button"
+                  disabled={processing}
+                  onClick={confirmApprove}
+                >
+                  {processing ? "Memproses..." : "Approve"}
+                </button>
+              </>
+            )}
         </div>
       </div>
 

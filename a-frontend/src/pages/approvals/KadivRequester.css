@@ -1002,6 +1002,60 @@
   color: #64748b;
 }
 
+.kadiv-company-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kadiv-view-pdf-button {
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff;
+  color: #dc3545;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.kadiv-view-pdf-button i {
+  font-size: 14px;
+}
+
+.kadiv-view-pdf-button:hover {
+  background: #fff1f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.kadiv-view-pdf-button:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 576px) {
+  .kadiv-company-section-header {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .kadiv-view-pdf-button {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 576px) {
   .kadiv-bank-summary-counts {
     grid-template-columns: repeat(2, 1fr);

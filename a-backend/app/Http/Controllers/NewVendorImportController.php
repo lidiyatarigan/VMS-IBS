@@ -185,7 +185,16 @@ class NewVendorImportController extends Controller
                     'mobile_phone' => 'required|string|max:50',
                     'fax' => 'required|string|max:50',
                     'pic_vendor' => 'required|string|max:255',
-                    'email' => 'required|email|max:255',
+                    'email' => [
+                        'required',
+                        'string',
+                        'max:255',
+                        function ($attribute, $value, $fail) {
+                            if ($value !== '-' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                                $fail('Email harus berupa alamat email yang valid atau tanda - jika tidak tersedia.');
+                            }
+                        },
+                    ],
                     'npwp' => 'required|string|max:100',
                     'business_type' => 'nullable|string|max:255',
                     'kategori_other' => 'nullable|string|max:255',
@@ -289,7 +298,7 @@ class NewVendorImportController extends Controller
                         'message' => "Kode Payment Term '{$paymentTermCode}' tidak ditemukan di master database.",
                     ];
                 } else {
-                    if ( 
+                    if (
                         strtolower(trim($paymentTerm->name)) === 'other'
                         && blank($row['payment_term_other'] ?? null)
                     ) {
@@ -629,7 +638,9 @@ class NewVendorImportController extends Controller
                         'mobile_phone' => $row['mobile_phone'],
                         'fax' => $row['fax'] ?? null,
                         'pic_vendor' => $row['pic_vendor'],
-                        'email' => $row['email'],
+                        'email' => trim((string) $row['email']) === '-'
+                            ? '-'
+                            : trim((string) $row['email']),
 
                         'npwp' => $row['npwp'],
                         'business_type' => $row['business_type'] ?? null,

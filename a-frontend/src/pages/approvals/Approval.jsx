@@ -137,6 +137,48 @@ const getSortedRequestHistories = (request) => {
   });
 };
 
+// =========================================================
+// CEK APPROVAL ROLE YANG MASIH VALID
+// =========================================================
+
+const getLatestValidRoleApprovalHistory = (request, role) => {
+  const stages = ROLE_APPROVAL_STAGES[role];
+
+  if (!stages) return null;
+
+  const histories = getSortedRequestHistories(request);
+
+  // Ambil riwayat approval milik role yang sedang login.
+  const roleHistories = histories.filter((history) =>
+    stages.includes(normalize(history.approval_stage)),
+  );
+
+  const latestRoleHistory = roleHistories[roleHistories.length - 1];
+
+  if (!latestRoleHistory) return null;
+
+  const approvedStatuses = ["APPROVED", "COMPLETED", "APPROVED (COMPLETED)"];
+
+  if (!approvedStatuses.includes(normalize(latestRoleHistory.status))) {
+    return null;
+  }
+
+  // Cari Cancel Approve yang terjadi setelah approval role tersebut.
+  const approvalIndex = histories.findIndex(
+    (history) => history.id === latestRoleHistory.id,
+  );
+
+  const hasLaterCancelApprove = histories.some(
+    (history, index) =>
+      index > approvalIndex &&
+      ["CANCEL_APPROVE", "CANCEL APPROVE"].includes(normalize(history.status)),
+  );
+
+  if (hasLaterCancelApprove) return null;
+
+  return latestRoleHistory;
+};
+
 const getHistoryStatusLabel = (status) => {
   const value = normalize(status);
 
@@ -728,12 +770,11 @@ function Approval() {
     }
 
     // ROLE LAINNYA: PERTAHANKAN FILTER SEBELUMNYA.
-    return historyRequests.filter(
-      (request) =>
-        getLatestRoleHistory(request, userRole, "APPROVED") ||
-        getLatestRoleHistory(request, userRole, "COMPLETED") ||
-        getLatestRoleHistory(request, userRole, "Approved (Completed)"),
-    );
+    // ROLE SELAIN REQUESTER DAN SAP
+    // Hanya tampilkan approval terakhir yang masih valid.
+    return historyRequests.filter((request) => {
+      return getLatestValidRoleApprovalHistory(request, userRole) !== null;
+    });
   }, [historyRequests, userRole, isRequester]);
 
   const visibleRejectedRequests = useMemo(() => {
@@ -1420,14 +1461,9 @@ function Approval() {
                     .map((request, index) => {
                       const vendor = getRequestVendorData(request);
 
-                      const approvedHistory =
-                        getLatestRoleHistory(request, userRole, "APPROVED") ||
-                        getLatestRoleHistory(request, userRole, "COMPLETED") ||
-                        getLatestRoleHistory(
-                          request,
-                          userRole,
-                          "Approved (Completed)",
-                        );
+                      const approvedHistory = isRequester
+                        ? null
+                        : getLatestValidRoleApprovalHistory(request, userRole);
 
                       const latestCancelApprove = getSortedRequestHistories(
                         request,

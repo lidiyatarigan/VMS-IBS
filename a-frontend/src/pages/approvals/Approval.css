@@ -804,6 +804,17 @@
   font-size: 12px;
 }
 
+.approval-history-detail-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.approval-history-detail-action svg {
+  flex-shrink: 0;
+}
+
 @keyframes approval-spin {
   to {
     transform: rotate(360deg);

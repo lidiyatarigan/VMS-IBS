@@ -169,26 +169,27 @@ export function DashboardLayout() {
     }
 
     if (menu === "existing-vendor") {
-      const isUpdateRequest =
-        path.startsWith("/vendor-requests/") &&
-        new URLSearchParams(location.search).get("type") === "UPDATE";
-
       return (
         path === "/vendors/existing" ||
         path.startsWith("/vendors/existing/") ||
         path.startsWith("/vendors/detail/") ||
-        path.startsWith("/vendors/edit/") ||
-        (path.startsWith("/vendor-requests/") && !isUpdateRequest)
+        path.startsWith("/vendors/edit/")
       );
     }
 
     if (menu === "approval") {
-      const isUpdateRequest =
-        path.startsWith("/vendor-requests/") &&
-        new URLSearchParams(location.search).get("type") === "UPDATE";
+      const fromApproval =
+        new URLSearchParams(location.search).get("from") === "approval";
 
       return (
-        path === "/approval" || path.startsWith("/approval/") || isUpdateRequest
+        path === "/approval" ||
+        path.startsWith("/approval/") ||
+        path.startsWith("/vendor-requests/") ||
+        (fromApproval &&
+          (path.startsWith("/procurement/") ||
+            path.startsWith("/account/") ||
+            path.startsWith("/tax/") ||
+            path.startsWith("/sap/")))
       );
     }
 

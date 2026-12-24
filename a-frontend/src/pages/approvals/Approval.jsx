@@ -948,35 +948,39 @@ function Approval() {
 
     if (!approvalType) return;
 
+    const query = `?type=${approvalType}&from=approval`;
+
     if (isRequester) {
-      navigate(`/vendor-requests/${requestId}?mode=view&type=${approvalType}`);
+      navigate(
+        `/vendor-requests/${requestId}?mode=view&type=${approvalType}&from=approval`,
+      );
       return;
     }
 
     switch (normalize(request.current_stage)) {
       case "REQUESTER":
-        navigate(`/procurement/${requestId}?type=${approvalType}`);
+        navigate(`/procurement/${requestId}${query}`);
         break;
 
       case "ASISTEN_KADIV":
       case "KADIV":
-        navigate(`/vendor-requests/${requestId}?type=${approvalType}`);
+        navigate(`/vendor-requests/${requestId}${query}`);
         break;
 
       case "ACCOUNTING":
-        navigate(`/account/${requestId}?type=${approvalType}`);
+        navigate(`/account/${requestId}${query}`);
         break;
 
       case "TAX":
-        navigate(`/tax/${requestId}?type=${approvalType}`);
+        navigate(`/tax/${requestId}${query}`);
         break;
 
       case "SAP":
-        navigate(`/sap/${requestId}?type=${approvalType}`);
+        navigate(`/sap/${requestId}${query}`);
         break;
 
       default:
-        navigate(`/vendor-requests/${requestId}?type=${approvalType}`);
+        navigate(`/vendor-requests/${requestId}${query}`);
     }
   };
 
@@ -1195,7 +1199,7 @@ function Approval() {
                       <th>Tahap</th>
                       <th>Status</th>
                       <th width="100">History</th>
-                      <th width="120">Aksi</th>
+                      <th width="120">{isRequester ? "Dokumen" : "Aksi"}</th>
                     </tr>
                   </thead>
 
@@ -1251,6 +1255,10 @@ function Approval() {
                               className="approval-history-button"
                               onClick={() => setSelectedHistoryRequest(request)}
                               style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: "6px",
                                 border: "1px solid #cbd5e1",
                                 background: "#fff",
                                 color: "#334155",
@@ -1261,7 +1269,22 @@ function Approval() {
                                 cursor: "pointer",
                               }}
                             >
-                              Detail
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" />
+                                <path d="M3 3v5h5" />
+                                <path d="M12 7v5l3 2" />
+                              </svg>
+                              <span>Detail</span>
                             </button>
                           </td>
 
@@ -1271,14 +1294,17 @@ function Approval() {
                               className="approval-process-button"
                               onClick={() => handleDetail(request)}
                             >
-                              {isRequester
-                                ? "Detail"
-                                : requestStage === "REQUESTER"
-                                  ? "Lanjutkan Draft"
-                                  : request.status === "FORM_APPROVED"
-                                    ? "Input Kode SAP"
-                                    : "Proses"}
-                              <span> →</span>
+                              {isRequester ? (
+                                "Form & PDF"
+                              ) : requestStage === "REQUESTER" ? (
+                                "Lanjutkan Draft"
+                              ) : request.status === "FORM_APPROVED" ? (
+                                "Input Kode SAP"
+                              ) : (
+                                <>
+                                  Proses <span aria-hidden="true">→</span>
+                                </>
+                              )}
                             </button>
                           </td>
                         </tr>
@@ -1338,7 +1364,7 @@ function Approval() {
                     <th>Email</th>
                     <th>Tanggal Selesai</th>
                     <th width="100">History</th>
-                    <th width="120">Aksi</th>
+                    <th width="120">Dokumen</th>
                   </tr>
                 </thead>
 
@@ -1401,6 +1427,10 @@ function Approval() {
                               className="approval-history-button"
                               onClick={() => setSelectedHistoryRequest(request)}
                               style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: "6px",
                                 border: "1px solid #cbd5e1",
                                 background: "#fff",
                                 color: "#334155",
@@ -1411,7 +1441,22 @@ function Approval() {
                                 cursor: "pointer",
                               }}
                             >
-                              Detail
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" />
+                                <path d="M3 3v5h5" />
+                                <path d="M12 7v5l3 2" />
+                              </svg>
+                              <span>Detail</span>
                             </button>
                           </td>
 
@@ -1421,7 +1466,7 @@ function Approval() {
                               className="approval-process-button"
                               onClick={() => handleDetail(request)}
                             >
-                              Detail
+                              Form & PDF
                             </button>
                           </td>
                         </tr>
@@ -1501,7 +1546,7 @@ function Approval() {
                     <th>Alasan Penolakan</th>
                     <th>Tanggal Ditolak</th>
                     <th width="100">History</th>
-                    <th width="120">Aksi</th>
+                    <th width="120">Dokumen</th>
                   </tr>
                 </thead>
 
@@ -1590,6 +1635,10 @@ function Approval() {
                               className="approval-history-button"
                               onClick={() => setSelectedHistoryRequest(request)}
                               style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: "6px",
                                 border: "1px solid #cbd5e1",
                                 background: "#fff",
                                 color: "#334155",
@@ -1600,17 +1649,32 @@ function Approval() {
                                 cursor: "pointer",
                               }}
                             >
-                              Detail
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" />
+                                <path d="M3 3v5h5" />
+                                <path d="M12 7v5l3 2" />
+                              </svg>
+                              <span>Detail</span>
                             </button>
                           </td>
 
                           <td>
                             <button
                               type="button"
-                              className="existing-detail-button"
+                              className="approval-process-button"
                               onClick={() => handleDetail(request)}
                             >
-                              Detail
+                              Form & PDF
                             </button>
                           </td>
                         </tr>

@@ -521,6 +521,41 @@ function SapDetail() {
     return result;
   }, [request, detailRecords]);
 
+  const hasChanged = (fields = []) =>
+    fields.some(
+      (field) =>
+        diffMap?.[field] !== null &&
+        diffMap?.[field] !== undefined &&
+        diffMap?.[field] !== false,
+    );
+
+  const requesterChanged = hasChanged([
+    "nama_perusahaan",
+    "search_term",
+    "business_type",
+    "address",
+    "city",
+    "postal_code",
+    "country",
+    "phone",
+    "mobile_phone",
+    "fax",
+    "pic_vendor",
+    "email",
+    "payment_term_id",
+    "payment_term_other",
+    "order_currency",
+    "order_currency_other",
+  ]);
+
+  const accountingChanged = hasChanged([
+    "account_group_id",
+    "account_group_other",
+    "recon_account_id",
+    "recon_account_other",
+    "payment_method",
+  ]);
+
   const vendor = request?.vendor || {};
 
   const displayVendor = useMemo(
@@ -652,11 +687,13 @@ function SapDetail() {
       ? vendor.bankAccounts
       : [];
 
-  const oldBankList = Array.isArray(bankDiff.old)
-    ? bankDiff.old
-    : originalBankAccounts;
+  const hasBankDiff =
+    Object.prototype.hasOwnProperty.call(bankDiff, "old") &&
+    Object.prototype.hasOwnProperty.call(bankDiff, "new");
 
-  const newBankList = Array.isArray(bankDiff.new) ? bankDiff.new : [];
+  const oldBankList = hasBankDiff ? parseArray(bankDiff.old) : [];
+
+  const newBankList = hasBankDiff ? parseArray(bankDiff.new) : [];
 
   const normalizeBankValue = (value) =>
     String(value ?? "")
@@ -745,6 +782,19 @@ function SapDetail() {
     return "";
   };
 
+  // ==========================================
+  // STATUS PERUBAHAN SETIAP BAGIAN
+  // ==========================================
+
+  const taxChanged = withholdingTaxChanged;
+
+  const bankChanged =
+    hasBankDiff &&
+    (bankChangeSummary.changed.length > 0 ||
+      bankChangeSummary.added.length > 0 ||
+      bankChangeSummary.removed.length > 0 ||
+      bankChangeSummary.documentsChanged);
+      
   /* =========================================================
      DOCUMENTS
   ========================================================= */
@@ -1554,7 +1604,12 @@ function SapDetail() {
           <summary>
             <span className="sap-accordion-number">01</span>
             <span className="sap-accordion-heading">
-              <strong>Data Requester</strong>
+              <strong>
+                Data Requester
+                {isUpdate && requesterChanged && (
+                  <span className="sap-changed-badge">BERUBAH</span>
+                )}
+              </strong>
               <small>Informasi perusahaan dan data pengajuan vendor</small>
             </span>
             <span className="sap-accordion-chevron">⌄</span>
@@ -1741,7 +1796,6 @@ function SapDetail() {
             </div>
 
             {/* INFORMASI TAMBAHAN */}
-            {/* INFORMASI TAMBAHAN */}
             <div className="sap-subsection">
               <h6 className="sap-subheading">Informasi Tambahan</h6>
 
@@ -1771,7 +1825,7 @@ function SapDetail() {
             <span className="sap-accordion-heading">
               <strong>
                 Data Bank
-                {bankChangeSummary.documentsChanged && (
+                {isUpdate && bankChanged && (
                   <span className="sap-changed-badge">BERUBAH</span>
                 )}
               </strong>
@@ -2108,7 +2162,12 @@ function SapDetail() {
           <summary>
             <span className="sap-accordion-number">03</span>
             <span className="sap-accordion-heading">
-              <strong>Data Accounting</strong>
+              <strong>
+                Data Accounting
+                {isUpdate && accountingChanged && (
+                  <span className="sap-changed-badge">BERUBAH</span>
+                )}
+              </strong>
               <small>Informasi akun dan pembayaran</small>
             </span>
             <span className="sap-accordion-chevron">⌄</span>
@@ -2134,7 +2193,12 @@ function SapDetail() {
           <summary>
             <span className="sap-accordion-number">04</span>
             <span className="sap-accordion-heading">
-              <strong>Data Tax</strong>
+              <strong>
+                Data Tax
+                {isUpdate && taxChanged && (
+                  <span className="sap-changed-badge">BERUBAH</span>
+                )}
+              </strong>
               <small>Informasi withholding tax vendor</small>
             </span>
             <span className="sap-accordion-chevron">⌄</span>

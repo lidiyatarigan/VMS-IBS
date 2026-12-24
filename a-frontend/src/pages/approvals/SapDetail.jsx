@@ -794,7 +794,7 @@ function SapDetail() {
       bankChangeSummary.added.length > 0 ||
       bankChangeSummary.removed.length > 0 ||
       bankChangeSummary.documentsChanged);
-      
+
   /* =========================================================
      DOCUMENTS
   ========================================================= */
@@ -814,7 +814,7 @@ function SapDetail() {
       ...parseArray(newData?.documents),
       ...parseArray(newData?.bank_documents),
     ];
-
+ 
     // Ambil juga dokumen yang menempel langsung pada masing-masing rekening.
     const embeddedBankDocuments = [
       ...(Array.isArray(request?.bank_accounts) ? request.bank_accounts : []),

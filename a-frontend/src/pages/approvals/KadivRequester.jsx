@@ -685,6 +685,28 @@ function KadivDetail() {
     };
   })();
 
+  const getBankChangeStatus = (bank) => {
+    const accountNumber = normalizeBankValue(bank.account_number);
+
+    const isAdded = bankChangeSummary.added.some(
+      (item) => normalizeBankValue(item.account_number) === accountNumber,
+    );
+
+    if (isAdded) {
+      return "DITAMBAHKAN";
+    }
+
+    const isChanged = bankChangeSummary.changed.some(
+      (item) => normalizeBankValue(item.new.account_number) === accountNumber,
+    );
+
+    if (isChanged) {
+      return "BERUBAH";
+    }
+
+    return "";
+  };
+
   const hasBankDiff =
     Boolean(diffMap.bank_accounts) && typeof diffMap.bank_accounts === "object";
 
@@ -746,10 +768,15 @@ function KadivDetail() {
   );
 
   const requestDocuments = getDocumentArray(
-    requestData?.documents,
-    requestData?.vendor_documents,
+    newData.request_vendor_documents,
+    newData.documents,
+    newData.vendor_documents,
+    detailRecord?.request_vendor_documents,
     detailRecord?.documents,
     detailRecord?.vendor_documents,
+    requestData?.request_vendor_documents,
+    requestData?.documents,
+    requestData?.vendor_documents,
   );
 
   const bankAccountDocuments = bankAccounts.flatMap((bank) => [
@@ -1025,72 +1052,64 @@ function KadivDetail() {
         const path = getDocumentPath(document);
 
         if (
-          !path ||
-          String(document.document_type || "").toUpperCase() !== "REKENING"
+          path &&
+          String(document.document_type || "").toUpperCase() === "REKENING"
         ) {
-          return;
+          documents.push(document);
         }
-
-        documents.push(document);
       });
     };
 
-    // 1. Dokumen yang langsung menempel pada rekening
+    // 1. Dokumen yang langsung menempel pada rekening.
     addDocuments(bank.documents);
     addDocuments(bank.vendor_documents);
     addDocuments(bank.bank_documents);
 
-    // 2. Identitas rekening yang sedang ditampilkan
-    const bankIds = [bank.id, bank.source_bank_account_id, bank.bank_account_id]
-      .filter((id) => id !== null && id !== undefined)
-      .map(String);
+    const normalizeAccountNumber = (number) => String(number ?? "").trim();
 
-    const accountNumber = String(bank.account_number || "");
+    const accountNumber = normalizeAccountNumber(bank.account_number);
 
-    // 3. Cari dokumen dari seluruh sumber dokumen request
-    addDocuments(
-      sourceDocuments.filter((document) => {
-        const documentBankId = document.bank_account_id;
-
-        return (
-          documentBankId !== null &&
-          documentBankId !== undefined &&
-          bankIds.includes(String(documentBankId))
-        );
-      }),
+    // 2. Cari rekening staging/request yang nomor rekeningnya sama.
+    const relatedBankAccounts = [
+      ...stagedBankAccounts,
+      ...requestBankAccounts,
+    ].filter(
+      (item) =>
+        accountNumber &&
+        normalizeAccountNumber(item.account_number) === accountNumber,
     );
 
-    // 4. Cari rekening staging yang merupakan rekening yang sama
-    const relatedStagedBanks = stagedBankAccounts.filter((item) => {
-      const sameId = item.id != null && bankIds.includes(String(item.id));
+    // 3. Kumpulkan semua ID rekening yang berhubungan.
+    const bankIds = [
+      bank.id,
+      bank.source_bank_account_id,
+      bank.bank_account_id,
+      ...relatedBankAccounts.flatMap((item) => [
+        item.id,
+        item.source_bank_account_id,
+        item.bank_account_id,
+      ]),
+    ]
+      .filter((id) => id !== null && id !== undefined && id !== "")
+      .map(String);
 
-      const sameSourceId =
-        item.source_bank_account_id != null &&
-        bankIds.includes(String(item.source_bank_account_id));
+    const uniqueBankIds = [...new Set(bankIds)];
 
-      const sameAccountNumber =
-        accountNumber && String(item.account_number || "") === accountNumber;
-
-      return sameId || sameSourceId || sameAccountNumber;
-    });
-
-    relatedStagedBanks.forEach((item) => {
+    // 4. Ambil dokumen yang menempel pada rekening staging.
+    relatedBankAccounts.forEach((item) => {
       addDocuments(item.documents);
       addDocuments(item.vendor_documents);
       addDocuments(item.bank_documents);
     });
 
-    // Cari dokumen berdasarkan rekening yang sedang ditampilkan.
+    // 5. Ambil dokumen berdasarkan ID rekening.
     addDocuments(
-      sourceDocuments.filter((document) => {
-        const documentBankId = String(document.bank_account_id ?? "");
-
-        return bankIds.includes(documentBankId);
-      }),
+      sourceDocuments.filter((document) =>
+        uniqueBankIds.includes(String(document.bank_account_id ?? "")),
+      ),
     );
 
-    // 5. Hilangkan dokumen duplikat
-    return documents.filter((document, index, array) => {
+    const uniqueDocuments = documents.filter((document, index, array) => {
       const key = [
         document.id ?? "",
         document.bank_account_id ?? "",
@@ -1109,6 +1128,16 @@ function KadivDetail() {
         }) === index
       );
     });
+
+    console.log("===== DEBUG GET BANK DOCUMENTS =====");
+    console.log("BANK:", bank);
+    console.log("ACCOUNT NUMBER:", accountNumber);
+    console.log("RELATED BANK ACCOUNTS:", relatedBankAccounts);
+    console.log("BANK IDS:", uniqueBankIds);
+    console.log("HASIL DOKUMEN BANK:", uniqueDocuments);
+    console.log("====================================");
+
+    return uniqueDocuments;
   };
 
   // DEBUG DOKUMEN REKENING BANK
@@ -1986,9 +2015,9 @@ function KadivDetail() {
                           <div>
                             <h6 className="kadiv-bank-card-title">
                               Rekening Bank {String(index + 1).padStart(2, "0")}
-                              {bankHasChanges && (
+                              {getBankChangeStatus(bank) && (
                                 <span className="field-diff-badge">
-                                  BERUBAH
+                                  {getBankChangeStatus(bank)}
                                 </span>
                               )}
                             </h6>

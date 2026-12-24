@@ -727,6 +727,24 @@ function SapDetail() {
     };
   })();
 
+  const getBankChangeStatus = (bank) => {
+    const accountNumber = normalizeBankValue(bank.account_number);
+
+    const isAdded = bankChangeSummary.added.some(
+      (item) => normalizeBankValue(item.account_number) === accountNumber,
+    );
+
+    if (isAdded) return "DITAMBAHKAN";
+
+    const isChanged = bankChangeSummary.changed.some(
+      (item) => normalizeBankValue(item.new.account_number) === accountNumber,
+    );
+
+    if (isChanged) return "BERUBAH";
+
+    return "";
+  };
+
   /* =========================================================
      DOCUMENTS
   ========================================================= */
@@ -1904,7 +1922,19 @@ function SapDetail() {
             {bankAccounts.length > 0 ? (
               <div className="sap-bank-list">
                 {bankAccounts.map((bank, index) => {
-                  const bankDocuments = getBankDocuments(bank);
+                  const bankDocuments = getBankDocuments(bank, allDocuments);
+
+                  const changedBank = bankChangeSummary.changed.find(
+                    (item) =>
+                      normalizeBankValue(item.new.account_number) ===
+                      normalizeBankValue(bank.account_number),
+                  );
+
+                  const previousBank = changedBank?.old || null;
+
+                  const previousBankDocuments = previousBank
+                    ? getBankDocuments(previousBank, allDocuments)
+                    : [];
 
                   return (
                     <div
@@ -1918,7 +1948,15 @@ function SapDetail() {
                         <div className="sap-bank-icon">🏦</div>
 
                         <div>
-                          <h6>Rekening Bank {index + 1}</h6>
+                          <h6 className="sap-bank-card-title">
+                            Rekening Bank {String(index + 1).padStart(2, "0")}
+                            {getBankChangeStatus(bank) && (
+                              <span className="sap-changed-badge">
+                                {getBankChangeStatus(bank)}
+                              </span>
+                            )}
+                          </h6>
+
                           <p>Informasi rekening vendor</p>
                         </div>
 
@@ -2003,6 +2041,57 @@ function SapDetail() {
                           </div>
                         )}
                       </div>
+
+                      {/* DOKUMEN REKENING SEBELUMNYA */}
+                      {previousBankDocuments.length > 0 && (
+                        <div className="sap-bank-documents sap-bank-previous-documents">
+                          <h6>Dokumen Rekening Sebelumnya</h6>
+
+                          <div className="sap-document-list">
+                            {previousBankDocuments.map((document, docIndex) => {
+                              const path = getDocumentPath(document);
+
+                              const fileName =
+                                document.file_name ||
+                                path?.split("/").pop() ||
+                                "Dokumen Bank";
+
+                              return (
+                                <div
+                                  className="sap-document-item"
+                                  key={
+                                    document.id ??
+                                    `previous-${bank.id ?? index}-${fileName}-${docIndex}`
+                                  }
+                                >
+                                  <div className="sap-document-icon">📎</div>
+
+                                  <div className="sap-document-info">
+                                    <strong>
+                                      {formatDocumentName(
+                                        document.document_type ||
+                                          document.type ||
+                                          "Dokumen Bank",
+                                      )}
+                                    </strong>
+
+                                    <small>{fileName}</small>
+                                  </div>
+
+                                  <a
+                                    href={getStorageUrl(path)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="sap-view-document"
+                                  >
+                                    Lihat
+                                  </a>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

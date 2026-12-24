@@ -922,6 +922,19 @@
   transform: scale(0.97);
 }
 
+.sap-bank-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sap-previous-documents {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #d5dce5;
+}
+
 @media (max-width: 576px) {
   .sap-page-header {
     align-items: flex-start;

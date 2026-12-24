@@ -878,6 +878,62 @@
   font-size: 11.5px;
 }
 
+.sap-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.sap-page-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sap-view-pdf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff;
+  color: #dc3545;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.sap-view-pdf-button i {
+  font-size: 14px;
+}
+
+.sap-view-pdf-button:hover {
+  background: #fff1f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.sap-view-pdf-button:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 576px) {
+  .sap-page-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .sap-view-pdf-button {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 700px) {
   .sap-detail-page { padding: 12px 8px 24px; }
   .sap-detail-card { padding: 16px 12px; }

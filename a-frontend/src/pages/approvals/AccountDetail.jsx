@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./AccountDetail.css";
 
-import { API_BASE_URL as API_URL, getStorageUrl } from "../../api/config";
+import {
+  API_BASE_URL as API_URL,
+  getStorageUrl,
+  getPdfUrl,
+} from "../../api/config";
 import { AlertModal } from "../../components/common/AlertModal";
 import VendorDocumentsList from "../../components/vendors/VendorDocumentsList";
 
@@ -10,6 +14,56 @@ function AccountDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
+
+  const handleViewPdf = async () => {
+    const pdfWindow = window.open("about:blank", "_blank");
+
+    if (!pdfWindow) {
+      showAlert({
+        type: "error",
+        title: "PDF Tidak Dapat Dibuka",
+        message: "Izinkan pop-up pada browser untuk membuka PDF.",
+        confirmText: "Mengerti",
+      });
+      return;
+    }
+
+    try {
+      const response = await fetch(getPdfUrl(id), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/pdf",
+        },
+      });
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(
+          result.message || `Gagal mengambil PDF (${response.status}).`,
+        );
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.type.includes("pdf")) {
+        throw new Error("Respons server bukan file PDF.");
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+      pdfWindow.location.href = pdfUrl;
+    } catch (error) {
+      console.error("Gagal membuka PDF:", error);
+      pdfWindow.close();
+
+      showAlert({
+        type: "error",
+        title: "Gagal Membuka PDF",
+        message: error.message || "Terjadi kesalahan saat membuka PDF.",
+        confirmText: "Mengerti",
+      });
+    }
+  };
 
   // =====================================================
   // STATE
@@ -1340,11 +1394,24 @@ function AccountDetail() {
         {/* DATA REQUESTER */}
 
         <div className="account-section">
-          <h5 className="account-section-title">Data Requester</h5>
+          <div className="account-section-header">
+            <div>
+              <h5 className="account-section-title">Data Requester</h5>
 
-          <p className="account-section-description">
-            Data vendor yang telah diisi oleh Requester.
-          </p>
+              <p className="account-section-description">
+                Data vendor yang telah diisi oleh Requester.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleViewPdf}
+              className="account-view-pdf-button"
+            >
+              <i className="bi bi-file-earmark-pdf-fill"></i>
+              <span>Lihat PDF</span>
+            </button>
+          </div>
 
           {/* DATA PERUSAHAAN */}
 

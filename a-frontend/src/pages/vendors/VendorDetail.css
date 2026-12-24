@@ -495,6 +495,68 @@
   border-top: 1px solid #e2e8f0;
 }
 
+.vendor-detail-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.vendor-detail-section-header
+  .vendor-detail-section-description {
+  margin-bottom: 0;
+}
+
+.vendor-detail-view-pdf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff;
+  color: #dc3545;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.vendor-detail-view-pdf-button i {
+  font-size: 14px;
+}
+
+.vendor-detail-view-pdf-button:hover:not(:disabled) {
+  background: #fff1f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.vendor-detail-view-pdf-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.vendor-detail-view-pdf-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .vendor-detail-section-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .vendor-detail-view-pdf-button {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+
 
 
 @media (max-width: 768px) {

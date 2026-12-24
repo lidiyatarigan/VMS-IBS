@@ -1465,9 +1465,8 @@ function SapDetail() {
     <div className="sap-detail-page">
       <div className="sap-detail-card">
         {/* HEADER */}
-
         <div className="sap-page-header">
-          <div>
+          <div className="sap-page-header-content">
             <span className="sap-eyebrow">VENDOR MANAGEMENT SYSTEM</span>
 
             <h4>Detail Pengajuan Vendor</h4>
@@ -1475,15 +1474,14 @@ function SapDetail() {
             <p>{displayVendor?.nama_perusahaan || "Detail data vendor"}</p>
           </div>
 
-          {request.final_pdf_path && (
-            <button
-              type="button"
-              className="sap-btn sap-btn-outline"
-              onClick={handleViewPdf}
-            >
-              <span>📄</span> Lihat Dokumen PDF
-            </button>
-          )}
+          <button
+            type="button"
+            className="sap-view-pdf-button"
+            onClick={handleViewPdf}
+          >
+            <i className="bi bi-file-earmark-pdf-fill"></i>
+            <span>Lihat PDF</span>
+          </button>
         </div>
 
         {/* STATUS */}

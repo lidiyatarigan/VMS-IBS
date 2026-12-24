@@ -5,6 +5,7 @@ import {
   API_BASE_URL as API_URL,
   STORAGE_BASE_URL as STORAGE_URL,
   getAuthUser,
+  getPdfUrl,
 } from "../../api/config";
 import VendorDocumentsList from "../../components/vendors/VendorDocumentsList";
 
@@ -47,6 +48,53 @@ function VendorDetail() {
   const [error, setError] = useState("");
 
   const token = localStorage.getItem("token");
+
+  const latestRequestId =
+    vendor?.latest_request?.id ?? vendor?.latestRequest?.id;
+
+  const handleViewPdf = async () => {
+    if (!latestRequestId) {
+      window.alert("Dokumen PDF belum tersedia untuk vendor ini.");
+      return;
+    }
+
+    const pdfWindow = window.open("about:blank", "_blank");
+
+    if (!pdfWindow) {
+      window.alert("Izinkan pop-up pada browser untuk membuka PDF.");
+      return;
+    }
+
+    try {
+      const response = await fetch(getPdfUrl(latestRequestId), {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/pdf",
+        },
+      });
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(
+          result.message || `Gagal mengambil PDF (${response.status}).`,
+        );
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.type.includes("pdf")) {
+        throw new Error("Respons server bukan file PDF.");
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+      pdfWindow.location.href = pdfUrl;
+    } catch (err) {
+      console.error("Gagal membuka PDF:", err);
+      pdfWindow.close();
+      window.alert(err.message || "Terjadi kesalahan saat membuka PDF.");
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -270,11 +318,25 @@ function VendorDetail() {
 
         {/* DATA PERUSAHAAN */}
         <section className="vendor-detail-section">
-          <h5 className="vendor-detail-section-title">Data Perusahaan</h5>
+          <div className="vendor-detail-section-header">
+            <div>
+              <h5 className="vendor-detail-section-title">Data Perusahaan</h5>
 
-          <p className="vendor-detail-section-description">
-            Informasi perusahaan dan identitas vendor.
-          </p>
+              <p className="vendor-detail-section-description">
+                Informasi perusahaan dan identitas vendor.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleViewPdf}
+              className="vendor-detail-view-pdf-button"
+              disabled={!latestRequestId}
+            >
+              <i className="bi bi-file-earmark-pdf-fill"></i>
+              <span>Lihat PDF</span>
+            </button>
+          </div>
 
           <h6 className="vendor-detail-subsection-title">Informasi Vendor</h6>
 
